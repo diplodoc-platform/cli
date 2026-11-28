@@ -66,7 +66,7 @@ function prepare(options: Options = {}) {
     const service = new VarsService(run);
 
     when(run.glob)
-        .calledWith('**/presets.yaml', expect.anything())
+        .calledWith(['**/presets.yaml', '**/presets.yml'], expect.anything())
         .thenResolve(Object.keys(content) as NormalizedPath[]);
 
     for (const [file, data] of Object.entries(content)) {
