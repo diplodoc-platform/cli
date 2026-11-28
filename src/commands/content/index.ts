@@ -210,11 +210,11 @@ export class Content extends BaseProgram<ContentConfig, ContentArgs> {
         const segments = dirname(this.config.file).split('/').filter(Boolean);
 
         let dir = this.run.input as string;
-        result.push(join(dir, 'presets.yaml') as AbsolutePath);
+        result.push(...['presets.yaml', 'presets.yml'].map((name) => join(dir, name) as AbsolutePath));
 
         for (const segment of segments) {
             dir = join(dir, segment);
-            result.push(join(dir, 'presets.yaml') as AbsolutePath);
+            result.push(...['presets.yaml', 'presets.yml'].map((name) => join(dir, name) as AbsolutePath));
         }
 
         return result;
