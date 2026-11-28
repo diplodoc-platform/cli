@@ -417,7 +417,6 @@ function getHref(run: Run, path: NormalizedPath) {
     };
 }
 
-
 const NOT_FOUND_PATH = normalizePath('404.html');
 
 function getDefaultToc(run: Run): Toc | undefined {
@@ -428,7 +427,6 @@ function getDefaultToc(run: Run): Toc | undefined {
         tocs[0]
     );
 }
-
 
 function getNotFoundData(lang: string): PageData {
     return {
