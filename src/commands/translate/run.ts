@@ -215,7 +215,7 @@ export class Run extends BaseRun<CommonRunConfig> {
             this.config.include,
             this.config.exclude,
             this.config.source.language,
-            ['.md', '.yaml'],
+            ['.md', '.yaml', '.yml'],
             this.config.filter ? allFilesArray : null,
         );
 
