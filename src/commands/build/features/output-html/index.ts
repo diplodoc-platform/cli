@@ -134,6 +134,8 @@ export class OutputHtml {
                     const toc = run.toc.for(template.path);
 
                     template.addScript(tocJS(toc.path), {position: 'state'});
+                            // #1267: make the whole toc button clickable
+                            template.addStyle('.dc-toc-navigation__button,.dc-sidebar-navigation__button{width:100%;text-align:left;justify-content:flex-start}', {inline: true});
                 });
 
                 // Transform any entry to final html page
