@@ -40,6 +40,13 @@ export default ((md, opts) => {
 
             const {path, log, existsInProject, anchorIndex, resolveAnchorPage} = opts;
 
+            // Links inside included content are tagged by the includes plugin
+            // with the file they came from (`meta.sourceFile`). Resolve them
+            // against that file, not against the page that includes it —
+            // otherwise a relative link in an included file breaks as soon
+            // as the including page lives in a different directory.
+            const sourcePath = link.meta?.sourceFile || state.env.path || path;
+
             if (!href) {
                 log.error(`Empty link in ${bold(path)}`);
                 return;
@@ -57,7 +64,7 @@ export default ((md, opts) => {
 
             if ((isAssetsLink || hasDownloadAttr) && pathname) {
                 const fullAssetsPath = normalizePath(
-                    join(dirname(state.env.path || path), pathname),
+                    join(dirname(sourcePath), pathname),
                 );
 
                 if (!existsInProject(fullAssetsPath)) {
@@ -73,7 +80,7 @@ export default ((md, opts) => {
                 );
             } else {
                 const file = normalizePath(
-                    pathname ? join(dirname(state.env.path || path), pathname) : path,
+                    pathname ? join(dirname(sourcePath), pathname) : sourcePath,
                 );
 
                 if (pathname && PAGE_LINK_REGEXP.test(pathname)) {
