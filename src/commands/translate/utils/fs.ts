@@ -16,7 +16,7 @@ import {
 
 import {normalizePath} from '~/core/utils';
 
-const TRANSLATABLE_EXTENSIONS = ['.md', '.yaml'];
+const TRANSLATABLE_EXTENSIONS = ['.md', '.yaml', '.yml'];
 
 type AssetsConfig = {
     input: string;
@@ -72,7 +72,7 @@ function ext(path: string) {
 
 function parseFile(text: string, path: string): JSONObject | string {
     switch (ext(path)) {
-        case 'yaml':
+        case 'yaml': case 'yml':
             return load(text) as JSONObject;
         case 'json':
             return JSON.parse(text);
@@ -87,7 +87,7 @@ function stringifyFile(content: JSONObject | string, path: string): string {
     }
 
     switch (ext(path)) {
-        case 'yaml':
+        case 'yaml': case 'yml':
             return stringify(
                 content as Record<string, unknown>,
                 (_key, value) => {
@@ -252,19 +252,19 @@ export async function resolveSchemas({
         };
     }
 
-    if (path.endsWith('toc.yaml')) {
+    if (path.endsWith('toc.yaml') || path.endsWith('toc.yml')) {
         result.schemas.push(tocSchemaJson as JSONObject);
     }
 
-    if (path.endsWith('index.yaml')) {
+    if (path.endsWith('index.yaml') || path.endsWith('index.yml')) {
         result.schemas.push(leadingSchemaJson as JSONObject);
     }
 
-    if (path.endsWith('presets.yaml')) {
+    if (path.endsWith('presets.yaml') || path.endsWith('presets.yml')) {
         result.schemas.push(presetsSchemaJson as JSONObject);
     }
 
-    if (path.endsWith('redirects.yaml')) {
+    if (path.endsWith('redirects.yaml') || path.endsWith('redirects.yml')) {
         result.schemas = [];
     } else {
         result.schemas.push(tocSchemaJson as JSONObject);
