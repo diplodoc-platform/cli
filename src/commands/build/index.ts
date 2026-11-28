@@ -240,7 +240,7 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
         await threads.setup();
 
         console.log('Collect project files info');
-        const paths = await this.run.glob('**/toc.yaml', {
+        const paths = await this.run.glob(['**/toc.yaml', '**/toc.yml'], {
             cwd: this.run.input,
             ignore: this.run.config.ignore,
         });
