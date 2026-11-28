@@ -368,7 +368,7 @@ async function processItems(this: LoaderContext, toc: RawToc): Promise<RawToc> {
             );
             ok(Array.isArray(include.includers), 'Includers should be an array.');
 
-            const tocPath = include.path.endsWith('toc.yaml')
+            const tocPath = include.path.endsWith('toc.yaml') || include.path.endsWith('toc.yml')
                 ? normalizePath(include.path)
                 : normalizePath(join(include.path, 'toc.yaml'));
 
@@ -548,7 +548,7 @@ async function normalizeItems(this: LoaderContext, toc: RawToc): Promise<RawToc>
             href += 'index.yaml';
         }
 
-        if (!href.endsWith('.md') && !href.endsWith('.yaml')) {
+        if (!href.endsWith('.md') && !href.endsWith('.yaml') && !href.endsWith('.yml')) {
             href += '.md';
         }
 
