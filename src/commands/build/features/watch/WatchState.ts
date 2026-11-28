@@ -123,11 +123,11 @@ export class WatchState {
     }
 
     @bounded isToc(path: NormalizedPath) {
-        return Boolean(path.match(/(^|\/|\\)toc.yaml$/));
+        return Boolean(path.match(/(^|\/|\\)toc.ya?ml$/));
     }
 
     @bounded isPreset(path: NormalizedPath) {
-        return Boolean(path.match(/(^|\/|\\)presets.yaml$/));
+        return Boolean(path.match(/(^|\/|\\)presets.ya?ml$/));
     }
 
     @bounded isEntrySource(path: NormalizedPath) {
