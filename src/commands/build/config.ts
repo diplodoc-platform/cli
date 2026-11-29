@@ -2,10 +2,12 @@ import type {AiConfig, BuildArgs, BuildConfig, ContentConfig, ViewerInterfaceCon
 import type {ExtendedOption} from '~/core/config';
 
 import {ok} from 'node:assert';
+import {dirname} from 'node:path';
 import {bold, underline} from 'chalk';
 
 import {options as globalOptions} from '~/commands/config';
-import {defined, option, toggleable, valuable} from '~/core/config';
+import {configPath, defined, option, toggleable, valuable} from '~/core/config';
+import {loadYfmignore, toIgnoreGlobs} from '~/core/ignore/yfmignore';
 import {Lang, Stage} from '~/constants';
 
 export enum OutputFormat {
@@ -493,6 +495,21 @@ export function fileSizeConverter(opts: Hash) {
     };
 }
 
+/**
+ * Project root for `.yfmignore` lookup: the directory of the `.yfm`
+ * configuration file when it is known, the build input directory otherwise.
+ */
+function resolveYfmignoreRoot<C extends BuildConfig>(config: C): string | undefined {
+    const configFile = (config as Record<symbol, unknown>)[configPath];
+    if (typeof configFile === 'string' && configFile) {
+        return dirname(configFile);
+    }
+    if (typeof config.input === 'string' && config.input) {
+        return config.input;
+    }
+    return undefined;
+}
+
 export function normalize<C extends BuildConfig>(config: C, args: BuildArgs) {
     const ignoreStage = defined('ignoreStage', args, config) || [];
     const ignore = defined('ignore', args, config) || [];
@@ -529,6 +546,17 @@ export function normalize<C extends BuildConfig>(config: C, args: BuildArgs) {
         // Examples: 'build' → 'build/**', 'en/_api-ref/*' → 'en/_api-ref/*/**'
         return rule.replace(/\/*$/g, '/**');
     });
+    // Patterns from a `.yfmignore` file in the project root extend the
+    // explicit `--ignore` list. When the file is absent nothing is added,
+    // so the behaviour does not change for existing projects.
+    const yfmignoreGlobs = toIgnoreGlobs(loadYfmignore(resolveYfmignoreRoot(config)));
+    if (yfmignoreGlobs.length) {
+        const ignored = new Set(config.ignore);
+        for (const pattern of yfmignoreGlobs) {
+            ignored.add(pattern);
+        }
+        config.ignore = [...ignored];
+    }
     config.langs = langs;
     config.lang = lang || langs[0];
     config.baseHref = normalizeBaseHref(baseHref);
