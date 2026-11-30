@@ -2,6 +2,8 @@ import type {Build} from '~/commands/build';
 import type {RawToc} from '~/core/toc';
 import type {MockInstance} from 'vitest';
 
+import {mkdtempSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {when} from 'vitest-when';
@@ -198,6 +200,41 @@ describe('Build watch feature', () => {
     });
 
     describe('toc', () => {
+        it('rebuilds static navigation when a nested YAML fragment changes', async () => {
+            watch.end();
+            await promise;
+            watch.reset();
+
+            const input = realpathSync(mkdtempSync(join(tmpdir(), 'toc-watch-')));
+            const toc = 'navigation: {header: !include header.yaml}\nitems: [{href: index.md}]';
+            const links = (text: string) => dump([{type: 'link', url: 'help/', text}]);
+            try {
+                writeFileSync(join(input, 'toc.yaml'), toc);
+                writeFileSync(join(input, 'header.yaml'), 'leftItems: !include links.yaml');
+                writeFileSync(join(input, 'links.yaml'), links('Initial'));
+                await setup(`-i ${input} --static-content`, {
+                    globs: {'**/toc.yaml': ['toc.yaml'] as NormalizedPath[]},
+                    files: {'toc.yaml': toc, 'index.md': '# Home'},
+                });
+
+                const currentRun = run(build);
+                const writes = vi.mocked(currentRun.write);
+                writes.mockClear();
+                writeFileSync(join(input, 'links.yaml'), links('Updated'));
+                await change('./links.yaml', links('Updated'));
+
+                for (const filename of ['toc.js', 'index.html']) {
+                    expect(writes).toHaveBeenCalledWith(
+                        join(currentRun.output, filename),
+                        expect.stringContaining('Updated'),
+                        true,
+                    );
+                }
+            } finally {
+                rmSync(input, {recursive: true, force: true});
+            }
+        });
+
         it('updates the HTML title after a TOC item is renamed', async () => {
             watch.end();
             await promise;

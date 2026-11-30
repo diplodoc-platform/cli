@@ -175,7 +175,8 @@ export class Watch {
     }
 
     private async processChange(state: WatchState, file: NormalizedPath, hasNewContent: boolean) {
-        const isTocGraphPart = state.isGraphPart('toc', file);
+        const fragmentOwners = state.run.toc.getFragmentOwners(file);
+        const isTocGraphPart = state.isGraphPart('toc', file) || fragmentOwners.length > 0;
         const isEntryGraphPart = state.isGraphPart('entry', file);
         const isDetachedEntryGraphPart = state.isGraphPart('detached', file);
         const isVarsGraphPart = state.isGraphPart('vars', file);
@@ -207,7 +208,7 @@ export class Watch {
         }
 
         if (isTocGraphPart) {
-            await this.handleChangeToc(file, state, {hasNewContent});
+            await this.handleChangeToc(file, state, {hasNewContent, fragmentOwners});
         }
 
         // Only a TOC edit can recover an invalid audience graph. Defer other files
@@ -278,7 +279,7 @@ export class Watch {
     private async handleChangeToc(
         file: NormalizedPath,
         state: WatchState,
-        {hasNewContent = true} = {},
+        {hasNewContent, fragmentOwners}: {hasNewContent: boolean; fragmentOwners: NormalizedPath[]},
     ) {
         state.logger.info('Handle toc graph change for', file);
 
@@ -286,12 +287,18 @@ export class Watch {
         const isGenerator = state.isKnownTocGenerator(file);
 
         // Touched files can be toc or some toc part (like include).
-        const oldFiles = [file, ...state.getParents('toc', file)] as NormalizedPath[];
+        const oldFiles = new Set<NormalizedPath>([file, ...state.getParents('toc', file)]);
+        for (const owner of fragmentOwners) {
+            oldFiles.add(owner);
+            for (const parent of state.getParents('toc', owner)) {
+                oldFiles.add(parent);
+            }
+        }
         // This is a list of toc parts.
         // We need to compare list of deps after tocs update and react on diff.
         const oldDeps = state.getChilds('toc', file) as NormalizedPath[];
         // This is a list of tocs which should be updated.
-        const oldTocsPaths = oldFiles.filter(state.isKnownToc);
+        const oldTocsPaths = [...oldFiles].filter(state.isKnownToc);
         oldTocsPaths.forEach((path) => state.affectedTocs.add(path));
         const oldEntries = await state.getEntries(oldTocsPaths);
         const getLlmsUrl = (path: NormalizedPath) =>
@@ -332,6 +339,11 @@ export class Watch {
         const newTocsPaths = [...touched].filter(state.isKnownToc).filter(isExistedToc);
         const newEntries = await state.getEntries(newTocsPaths);
         await this.invalidateAudienceEntries(state, newEntries);
+        if (fragmentOwners.length && state.run.config.staticContent) {
+            for (const entry of newEntries) {
+                state.invalidateEntry(entry);
+            }
+        }
 
         // TOC-only URL edits also affect existing page metadata. Check ownership
         // only when a resolved URL changed, preserving nested TOC overrides.
