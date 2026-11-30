@@ -11,7 +11,7 @@ describe('project config includes', () => {
     let input: string;
 
     beforeAll(() => {
-        root = realpathSync(mkdtempSync(join(tmpdir(), 'diplodoc-yfm-')));
+        root = realpathSync.native(mkdtempSync(join(tmpdir(), 'diplodoc-yfm-')));
         input = join(root, 'input');
         mkdirSync(join(input, '_shared'), {recursive: true});
         writeFileSync(join(input, 'toc.yaml'), 'items: [{name: Home, href: index.md}]');
