@@ -95,7 +95,7 @@
     "@diplodoc/transform": "^5.0.0",
     "@diplodoc/translation": ">=2.0.0 <3",
     "@diplodoc/utils": "^3.0.0",
-    "@gravity-ui/uikit-themer": "^1.7.0",
+    "@gravity-ui/uikit-themer": "^2.1.0",
     "@inquirer/prompts": "^8.3.2",
     "chalk": "^4.1.2",
     "chroma-js": "^3.2.0",
