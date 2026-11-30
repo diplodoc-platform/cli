@@ -51,7 +51,7 @@ describe('repairInlineSpacing', () => {
     });
     it.each([
         paired('Label:') + ' next.',
-        paired('Cost€') + 'next',
+        paired('Cost€') + ' next',
         '<g ctype="code">' + paired('标签：') + '返回值。</g>',
         paired('标签：').replace('bold_close', 'italic_close') + '返回值。',
         paired('标签：').replace(
@@ -100,13 +100,25 @@ describe('repairInlineSpacing', () => {
 
 describe('parser punctuation semantics', () => {
     it.each([
-        'Amount' + group('€100'),
-        group('Cost€') + 'next',
-        '😀' + group('Label'),
-        group('Label') + '😀',
-        '€' + group('€100'),
-    ])('preserves an already valid symbol boundary byte for byte: %s', (text) => {
-        expect(inlineTypes(text)).toContain('strong_open');
-        expect(repairInlineSpacing(text)).toBe(text);
-    });
+        ['Amount' + group('€100'), 'Amount **€100**'],
+        [group('Cost€') + 'next', '**Cost€** next'],
+        [paired('Cost€') + 'next', '**Cost€** next'],
+    ])(
+        'preserves emphasis beside a currency symbol that Markdown-it 15 treats as punctuation: %s',
+        (text, markdown) => {
+            expect(inlineTypes(text)).not.toContain('strong_open');
+            const repaired = repairInlineSpacing(text);
+            expect(inlineTypes(repaired)).toContain('strong_open');
+            expect(render(repaired)).toBe(markdown);
+            expect(repairInlineSpacing(repaired)).toBe(repaired);
+        },
+    );
+
+    it.each(['😀' + group('Label'), group('Label') + '😀', '€' + group('€100')])(
+        'preserves an already valid symbol boundary byte for byte: %s',
+        (text) => {
+            expect(inlineTypes(text)).toContain('strong_open');
+            expect(repairInlineSpacing(text)).toBe(text);
+        },
+    );
 });
