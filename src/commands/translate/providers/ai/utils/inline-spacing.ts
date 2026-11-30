@@ -1,5 +1,7 @@
 import {compose} from '@diplodoc/translation';
-import {isMdAsciiPunct, isPunctChar, isWhiteSpace} from 'markdown-it/lib/common/utils';
+import MarkdownIt from 'markdown-it';
+
+const {isMdAsciiPunct, isPunctChar, isWhiteSpace} = new MarkdownIt().utils;
 
 const XML_TAG = /<\/?[gx]\b(?:"[^"]*"|'[^']*'|[^'">])*?>/g;
 const attr = (tag: string, name: string) => new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1];
