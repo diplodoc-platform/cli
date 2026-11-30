@@ -240,7 +240,7 @@ export class BuildManifest {
         try {
             const yfmConfigPath = run.configPath;
 
-            return (await resolveConfig(yfmConfigPath, {yfm: true})) ?? {};
+            return (await resolveConfig(yfmConfigPath, {allowIncludes: true})) ?? {};
         } catch (error) {
             run.logger.warn(`BuildManifest: Failed to read YFM config: ${error}`);
 
