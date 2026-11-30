@@ -23,7 +23,7 @@ describe('!include in a project config', () => {
         writeFileSync(config, 'build: !include build.yaml');
         writeFileSync(join(dir, 'build.yaml'), 'jobs: 2');
         const result = await resolveConfig(config, {
-            yfm: true,
+            allowIncludes: true,
             filter: (data) => data.build,
             defaults: {jobs: 1, lang: 'en'},
         });
@@ -33,7 +33,7 @@ describe('!include in a project config', () => {
     it('accepts a mapping included at the document root', async () => {
         writeFileSync(config, '!include project.yaml');
         writeFileSync(join(dir, 'project.yaml'), 'langs: &langs [en, ru]\nother: *langs');
-        expect({...(await resolveConfig(config, {yfm: true}))}).toEqual({
+        expect({...(await resolveConfig(config, {allowIncludes: true}))}).toEqual({
             langs: ['en', 'ru'],
             other: ['en', 'ru'],
         });
@@ -42,12 +42,12 @@ describe('!include in a project config', () => {
     it('requires a mapping when replacing the entire project config', async () => {
         writeFileSync(config, '!include flag.yaml');
         writeFileSync(join(dir, 'flag.yaml'), 'false');
-        await expect(resolveConfig(config, {yfm: true})).rejects.toThrow(/YAML mapping/);
+        await expect(resolveConfig(config, {allowIncludes: true})).rejects.toThrow(/YAML mapping/);
     });
 
     it('reports a missing fragment even when the root config is optional', async () => {
         writeFileSync(config, 'search: !include missing.yaml');
-        await expect(resolveConfig(config, {yfm: true, fallback: {}})).rejects.toThrow(
+        await expect(resolveConfig(config, {allowIncludes: true, fallback: {}})).rejects.toThrow(
             /missing\.yaml/,
         );
     });
@@ -56,7 +56,7 @@ describe('!include in a project config', () => {
         writeFileSync(config, 'search: !include a.yaml');
         writeFileSync(join(dir, 'a.yaml'), '!include b.yaml');
         writeFileSync(join(dir, 'b.yaml'), '!include a.yaml');
-        await expect(resolveConfig(config, {yfm: true})).rejects.toThrow(
+        await expect(resolveConfig(config, {allowIncludes: true})).rejects.toThrow(
             /Circular !include: .*\.yfm -> .*a\.yaml -> .*b\.yaml -> .*a\.yaml/,
         );
     });
@@ -69,7 +69,7 @@ describe('!include in a project config', () => {
         symlinkSync(outsideDir, join(dir, 'link'), 'junction');
         for (const path of ['link/fragment.yaml', '../outside/fragment.yaml', outside]) {
             writeFileSync(config, `projects: !include ${path}`);
-            await expect(resolveConfig(config, {yfm: true})).rejects.toThrow(
+            await expect(resolveConfig(config, {allowIncludes: true})).rejects.toThrow(
                 /outside the config directory|relative !include path/,
             );
         }

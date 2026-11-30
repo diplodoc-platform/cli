@@ -209,17 +209,17 @@ export async function resolveConfig<T extends Hash = {}>(
         defaults,
         fallback,
         filter = identity,
-        yfm = false,
+        allowIncludes = false,
     }: {
         filter?: (data: Hash) => T;
-        yfm?: boolean;
+        allowIncludes?: boolean;
         defaults?: T;
         fallback?: T | null;
     } = {},
 ): Promise<Config<T>> {
     try {
         const content = (await readFile(path, 'utf8')) || '{}';
-        const {data, hasIncludes} = yfm
+        const {data, hasIncludes} = allowIncludes
             ? parseYfmConfig(content, path)
             : {data: load(content) as Hash, hasIncludes: false};
 
