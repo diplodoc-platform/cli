@@ -61,7 +61,7 @@ describe('!include in a project config', () => {
         );
     });
 
-    it('rejects files outside the config directory, including symlinks', async () => {
+    it('rejects files outside the project directory, including symlinks', async () => {
         const outsideDir = join(root, 'outside');
         mkdirSync(outsideDir);
         const outside = join(outsideDir, 'fragment.yaml');
@@ -70,7 +70,7 @@ describe('!include in a project config', () => {
         for (const path of ['link/fragment.yaml', '../outside/fragment.yaml', outside]) {
             writeFileSync(config, `projects: !include ${path}`);
             await expect(resolveConfig(config, {allowIncludes: true})).rejects.toThrow(
-                /outside the config directory|relative !include path/,
+                /outside the project directory|relative !include path/,
             );
         }
     });

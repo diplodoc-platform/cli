@@ -102,6 +102,32 @@ A fragment can also contain a mapping, a scalar, or another `!include`.
 Paths are relative to the file containing the tag and must resolve within the project config directory.
 Markdown builds write the expanded values to the output `.yfm` and to the build manifest when enabled.
 
+## Shared navigation in `toc.yaml`
+
+Use `!include` to share a header or footer across tables of contents:
+
+```yaml
+# ru/guide/toc.yaml
+navigation:
+  header: !include ../../shared/header.yaml
+  footer: !include ../../shared/footer.yaml
+```
+
+```yaml
+# shared/header.yaml
+leftItems:
+  - type: link
+    text: Guide
+    url: ru/guide/
+rightItems:
+  - type: controls
+```
+
+Each include path is relative to the file containing the tag and must resolve inside the input
+project. To share a fragment across projects, supply it in each project's build inputs.
+Relative menu URLs are rooted at the consuming project. Conditions and substitutions use the
+including TOC's variables. Both static HTML and preprocessed Markdown builds expand the tag.
+
 ## `yfm init`
 
 Initialize a new Diplodoc documentation project.

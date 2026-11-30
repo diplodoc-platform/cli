@@ -15,7 +15,8 @@ import type {
 import type {LoaderContext} from './loader';
 
 import {basename, dirname, join, relative} from 'node:path';
-import {dump, load} from 'js-yaml';
+import {dump} from 'js-yaml';
+import {isPlainObject} from 'lodash';
 import {dedent} from 'ts-dedent';
 
 import {
@@ -29,6 +30,8 @@ import {
     normalizePath,
     own,
 } from '~/core/utils';
+
+import {parseYamlWithIncludes} from '../utils/yaml-includes';
 
 import {getHooks, withHooks} from './hooks';
 import {isEntryItem, resolveNoIndex} from './utils';
@@ -122,6 +125,9 @@ export class TocService {
         return this.entryIndex.value;
     }
 
+    // Track YAML value dependencies separately: a fragment may itself be a page or a TOC.
+    private readonly yamlFragments = new Map<NormalizedPath, Set<NormalizedPath>>();
+
     private entryIndex?: {revision: number; value: ReadonlySet<NormalizedPath>};
 
     private audienceIndex?: {
@@ -156,6 +162,12 @@ export class TocService {
             pdfDebug: false,
             ...options,
         };
+    }
+
+    getFragmentOwners(file: NormalizedPath) {
+        return [...this.yamlFragments]
+            .filter(([owner, fragments]) => this.relations.hasNode(owner) && fragments.has(file))
+            .map(([owner]) => owner);
     }
 
     /** Returns the inherited page audience without scanning TOCs for each page or link. */
@@ -344,7 +356,7 @@ export class TocService {
         });
 
         const context: LoaderContext = this.loaderContext(file);
-        const content = await read(this.run, file);
+        const content = await this.read(file);
 
         if (Array.isArray(content)) {
             throw this.logError(
@@ -416,7 +428,7 @@ export class TocService {
         this.logger.proc(file);
 
         const context: LoaderContext = this.loaderContext(file, include);
-        const content = include.content || (await read(this.run, file, include.from));
+        const content = include.content || (await this.read(file, include.from));
 
         if (this.shouldSkip(content)) {
             return undefined;
@@ -619,6 +631,49 @@ export class TocService {
         };
     }
 
+    private async read(file: NormalizedPath, from?: string): Promise<RawToc> {
+        const fragments = this.config.watch ? new Set<NormalizedPath>() : undefined;
+
+        try {
+            const source = normalizePath(join(this.run.input, file)) as AbsolutePath;
+            const content = (await this.run.read(source)) || '{}';
+
+            // The build staging copy dereferences symlinks. Resolve author fragments in the
+            // original input so their real paths can be checked against the project boundary.
+            const root = this.run.originalInput;
+            const {data, hasIncludes} = parseYamlWithIncludes(
+                content,
+                join(root, file),
+                root,
+                fragments && ((path) => fragments.add(normalizePath(path))),
+            );
+
+            const toc = data as RawToc;
+            if (hasIncludes && toc?.navigation && typeof toc.navigation === 'object') {
+                for (const section of ['header', 'footer'] as const) {
+                    const value = toc.navigation[section];
+                    if (value !== undefined && !isPlainObject(value)) {
+                        throw new Error(`navigation.${section} must be a YAML mapping`);
+                    }
+                }
+            }
+
+            return toc;
+        } catch (error) {
+            throw new Error(dedent`
+                Unable to resolve ${file}${from ? ' from ' + from : ''}.
+                Original error:
+                    ${errorMessage(error)}
+            `);
+        } finally {
+            if (fragments?.size) {
+                this.yamlFragments.set(file, fragments);
+            } else if (fragments) {
+                this.yamlFragments.delete(file);
+            }
+        }
+    }
+
     private logError(message: string) {
         const error = new Error(message) as Error & {logged?: boolean};
 
@@ -626,19 +681,6 @@ export class TocService {
         error.logged = true;
 
         return error;
-    }
-}
-
-async function read(run: Run, path: RelativePath, from?: string): Promise<RawToc> {
-    try {
-        const source = normalizePath(join(run.input, path)) as AbsolutePath;
-        return load((await run.read(source)) || '{}') as RawToc;
-    } catch (error) {
-        throw new Error(dedent`
-            Unable to resolve ${path}${from ? ' from ' + from : ''}.
-            Original error:
-                ${errorMessage(error)}
-        `);
     }
 }
 
