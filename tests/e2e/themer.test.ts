@@ -76,6 +76,8 @@ describe('Build themer feature', () => {
         const cssPath = join(outputPath, '_assets', 'style', 'theme.css');
         const css = await readFile(cssPath, 'utf8');
 
+        expect(css).toContain('--g-color-base-contrast-light:');
+        expect(css).not.toContain('--g-color-base-light:');
         expect(existsSync(join(inputPath, 'theme.yaml'))).toBe(false);
         expect(css).toContain('--g-color-base-brand: var(--g-color-private-base-brand-550-solid);');
         expect(css).toContain('--g-color-private-base-brand-550-solid: rgb(255 192 203);');
