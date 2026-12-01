@@ -1,5 +1,26 @@
 # Changelog
 
+## [5.72.0](https://github.com/diplodoc-platform/cli/compare/v5.71.3...v5.72.0) (2026-12-01)
+
+
+### Features
+
+* **cli:** migrate to Transform 5 and Markdown-it 15 ([64d9f8d](https://github.com/diplodoc-platform/cli/commit/64d9f8dd0e2b4269b27c20f5d12660880cb0efb2))
+* **config:** support YAML includes in project configuration ([151155a](https://github.com/diplodoc-platform/cli/commit/151155a83c08252d39b4b1553981a8c0f3cb1e39))
+
+
+### Bug Fixes
+
+* generate CLI custom themes with UIKit 8 tokens ([972f29e](https://github.com/diplodoc-platform/cli/commit/972f29e16dd5e05d960117f0dd5a3954e4e84fc1))
+* **tests:** canonicalize the temporary project path for Windows ([aba1bd7](https://github.com/diplodoc-platform/cli/commit/aba1bd7fc371701b66115aee9b6349034a02292a))
+* **translate:** preserve inline markup at translated boundaries ([#2427](https://github.com/diplodoc-platform/cli/issues/2427)) ([4a61485](https://github.com/diplodoc-platform/cli/commit/4a61485fb83c7525bcf1c512492242ba2529dd52))
+* **translate:** use the public Markdown-it utils ([f8156fc](https://github.com/diplodoc-platform/cli/commit/f8156fceb50b6482345de945a486d40c0a66c17e))
+
+
+### Performance Improvements
+
+* **cli:** cache Markdown include source inspections ([1aaa237](https://github.com/diplodoc-platform/cli/commit/1aaa237ff4f2870fb95505b5647b8aff8b8f53bb))
+
 ## [5.71.3](https://github.com/diplodoc-platform/cli/compare/v5.71.2...v5.71.3) (2026-11-27)
 
 
