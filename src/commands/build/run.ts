@@ -3,6 +3,7 @@ import type {AssetInfo, IncludeInfo} from '~/core/markdown';
 import type {Alternate} from '~/core/meta';
 import type {DocumentEnv, Lang} from '@diplodoc/transform/types';
 
+import {createHash} from 'node:crypto';
 import {basename, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
 import {uniq} from 'lodash';
 import {yfmlint} from '@diplodoc/yfmlint';
@@ -34,7 +35,7 @@ import {findAgentPageLinks} from './page-audience-links';
 import {getPageLinkPlugins} from './features/output-html/utils';
 import {HIGHLIGHT_STYLES_ROOT} from './features/themer/constants';
 import {configureTransform} from './transform-configuration';
-import {inspectFootnoteSyntax, inspectMergeSourceSyntax} from './footnote-inspection';
+import {inspectMergeSourceSyntax} from './footnote-inspection';
 
 type TransformOptions = {
     deps: IncludeInfo[];
@@ -51,6 +52,7 @@ type Manifest = Hash<{
 }>;
 
 const TMP_INPUT_FOLDER = '.tmp_input';
+const MAX_MERGE_SOURCE_INSPECTIONS = 2048;
 
 export type TransformConfig = ReturnType<Run['transformConfig']>;
 
@@ -88,6 +90,10 @@ export class Run extends BaseRun<BuildConfig> {
     private readonly anchors: AnchorsService;
 
     private readonly anchorRenders = new AnchorRenderCache<DocumentEnv>();
+
+    private readonly mergeSourceInspections = new Map<string, boolean>();
+
+    private mergeSourceInspectionRevision = -1;
 
     private readonly agentPageLinks = new WeakMap<object, ReadonlySet<NormalizedPath>>();
 
@@ -220,12 +226,40 @@ export class Run extends BaseRun<BuildConfig> {
 
     /** Inspect source grammar without rendering or mutating the active document. */
     inspectFootnotes(source: string, path: NormalizedPath): boolean {
-        return inspectFootnoteSyntax(source, this.transformConfig(path, {}));
+        return this.inspectMergeSource(source, path).footnotes;
     }
 
     /** Reuse the single canonical inspection for all Markdown merge decisions. */
     inspectMergeSource(source: string, path: NormalizedPath) {
-        return inspectMergeSourceSyntax(source, this.transformConfig(path, {}));
+        const revision = this.markdown.revision;
+        if (revision !== this.mergeSourceInspectionRevision) {
+            this.mergeSourceInspections.clear();
+            this.mergeSourceInspectionRevision = revision;
+        }
+
+        // The same include may be expanded with different variables in different pages.
+        const digest = createHash('sha256').update(source, 'utf16le').digest('hex');
+        const key = `${path}\0${digest}`;
+        const cached = this.mergeSourceInspections.get(key);
+        if (cached !== undefined) {
+            this.mergeSourceInspections.delete(key);
+            this.mergeSourceInspections.set(key, cached);
+            return {footnotes: cached, paddedIncludeParagraphs: []};
+        }
+
+        const result = inspectMergeSourceSyntax(source, this.transformConfig(path, {}));
+
+        // Retain only fixed-size results. Paragraphs can hold source-backed strings.
+        if (result.paddedIncludeParagraphs.length === 0) {
+            this.mergeSourceInspections.set(key, result.footnotes);
+
+            if (this.mergeSourceInspections.size > MAX_MERGE_SOURCE_INSPECTIONS) {
+                const oldest = this.mergeSourceInspections.keys().next().value;
+                if (oldest !== undefined) this.mergeSourceInspections.delete(oldest);
+            }
+        }
+
+        return result;
     }
 
     async lint(
