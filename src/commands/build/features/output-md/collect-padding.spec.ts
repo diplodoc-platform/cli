@@ -45,7 +45,7 @@ function graph(content: string, matches: string[]): EntryGraph {
     return {path: normalizePath('main.md'), content, deps, assets: []};
 }
 
-it('uses one existing parse per inspection and keeps per-parent marker ownership', async () => {
+it('reuses the parse for repeated includes and keeps per-parent marker ownership', async () => {
     const one = '{% include [part](part.md#one) %}';
     const two = '{% include [part](part.md#two) %}';
     const source = '\u00a0' + one + '\n\n' + one + '\n\n> \u00a0' + two;
@@ -58,7 +58,9 @@ it('uses one existing parse per inspection and keeps per-parent marker ownership
     const collector = new MarkdownCollector(run, {mergeIncludes: true});
     counts.parses = 0;
     const output = await collector.collect(input.path);
-    expect(counts.parses).toBe(inspection.mock.calls.length);
+    expect(inspection).toHaveBeenCalledTimes(4);
+    // Parse the parent and the shared include source once each.
+    expect(counts.parses).toBe(2);
     expect(oldInspection).not.toHaveBeenCalled();
     expect(output).toContain('\u00a0' + one);
     expect(output).toContain('> \u00a0' + two);
