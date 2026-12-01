@@ -4,11 +4,36 @@ import {normalizePath} from '~/core/utils';
 import {MarkdownItConstructor} from '~/core/markdown/parser';
 
 import {setupRun} from './__tests__';
-import {
-    hasPaddedIncludeParagraph,
-    indexPaddedIncludeParagraphs,
-    inspectFootnoteSyntax,
-} from './footnote-inspection';
+import * as inspection from './footnote-inspection';
+
+const {hasPaddedIncludeParagraph, indexPaddedIncludeParagraphs, inspectFootnoteSyntax} = inspection;
+
+it('reuses a canonical inspection only for the same path, source and Markdown revision', () => {
+    const run = setupRun({langs: ['en'], content: {maxInlineSvgSize: 1024}});
+    const path = normalizePath('en/shared.md');
+    const otherPath = normalizePath('en/other.md');
+    const plain = 'Plain text.';
+    const footnote = '[^a]: Body.';
+    const inspect = vi.spyOn(inspection, 'inspectMergeSourceSyntax');
+
+    try {
+        expect(run.inspectMergeSource(plain, path).footnotes).toBe(false);
+        expect(run.inspectMergeSource(plain, path).footnotes).toBe(false);
+        expect(inspect).toHaveBeenCalledTimes(1);
+
+        expect(run.inspectFootnotes(footnote, path)).toBe(true);
+        expect(run.inspectFootnotes(footnote, path)).toBe(true);
+        expect(run.inspectFootnotes(plain, path)).toBe(false);
+        expect(run.inspectFootnotes(footnote, otherPath)).toBe(true);
+        expect(inspect).toHaveBeenCalledTimes(3);
+
+        run.markdown.release(path);
+        expect(run.inspectFootnotes(footnote, path)).toBe(true);
+        expect(inspect).toHaveBeenCalledTimes(4);
+    } finally {
+        inspect.mockRestore();
+    }
+});
 
 it.each([
     ['unused definition', '[^x]: Body.', true],
