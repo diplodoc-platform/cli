@@ -63,6 +63,7 @@ import {untranslatedMarker} from './utils/script';
 import {hasCopiedEdit, hasSourceProse} from './utils/edited-prose';
 import {keepsLiteralCode, maskLiteralCode, unmaskLiteralCode} from './utils/literal-code';
 import {markupStructureIssue} from './utils/markup-structure';
+import {repairInlineSpacing} from './utils/inline-spacing';
 import {documentFingerprint} from './utils/cache';
 import {localizedUrls, restoreLocalizedUrls, revertedUrls} from './utils/links';
 import {addsBracketedProtectedLabel, protectedLinkLabelIds} from './utils/seed';
@@ -408,7 +409,7 @@ type ProcessorParams = {
     /** Seed memory of the files: localized skeleton fragments and links. */
     store?: TranslationStore;
     stat?: TargetStat;
-    logger?: Pick<TranslateLogger, 'warn'>;
+    logger?: Pick<TranslateLogger, 'info' | 'warn' | 'error'>;
     onTranslated?: (path: string, units: string[], parts: string[]) => void;
 };
 
@@ -424,6 +425,8 @@ type Translate = (
 
 export type DocContext = {
     title?: string;
+    /** Original indexes proven to be whole source-owned inline code. */
+    literalUnitIds?: ReadonlySet<number>;
 };
 
 const SOURCE_OPEN = '<source';
@@ -565,7 +568,9 @@ function makeProcessor(params: ProcessorParams) {
             ajvOptions,
             warnings: extractWarnings,
             tableTitles = [],
+            literalUnitIds,
         } = await loadTranslationUnits({
+            log: logger,
             inputPath,
             path,
             sourceLanguage,
@@ -583,7 +588,7 @@ function makeProcessor(params: ProcessorParams) {
         const translated = await translate(
             path,
             units,
-            {title: extractTitle(content.data)},
+            {title: extractTitle(content.data), literalUnitIds},
             warnings,
             store && protectedLinkLabelIds(skeleton),
         );
@@ -1114,7 +1119,12 @@ export function makeTranslator(params: TranslatorParams): Translate {
             // the text and its repair.
             repairs.set(fragments[index], repair.stripped);
 
-            const restored = open + repair.text + close;
+            const restored =
+                open +
+                (isCodeUnit(fragments[index]) || isTableTitleUnit(fragments[index])
+                    ? repair.text
+                    : repairInlineSpacing(repair.text)) +
+                close;
             const literalKey = JSON.stringify([fragments[index], restored]);
             if (keepsLiteralCode(masked[index], answer)) {
                 invalidLiterals.delete(literalKey);
@@ -1566,10 +1576,12 @@ export function makeTranslator(params: TranslatorParams): Translate {
         // searched for previous versions at all.
         let resolved: (string | undefined)[] = [];
         let hinted: (SeedHint | undefined)[] = [];
-        if (store && memoryHints) {
-            ({translations: resolved, hints: hinted} = store.lookup(path, texts));
-        } else if (store) {
-            resolved = store.resolve(path, texts);
+        let fileMatchedIndices: ReadonlySet<number> = new Set();
+        if (store) {
+            const memory = memoryHints
+                ? store.lookupWithProvenance(path, texts, docContext?.literalUnitIds)
+                : {...store.resolveWithProvenance(path, texts), hints: []};
+            ({translations: resolved, hints: hinted, fileMatchedIndices} = memory);
         }
         function readStoredTranslation(index: number, text: string) {
             const stored = resolved[index];
@@ -1678,6 +1690,14 @@ export function makeTranslator(params: TranslatorParams): Translate {
             bufferTokens = 0;
         };
 
+        const sourceLiteral = (index: number, text: string): string | undefined => {
+            if (!docContext?.literalUnitIds?.has(index)) return undefined;
+            const approved = fileMatchedIndices.has(index) ? resolved[index] : undefined;
+            if (approved === undefined) return text;
+            stat.cached++;
+            return normalizeCached(text, approved);
+        };
+
         function enqueueUnit(text: string, tokens: number, hint: SeedHint | undefined) {
             // The memory entry goes out in the same request as the unit, so
             // it counts towards the batch budget. Only towards the batch: a
@@ -1698,10 +1718,16 @@ export function makeTranslator(params: TranslatorParams): Translate {
         }
 
         for (const [index, text] of texts.entries()) {
-            const tokens = estimateTokens(text);
-
             stat.unitsTotal++;
             stat.sourceChars += text.length;
+
+            const literal = sourceLiteral(index, text);
+            if (literal !== undefined) {
+                promises.push(Promise.resolve(literal));
+                continue;
+            }
+
+            const tokens = estimateTokens(text);
 
             if (tokens > maxBatchTokens) {
                 logger.warn(

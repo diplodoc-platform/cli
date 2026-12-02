@@ -1,7 +1,7 @@
 import {mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {escapeRegExp} from 'lodash';
 import {compose, extract} from '@diplodoc/translation';
 
@@ -27,6 +27,22 @@ function file(content: string, name = 'article.md') {
 
 describe('translate units loader', () => {
     describe('loadTranslationUnits', () => {
+        it.each(['Параметры:\n\n* `limit`\n* `pageToken`\n', '> `limit`\n', '``limit``\n'])(
+            'preserves ownership of inline-code-only units in %j',
+            async (markdown) => {
+                const loaded = await loadTranslationUnits({
+                    inputPath: file(markdown),
+                    path: 'ru/article.md',
+                    sourceLanguage: 'ru',
+                    targetLanguage: 'zh',
+                    vars: {},
+                });
+                const index = loaded.units.findIndex((unit) => />limit<\/source>$/.test(unit));
+                expect(loaded.literalUnitIds?.has(index)).toBe(true);
+                expect(compose(loaded.skeleton, loaded.units, {useSource: true})).toBe(markdown);
+            },
+        );
+
         it.each([
             '- Исправление обработчика, [abc123]( https://example.com/commit/abc123).\n',
             'Read [docs](  https://example.com/search?a=1&b=2 "Title").\n',
@@ -41,6 +57,47 @@ describe('translate units loader', () => {
             });
 
             expect(compose(loaded.skeleton, loaded.units, {useSource: true})).toBe(approved);
+        });
+
+        it('preserves inline ownership in OpenAPI descriptions while keeping prose separate', async () => {
+            const source = JSON.stringify({
+                openapi: '3.0.0',
+                info: {title: 'Test', version: '1'},
+                paths: {},
+                components: {
+                    schemas: {
+                        First: {type: 'string', description: '* `limit`'},
+                        Second: {type: 'string', description: 'limit'},
+                    },
+                },
+            });
+            const loaded = await loadTranslationUnits({
+                inputPath: file(source, 'api.yaml'),
+                path: 'ru/api.yaml',
+                sourceLanguage: 'ru',
+                targetLanguage: 'zh',
+                vars: {},
+            });
+            const indexes = loaded.units.flatMap((unit, index) =>
+                />limit<\/source>$/.test(unit) ? [index] : [],
+            );
+            expect(indexes).toHaveLength(2);
+            expect(loaded.literalUnitIds?.has(indexes[0])).toBe(true);
+            expect(loaded.literalUnitIds?.has(indexes[1])).toBe(false);
+        });
+
+        it('proves a hoisted literal beside other inline code retained inside prose units', async () => {
+            const source = 'Пример `other` внутри текста.\n\n* `limit`\n';
+            const loaded = await loadTranslationUnits({
+                inputPath: file(source),
+                path: 'ru/article.md',
+                sourceLanguage: 'ru',
+                targetLanguage: 'zh',
+                vars: {},
+            });
+            const index = loaded.units.findIndex((unit) => />limit<\/source>$/.test(unit));
+            expect(loaded.literalUnitIds?.has(index)).toBe(true);
+            expect(compose(loaded.skeleton, loaded.units, {useSource: true})).toBe(source);
         });
 
         it('keeps fenced code context on extracted comments and placeholders', async () => {
@@ -217,4 +274,53 @@ describe('translate units loader', () => {
             expect(units).toEqual([]);
         });
     });
+});
+
+it('forwards retained Liquid diagnostics through the supplied application logger', async () => {
+    const inputPath = file('# Title\n\n{% if selected %}Selected {{ name }}{% endif %}\n');
+    const log = {info: vi.fn(), warn: vi.fn(), error: vi.fn()};
+    const params = {
+        inputPath,
+        path: 'article.md',
+        sourceLanguage: 'en',
+        targetLanguage: 'ru',
+        vars: {selected: true},
+        log,
+    };
+    const first = await loadTranslationUnits(params);
+    const second = await loadTranslationUnits(params);
+
+    expect(first.content.data).toContain('Selected {{ name }}');
+    expect(second.units).toEqual(first.units);
+    expect(log.warn).toHaveBeenCalledTimes(2);
+    expect(log.warn).toHaveBeenCalledWith(expect.stringContaining('TRANSFORM_BUNDLED_LIQUID'));
+    expect(log.warn).toHaveBeenCalledWith(expect.stringContaining(inputPath));
+});
+
+it('applies the translation logger policy before standalone Liquid reports a deprecation', async () => {
+    const inputPath = file('{% if selected %}Selected content{% endif %}');
+    const params = {
+        inputPath,
+        path: 'article.md',
+        sourceLanguage: 'en',
+        targetLanguage: 'ru',
+        vars: {selected: true},
+    };
+    const log = {
+        deprecationWarnings: true,
+        deprecation: vi.fn(),
+        warn: vi.fn(),
+        info: vi.fn(),
+        error: vi.fn(),
+    };
+    const enabled = await loadTranslationUnits({...params, log});
+    expect(log.deprecation).toHaveBeenCalledTimes(1);
+    expect(log.warn).not.toHaveBeenCalled();
+
+    log.deprecation.mockClear();
+    log.deprecationWarnings = false;
+    const disabled = await loadTranslationUnits({...params, log});
+    expect(disabled.units).toEqual(enabled.units);
+    expect(log.deprecation).not.toHaveBeenCalled();
+    expect(log.warn).not.toHaveBeenCalled();
 });

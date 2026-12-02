@@ -174,7 +174,10 @@ export class BaseProgram<
     }
 
     private async resolveConfig(args: TArgs) {
-        const defaults = getConfigDefaults(this);
+        const defaults = {
+            ...getConfigDefaults(this),
+            ...pick(this.parent?.config, 'deprecationWarnings'),
+        };
         const {scope, strictScope} = getConfigScope(this);
         const configPath =
             isAbsolute(args.config) || isRelative(args.config)
@@ -185,6 +188,7 @@ export class BaseProgram<
             (strictScope && strictScopeConfig(strictScope)) || (scope && scopeConfig(scope));
 
         const config = await resolveConfig(configPath, {
+            allowIncludes: true,
             filter: filter || undefined,
             defaults: defaults,
             fallback: args.config === YFM_CONFIG_FILENAME ? defaults : null,
@@ -212,6 +216,7 @@ export class BaseProgram<
         // because some extensions may affect config parsing.
         // @ts-ignore
         this['config'] = await this.hookConfig(config, args);
+        this.logger.setup({deprecationWarnings: this.config.deprecationWarnings});
 
         try {
             await this.action(args);
