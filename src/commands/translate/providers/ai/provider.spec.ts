@@ -1916,6 +1916,34 @@ describe('translate ai provider', () => {
             expect(stat.untranslated).toBe(0);
         });
 
+        it('recovers a wrapped paragraph when the model omits the soft break', async () => {
+            const softBreak = '<x ctype="lb" equiv-text="&amp;#10;" id="x-1"/>';
+            const client = makeClient((parts) =>
+                parts.length === 2
+                    ? ['Open the file', 'and check the result.']
+                    : ['Open the file and check the result.'],
+            );
+            const {params, stat} = makeParams(client, {maxBatchTokens: 500});
+            const result = await makeTranslator(params)('file.md', [
+                wrap('Откройте файл' + softBreak + 'и проверьте результат.'),
+            ]);
+            expect(result).toEqual([wrap('Open the file' + softBreak + 'and check the result.')]);
+            expect(stat.untranslated).toBe(0);
+        });
+
+        it('retries a source-language clause left in an otherwise translated answer without a memory hint', async () => {
+            const client = makeClient((_, call) =>
+                call === 0
+                    ? ['Open the form, затем проверьте результат.']
+                    : ['Open the form, then check the result.'],
+            );
+            const {params} = makeParams(client, {maxBatchTokens: 500});
+            const result = await makeTranslator(params)('file.md', [
+                wrap('Откройте форму, затем проверьте результат.'),
+            ]);
+            expect(result).toEqual([wrap('Open the form, then check the result.')]);
+        });
+
         it('keeps the source when the markup retry has a transport error', async () => {
             const unit = wrap('Установка соединения - подробности.');
             const client = makeClient((_, call) =>

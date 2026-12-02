@@ -464,7 +464,17 @@ describe('translate seed', () => {
                     requests.push(...fragments);
                     return {
                         text: fragments
-                            .map((text) => answers[text] ?? `T:${text}`)
+                            .map(
+                                (text) =>
+                                    answers[text] ??
+                                    text
+                                        .replace(
+                                            'Подробнее о реформе читайте в',
+                                            'Read more about the reform in',
+                                        )
+                                        .replace('статье вики', 'the wiki article')
+                                        .replace('Что почитать', 'Further reading'),
+                            )
                             .join(`\n${FRAGMENT_SEPARATOR}\n`),
                     };
                 }),

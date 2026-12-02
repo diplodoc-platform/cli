@@ -66,7 +66,7 @@ import {
     splitFragments,
 } from './prompts';
 import {untranslatedMarker} from './utils/script';
-import {hasCopiedEdit, hasSourceProse} from './utils/edited-prose';
+import {hasCopiedClause, hasCopiedEdit, hasSourceProse} from './utils/edited-prose';
 import {keepsLiteralCode, maskLiteralCode, unmaskLiteralCode} from './utils/literal-code';
 import {markupStructureIssue} from './utils/markup-structure';
 import {repairInlineSpacing} from './utils/inline-spacing';
@@ -934,7 +934,9 @@ export function makeTranslator(params: TranslatorParams): Translate {
         hasCopiedEdit(fragment, part, hint, marker, allowedSpellings);
     const refusedTranslation = (fragment: string, part: string | undefined, hint?: SeedHint) =>
         part !== undefined &&
-        ((part === fragment && hasSourceProse(part, marker)) || copiedEdit(fragment, part, hint));
+        ((part === fragment && hasSourceProse(part, marker)) ||
+            copiedEdit(fragment, part, hint) ||
+            hasCopiedClause(fragment, part, marker, allowedSpellings));
     const cachedRepair = (text: string, stored: string, seeded: boolean): CachedRepair => {
         if (!seeded) {
             return healCached(text, stored);
@@ -1212,6 +1214,28 @@ export function makeTranslator(params: TranslatorParams): Translate {
         return result;
     }
 
+    async function retrySoftLines(path: string, fragment: string) {
+        const {open, text, close} = unwrapUnit(fragment);
+        const pieces = text.split(/(<x\b[^>]*\bctype="lb"[^>]*\/>)/g);
+        const lines = pieces.filter((_, index) => index % 2 === 0);
+        if (lines.length < 2 || lines.length > 16 || lines.some((line) => !line.trim())) {
+            return undefined;
+        }
+        // Send wrapped lines together so the model still sees the surrounding prose.
+        const translated = await retryFragments(path, lines, '', 'Line break retry');
+        for (const [index, answer] of translated.entries()) {
+            if (
+                typeof answer !== 'string' ||
+                refusedTranslation(lines[index], answer) ||
+                !keepsUnitMarkup(lines[index], answer)
+            ) {
+                return undefined;
+            }
+            pieces[index * 2] = answer;
+        }
+        return open + pieces.join('') + close;
+    }
+
     /** Isolate a malformed reply and try the configured fallback model if it stays invalid. */
     async function retryIsolated(
         path: string,
@@ -1350,6 +1374,13 @@ export function makeTranslator(params: TranslatorParams): Translate {
                     accepts,
                     markupFeedback: feedback,
                 });
+            }
+
+            if (typeof retry === 'string' && (candidate === undefined || !accepts(candidate))) {
+                const withBreaks = await retrySoftLines(path, fragment);
+                if (withBreaks !== undefined && accepts(withBreaks)) {
+                    candidate = withBreaks;
+                }
             }
 
             if (candidate !== undefined && keepsUnitMarkup(fragment, candidate)) {
@@ -1613,6 +1644,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
             // responses. Treat them as misses so the unit gets another chance.
             const refused =
                 invalidCachedProse(index, text, healed, normalized) ||
+                (!seeded && hasCopiedClause(text, healed, marker, allowedSpellings)) ||
                 (!store?.isFileSeeded(path, text, stored) &&
                     Boolean(
                         markupIssueForUnit(
