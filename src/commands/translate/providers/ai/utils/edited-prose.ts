@@ -1,17 +1,21 @@
 import type {SeedHint} from './cache';
 
 /** Words in prose, excluding literal code, addresses and placeholder attributes. */
+function proseText(text: string): string {
+    return text
+        .replace(/<g\b[^>]*ctype="code(?:_inline)?"[^>]*>[\s\S]*?<\/g>/g, ' ')
+        .replace(
+            /<x\b[^>]*ctype="code_open"[^>]*\/>[\s\S]*?(?:<x\b[^>]*ctype="code_close"[^>]*\/>|$)/g,
+            ' ',
+        )
+        .replace(/(`+)[\s\S]*?\1/g, ' ')
+        .replace(/(?:https?:\/\/|mailto:)[^\s<>]+/g, ' ')
+        .replace(/<[^>]*>/g, ' ');
+}
+
 function proseWords(text: string): string[] {
     return (
-        text
-            .replace(/<g\b[^>]*ctype="code(?:_inline)?"[^>]*>[\s\S]*?<\/g>/g, ' ')
-            .replace(
-                /<x\b[^>]*ctype="code_open"[^>]*\/>[\s\S]*?(?:<x\b[^>]*ctype="code_close"[^>]*\/>|$)/g,
-                ' ',
-            )
-            .replace(/(`+)[\s\S]*?\1/g, ' ')
-            .replace(/(?:https?:\/\/|mailto:)[^\s<>]+/g, ' ')
-            .replace(/<[^>]*>/g, ' ')
+        proseText(text)
             .toLowerCase()
             .match(/[\p{L}\p{M}]+/gu) || []
     );
@@ -40,8 +44,8 @@ export function hasCopiedEdit(
     return proseWords(translation).some((word) => additions.has(word));
 }
 
-/** A sequence of copied source-script words is stronger evidence than a single name. */
-export function hasCopiedClause(
+/** Detect source-script prose in a model answer while preserving explicit spellings and acronyms. */
+export function hasResidualSourceProse(
     source: string,
     target: string,
     marker: RegExp | null,
@@ -50,15 +54,28 @@ export function hasCopiedClause(
     if (!marker || !marker.test(target)) {
         return false;
     }
-    const sourceWords = ' ' + proseWords(source).join(' ') + ' ';
-    const approved = allowed.map((term) => ' ' + proseWords(term).join(' ') + ' ');
-    const words = proseWords(target);
-    return words.some((_, index) => {
-        const run = words.slice(index, index + 3);
-        if (run.length !== 3 || !run.every((part) => marker.test(part))) {
+    const withoutLabels = (text: string) =>
+        proseText(text).replace(/«[^»\n]+»|“[^”\n]+”|"[^"\n]+"/g, ' ');
+    const scriptWord = new RegExp('(?:' + marker.source + ')+', 'gu');
+    const words = (text: string) => withoutLabels(text).match(scriptWord) || [];
+    const originals = new Set(words(source).map((word) => word.toLowerCase()));
+    const spellings = new Set(allowed.flatMap(words).map((word) => word.toLowerCase()));
+    const prose = withoutLabels(target);
+
+    return Array.from(prose.matchAll(scriptWord)).some((match) => {
+        const word = match[0];
+        // Uncased scripts, acronyms, mixed-case technical abbreviations and
+        // repeated-character number formats are not evidence of untranslated prose.
+        if (!/^\p{Lu}?\p{Ll}+$/u.test(word) || spellings.has(word.toLowerCase())) {
             return false;
         }
-        const clause = ' ' + run.join(' ') + ' ';
-        return sourceWords.includes(clause) && !approved.some((term) => term.includes(clause));
+        // A word can change inflection and still be embedded in target-script prose.
+        const adjacent =
+            prose.slice(Math.max(0, match.index - 1), match.index) +
+            prose.slice(match.index + word.length, match.index + word.length + 1);
+        return (
+            originals.has(word.toLowerCase()) ||
+            Array.from(adjacent).some((char) => /\p{L}/u.test(char) && !marker.test(char))
+        );
     });
 }
