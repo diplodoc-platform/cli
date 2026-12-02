@@ -205,7 +205,7 @@ describe('Build watch feature', () => {
             await promise;
             watch.reset();
 
-            const input = realpathSync(mkdtempSync(join(tmpdir(), 'toc-watch-')));
+            const input = realpathSync.native(mkdtempSync(join(tmpdir(), 'toc-watch-')));
             const toc = 'navigation: {header: !include header.yaml}\nitems: [{href: index.md}]';
             const links = (text: string) => dump([{type: 'link', url: 'help/', text}]);
             try {

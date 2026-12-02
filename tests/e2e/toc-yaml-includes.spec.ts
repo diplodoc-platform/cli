@@ -11,7 +11,7 @@ describe('TOC navigation from YAML fragments', () => {
     let input: string;
 
     beforeEach(() => {
-        root = realpathSync(mkdtempSync(join(tmpdir(), 'diplodoc-toc-')));
+        root = realpathSync.native(mkdtempSync(join(tmpdir(), 'diplodoc-toc-')));
         input = join(root, 'input');
         mkdirSync(join(input, 'shared'), {recursive: true});
     });
