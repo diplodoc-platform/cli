@@ -100,7 +100,12 @@ export function mergeSvg(run: Run, svgList: Map<string, string>, assets: AssetIn
 
             const [full, _title, oldSizes] = content
                 .substring(location[1])
-                .match(/ *(?:"(.*?)")?\s?(=\d+x?\d*)?\)?(?:{(.*?)})?/) || [null, null, null, null];
+                .match(/ *(?:"(.*?)")?[ \t]?(=\d+x?\d*)?\)?(?:{(.*?)})?/) || [
+                null,
+                null,
+                null,
+                null,
+            ];
             const end = full ? location[1] + (full.length > 1 ? full.length : 0) : location[1];
 
             if (oldSizes) {

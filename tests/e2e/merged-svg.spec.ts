@@ -1,11 +1,75 @@
 import {once} from 'node:events';
 import {existsSync, readFileSync, unlinkSync, writeFileSync} from 'node:fs';
+import {mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {execa} from 'execa';
 import {parse} from 'node-html-parser';
 import {describe, expect, test} from 'vitest';
 
 import {TestAdapter, getTestPaths} from '../fixtures';
+
+test('preserves headings after an inline SVG with trailing whitespace in a table', async () => {
+    const directory = await realpath(await mkdtemp(join(tmpdir(), 'diplodoc-svg-table-')));
+    const input = join(directory, 'input');
+    const prepared = join(directory, 'prepared');
+    const output = join(directory, 'html');
+
+    try {
+        await mkdir(join(input, '_images'), {recursive: true});
+        await writeFile(join(input, '.yfm'), 'title: SVG table\n');
+        await writeFile(
+            join(input, 'toc.yaml'),
+            'items:\n  - name: SVG table\n    href: index.md\n',
+        );
+        await writeFile(
+            join(input, '_images', 'icon.svg'),
+            '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><circle cx="6" cy="6" r="4"/></svg>',
+        );
+        await writeFile(
+            join(input, 'index.md'),
+            [
+                '# SVG table',
+                '',
+                '[Target](#target)',
+                '',
+                '1. Item',
+                '',
+                '   #|',
+                '   || Label | Icon ||',
+                '   ||',
+                '   A',
+                '   |',
+                `   ![](_images/icon.svg)${' '}`,
+                '   ||',
+                '   |#',
+                '',
+                '## Target {#target}',
+                '',
+                'Content after the table.',
+                '',
+            ].join('\n'),
+        );
+
+        const markdown = await TestAdapter.build.run(input, prepared, ['-f', 'md', '--merge-svg']);
+        expect(markdown.errors).toEqual([]);
+        expect(markdown.code).toBe(0);
+        const html = await TestAdapter.build.run(prepared, output, [
+            '-f',
+            'html',
+            '--no-template',
+            '--static-content',
+        ]);
+        expect(html.errors).toEqual([]);
+        expect(html.code).toBe(0);
+        const page = parse(await readFile(join(output, 'index.html'), 'utf8'));
+        expect(page.querySelector('h2#target')).not.toBeNull();
+        expect(page.text).toContain('Content after the table.');
+        expect(html.warns.join('\n')).not.toContain('YFM025');
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
 
 describe('SVG assets in merged includes', () => {
     test('does not read assets from an unreferenced embedded appendix', async () => {
