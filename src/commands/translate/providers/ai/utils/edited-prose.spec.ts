@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 
-import {hasCopiedEdit} from './edited-prose';
+import {hasCopiedClause, hasCopiedEdit} from './edited-prose';
 import {untranslatedMarker} from './script';
 
 describe('untranslated source edits', () => {
@@ -68,5 +68,22 @@ describe('untranslated source edits', () => {
                 untranslatedMarker('en', 'fr'),
             ),
         ).toBe(false);
+    });
+});
+
+describe('copied source-language clauses', () => {
+    const source = 'Затем проверьте результат.';
+    const marker = untranslatedMarker('ru', 'zh');
+
+    it('recognizes copied prose alongside text in the target language', () => {
+        expect(hasCopiedClause(source, '打开文件。 Затем проверьте результат.', marker, [])).toBe(
+            true,
+        );
+    });
+
+    it('accepts glossary spellings, protected code, and pairs sharing a script', () => {
+        expect(hasCopiedClause(source, source, marker, [source])).toBe(false);
+        expect(hasCopiedClause(source, '`' + source + '`', marker, [])).toBe(false);
+        expect(hasCopiedClause(source, source, untranslatedMarker('ru', 'uk'), [])).toBe(false);
     });
 });
