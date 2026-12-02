@@ -163,7 +163,7 @@ export class Templating {
     private async cleanupEmptyDirectories(run: Run): Promise<void> {
         try {
             // Get all presets.yaml files that were copied using glob
-            const presetsFiles = await run.glob('**/presets.yaml', {
+            const presetsFiles = await run.glob(['**/presets.yaml', '**/presets.yml'], {
                 cwd: run.output,
                 ignore: ['**/.*/**'],
             });
@@ -179,13 +179,13 @@ export class Templating {
                 // Filter out hidden files and directories
                 const visibleEntries = entries.filter(
                     (entry: {name: string}) =>
-                        !entry.name.startsWith('.') && entry.name !== 'presets.yaml',
+                        !entry.name.startsWith('.') && entry.name !== 'presets.yaml' && entry.name !== 'presets.yml',
                 );
 
                 // If directory contains only presets.yaml (no other visible files/directories)
                 if (visibleEntries.length === 0) {
                     run.logger.info(
-                        `[DEBUG] Removing empty directory: ${dir} (contains only presets.yaml)`,
+                        `[DEBUG] Removing empty directory: ${dir} (contains only presets files)`,
                     );
 
                     // Remove the presets.yaml file first

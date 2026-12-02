@@ -120,7 +120,7 @@ export class Run extends BaseRun<CommonRunConfig> {
         await this.markdown.init();
 
         if (isMainThread) {
-            const paths = await this.glob('**/toc.yaml', {
+            const paths = await this.glob(['**/toc.yaml', '**/toc.yml'], {
                 cwd: this.input,
             });
 
@@ -215,7 +215,7 @@ export class Run extends BaseRun<CommonRunConfig> {
             this.config.include,
             this.config.exclude,
             this.config.source.language,
-            ['.md', '.yaml'],
+            ['.md', '.yaml', '.yml'],
             this.config.filter ? allFilesArray : null,
         );
 

@@ -51,7 +51,7 @@ export class VarsService {
 
         presets =
             presets ||
-            (await this.run.glob('**/presets.yaml', {
+            (await this.run.glob(['**/presets.yaml', '**/presets.yml'], {
                 cwd: this.run.input,
                 ignore: this.run.config.ignore,
             }));
@@ -259,8 +259,8 @@ export class VarsService {
 
         while (dirs.length) {
             const dir = dirs.pop() as NormalizedPath;
-            const path = normalizePath(join(dir, 'presets.yaml'));
-            const preset = this.get(path);
+            let path = normalizePath(join(dir, 'presets.yaml'));
+            const preset = this.get(path) || this.get((path = normalizePath(join(dir, 'presets.yml'))));
 
             if (preset) {
                 const defaults = preset['default'];

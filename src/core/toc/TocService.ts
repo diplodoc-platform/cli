@@ -241,7 +241,7 @@ export class TocService {
             return this.relations.getNodeData(tocPaths[0]).data as Toc;
         }
 
-        const fileParts = normalizePath(join(dirname(file), 'toc.yaml')).split('/');
+        const fileParts = normalizePath(dirname(file)).split('/');
         const toc = tocPaths.reduce(
             (result, path) => {
                 const tocParts = path.split('/');
@@ -433,7 +433,7 @@ export class TocService {
             const files = await this.run.copy(
                 normalizePath(join(this.run.input, from)) as AbsolutePath,
                 normalizePath(join(this.run.input, to)) as AbsolutePath,
-                [basename(file), '**/toc.yaml'],
+                [basename(file), '**/toc.yaml', '**/toc.yml'],
             );
 
             for (const pair of files) {

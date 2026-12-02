@@ -120,12 +120,12 @@ export function setupBuild(state?: BuildState): Build {
             .calledWith(expect.anything(), expect.anything(), expect.anything())
             .thenResolve();
         when(run.remove).calledWith(expect.anything()).thenResolve();
-        when(run.glob).calledWith('**/toc.yaml', expect.anything()).thenResolve([]);
-        when(run.glob).calledWith('**/presets.yaml', expect.anything()).thenResolve([]);
+        when(run.glob).calledWith(['**/toc.yaml', '**/toc.yml'], expect.anything()).thenResolve([]);
+        when(run.glob).calledWith(['**/presets.yaml', '**/presets.yml'], expect.anything()).thenResolve([]);
 
         if (state && state.globs) {
             for (const [pattern, files] of Object.entries(state.globs)) {
-                when(run.glob).calledWith(pattern, expect.anything()).thenResolve(files);
+                when(run.glob).calledWith(expect.arrayContaining([pattern]), expect.anything()).thenResolve(files);
             }
         }
 
