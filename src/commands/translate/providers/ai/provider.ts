@@ -978,9 +978,14 @@ export function makeTranslator(params: TranslatorParams): Translate {
         // with the ids of the fragment it goes with.
         const masked = wrappers.map((wrapper) => maskLiteralCode(maskAddresses(wrapper.text)));
         const sent = wrappers.map(({open, close}, index) => open + masked[index] + close);
+        // Isolated retries have one unit and no document context to frame as a batch.
+        const isolatedPrompt =
+            !context && fragments.length === 1
+                ? 'Translate this text into {{target}}. Return only the translation.\n\n{{fragments}}'
+                : undefined;
         const messages = buildMessages(masked, {
             systemPrompt,
-            userPrompt,
+            userPrompt: userPrompt || isolatedPrompt,
             promptMode,
             sourceLanguage,
             targetLanguage,

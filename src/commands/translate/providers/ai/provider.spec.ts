@@ -2222,6 +2222,34 @@ describe('translate ai provider', () => {
             expect(client.complete).toHaveBeenCalledTimes(2);
         });
 
+        it('asks for one translation when the default batch prompt returned the source', async () => {
+            const source = wrap('Откройте настройки.');
+            const reference = 'Use the approved product names.';
+            const client: LLMClient = {
+                name: 'fake',
+                complete: vi.fn(async ([, user]) => ({
+                    text: user.content.includes(FRAGMENT_SEPARATOR)
+                        ? 'Откройте настройки.'
+                        : 'Open the settings.',
+                })),
+            };
+            const {params} = makeParams(client, {
+                userPrompt: undefined,
+                contextFiles: [reference],
+            });
+
+            expect(await makeTranslator(params)('ru/guide.md', [source])).toEqual([
+                wrap('Open the settings.'),
+            ]);
+            const calls = vi.mocked(client.complete).mock.calls;
+            expect(calls).toHaveLength(2);
+            const [system, user] = calls[1][0];
+            expect(system.content).toContain(reference);
+            expect(user.content).toContain('en');
+            expect(user.content).toContain('Откройте настройки.');
+            expect(user.content).not.toContain(FRAGMENT_SEPARATOR);
+        });
+
         it('uses the configured fallback model after an isolated echo retry still copies the source', async () => {
             const echo = wrap('Исходный текст.');
             const healthy = wrap('Другой текст.');
