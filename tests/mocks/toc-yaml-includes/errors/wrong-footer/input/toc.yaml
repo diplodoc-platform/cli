@@ -1,0 +1,2 @@
+navigation:
+  footer: !include text.yaml

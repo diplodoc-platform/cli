@@ -1,0 +1,20 @@
+header:
+  leftItems:
+    - type: link
+      text: Guide
+      url: ru/help/?source=menu#start
+    - type: link
+      text: Reference
+      url: ru/reference/
+    - type: dropdown
+      text: Resources
+      items:
+        - type: link
+          text: Status
+          url: https://example.org/status
+  rightItems:
+    - type: controls
+footer:
+  menuItems:
+    - text: Help
+      url: ru/help/

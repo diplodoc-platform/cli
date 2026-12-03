@@ -1,0 +1,3 @@
+leftItems: !include menus/left.yaml
+rightItems:
+  - type: controls

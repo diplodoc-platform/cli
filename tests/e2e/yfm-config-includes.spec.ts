@@ -1,49 +1,30 @@
-import {mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {load} from 'js-yaml';
-import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
-import {TestAdapter} from '../fixtures';
+import {TestAdapter, getTestPaths} from '../fixtures';
 
 describe('project config includes', () => {
-    let root: string;
-    let input: string;
+    it('publishes the expanded config in .yfm and the build manifest', async () => {
+        const {inputPath, outputPath} = getTestPaths('mocks/yfm-config-includes/expanded');
+        await TestAdapter.testBuildPass(inputPath, outputPath, {md2html: false});
 
-    beforeAll(() => {
-        root = realpathSync.native(mkdtempSync(join(tmpdir(), 'diplodoc-yfm-')));
-        input = join(root, 'input');
-        mkdirSync(join(input, '_shared'), {recursive: true});
-        writeFileSync(join(input, 'toc.yaml'), 'items: [{name: Home, href: index.md}]');
-        writeFileSync(join(input, 'index.md'), '# Home');
-    });
-
-    afterAll(() => rmSync(root, {recursive: true, force: true}));
-
-    it('publishes the same expanded author config in .yfm and the manifest', async () => {
-        writeFileSync(join(input, '.yfm'), 'search: !include _shared/search.yaml\n');
-        writeFileSync(
-            join(input, '_shared/search.yaml'),
-            'project-search-list: !include "./project names.yaml"\nhiddenPolicy: !include enabled.yaml',
+        const expected = load(readFileSync(join(inputPath, '../expected.yaml'), 'utf8'));
+        const config = readFileSync(join(outputPath, '.yfm'), 'utf8');
+        const manifest = JSON.parse(
+            readFileSync(join(outputPath, 'yfm-build-manifest.json'), 'utf8'),
         );
-        writeFileSync(join(input, '_shared/project names.yaml'), '[spyt, chyt]');
-        writeFileSync(join(input, '_shared/enabled.yaml'), 'true');
-
-        const output = join(root, 'expanded');
-        await TestAdapter.testBuildPass(input, output, {md2html: false});
-        const expected = {search: {'project-search-list': ['spyt', 'chyt'], hiddenPolicy: true}};
-        expect(load(readFileSync(join(output, '.yfm'), 'utf8'))).toEqual(expected);
-        expect(
-            JSON.parse(readFileSync(join(output, 'yfm-build-manifest.json'), 'utf8')).yfmConfig,
-        ).toEqual(expected);
+        expect(load(config)).toEqual(expected);
+        expect(manifest.yfmConfig).toEqual(expected);
     });
 
-    it('preserves the original file when !include is only a comment or a string', async () => {
-        const source = '# !include missing.yaml\nlabel: "!include literal"\n';
-        writeFileSync(join(input, '.yfm'), source);
+    it('preserves the original file when !include is only a comment or a quoted value', async () => {
+        const {inputPath, outputPath} = getTestPaths('mocks/yfm-config-includes/literal');
+        await TestAdapter.testBuildPass(inputPath, outputPath, {md2html: false});
 
-        const output = join(root, 'plain');
-        await TestAdapter.testBuildPass(input, output, {md2html: false});
-        expect(readFileSync(join(output, '.yfm'), 'utf8')).toBe(source);
+        expect(readFileSync(join(outputPath, '.yfm'))).toEqual(
+            readFileSync(join(inputPath, '.yfm')),
+        );
     });
 });
