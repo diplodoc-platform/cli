@@ -30,6 +30,15 @@ Replace the bracketed text as follows:
 
 It is enough to provide us such notification once. 
 
+## Browser integration checks
+
+Pull requests into `master` or `main`, including release-please pull requests,
+also run the public Diplodoc browser testpack against the pull request head.
+To reproduce a run, download `e2e-source` and use the metapackage and candidate
+commits in `e2e-source.json`. The `test-results` artifact contains the HTML report,
+JSON results, and available traces.
+[Local reproduction steps](https://github.com/diplodoc-platform/diplodoc/blob/master/DEVELOPMENT.md#reproduce-the-public-browser-check)
+
 ## Other questions
 
 If you have any questions, please mail us at opensource@yandex-team.ru.
