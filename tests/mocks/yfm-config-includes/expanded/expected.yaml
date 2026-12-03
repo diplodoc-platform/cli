@@ -1,0 +1,5 @@
+search:
+  project-search-list:
+    - spyt
+    - chyt
+  hiddenPolicy: true

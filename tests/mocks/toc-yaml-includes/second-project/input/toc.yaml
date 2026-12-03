@@ -1,0 +1,8 @@
+navigation:
+  header: !include shared/header.yaml
+  footer:
+    menuItems:
+      - text: Local support
+        url: support/
+items:
+  - href: index.md

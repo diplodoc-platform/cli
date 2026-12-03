@@ -1,0 +1,5 @@
+navigation:
+  header: !include ../../shared/header.yaml
+  footer: !include ../../shared/footer.yaml
+items:
+  - href: index.md

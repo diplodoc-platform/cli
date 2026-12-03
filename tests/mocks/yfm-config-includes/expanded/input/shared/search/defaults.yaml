@@ -1,0 +1,2 @@
+project-search-list: !include "./project names.yaml"
+hiddenPolicy: false

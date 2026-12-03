@@ -1,0 +1,10 @@
+- type: link
+  text: "{{section}}"
+  url: ru/help/?source=menu#start
+- type: link
+  when: showReference
+  text: Reference
+  url: ru/reference/
+- type: dropdown
+  text: Resources
+  items: !include "resource links.yaml"
