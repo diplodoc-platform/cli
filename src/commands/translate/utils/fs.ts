@@ -16,6 +16,8 @@ import {
 
 import {normalizePath} from '~/core/utils';
 
+import {parseYamlWithIncludes} from '../../../core/utils/yaml-includes';
+
 const TRANSLATABLE_EXTENSIONS = ['.md', '.yaml'];
 
 type AssetsConfig = {
@@ -70,10 +72,12 @@ function ext(path: string) {
     return last(parts);
 }
 
-function parseFile(text: string, path: string): JSONObject | string {
+function parseFile(text: string, path: string, inputRoot?: string): JSONObject | string {
     switch (ext(path)) {
         case 'yaml':
-            return load(text) as JSONObject;
+            return (
+                inputRoot ? parseYamlWithIncludes(text, path, inputRoot).data : load(text)
+            ) as JSONObject;
         case 'json':
             return JSON.parse(text);
         default:
@@ -151,11 +155,15 @@ export class FileLoader<T = string | JSONObject> {
         return this;
     }
 
-    async load() {
+    async load(inputRoot?: string) {
         const load = async (path: AbsolutePath, resolveRefs: boolean) => {
             if (!this.parts[path]) {
                 const text = await readFile(path, 'utf8');
-                const content = (this.parts[path] = parseFile(text, path) as T);
+                const content = (this.parts[path] = parseFile(
+                    text,
+                    path,
+                    path === this.path ? inputRoot : undefined,
+                ) as T);
 
                 if (isObject(content) && resolveRefs) {
                     await linkRefs(content, path, async (ref) => {

@@ -21,6 +21,11 @@ the same shared fragment directory into that project's build input, then compare
 with its [expected navigation](second-project/expected.yaml). It also checks the rendered
 help link under each project's publication prefix.
 
+The [Russian TOC](translation/input/ru/toc.yaml) and [English TOC](translation/input/en/toc.yaml)
+each import a header and a nested list of links. `translate seed` reads both menus to pair
+[Обзор](translation/input/menus/ru/links.yaml) with [Overview](translation/input/menus/en/links.yaml).
+A subsequent `translate --dry-run` writes the approved English text directly into the output TOC.
+
 Each [error example](errors) is a separate build input. In the [outside](errors/outside)
 case the target exists beside the input directory. In the [missing](errors/missing) case
 the target is absent. The other cases show a cycle, a directory target, malformed YAML,

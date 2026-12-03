@@ -14,6 +14,7 @@ import {codeUnitIds, markCodeUnit, snapshotInlineLiterals} from './unit-context'
 export type TranslationLog = LogConsumer & {readonly deprecationWarnings?: boolean};
 
 export type LoadTranslationUnitsParams = {
+    inputRoot?: AbsolutePath;
     /** Absolute path of the file to read. */
     inputPath: AbsolutePath;
     /** Input-relative path, used for schema resolution. */
@@ -90,7 +91,7 @@ export async function loadTranslationUnits(
     const {inputPath, path, sourceLanguage, targetLanguage, vars, code, log} = params;
 
     const content = new FileLoader(inputPath);
-    await content.load();
+    await content.load(params.inputRoot);
 
     if (Object.keys(vars).length && content.isString) {
         content.set(applyConditions(content.data as string, vars, inputPath, log));

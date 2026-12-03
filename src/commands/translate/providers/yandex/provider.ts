@@ -326,7 +326,7 @@ function processor(params: TranslatorParams, translate: Translate, logger: Logge
 
         const content = new FileLoader(inputPath);
 
-        await content.load();
+        await content.load(inputRoot);
 
         if (Object.keys(vars).length && content.isString) {
             content.set(applyConditions(content.data as string, vars, inputPath, logger));
