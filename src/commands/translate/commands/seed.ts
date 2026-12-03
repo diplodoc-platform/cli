@@ -213,6 +213,7 @@ export async function seedTranslations(params: SeedParams): Promise<SeedStats> {
         const vars = varsFor(file);
         const source = await loadTranslationUnits({
             log,
+            inputRoot,
             inputPath,
             path: file,
             sourceLanguage,
@@ -227,6 +228,7 @@ export async function seedTranslations(params: SeedParams): Promise<SeedStats> {
 
         const target = await loadTranslationUnits({
             log,
+            inputRoot,
             inputPath: targetPath,
             path: relative(inputRoot, targetPath),
             sourceLanguage: targetLanguage,

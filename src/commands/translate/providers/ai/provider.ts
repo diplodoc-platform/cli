@@ -579,6 +579,7 @@ function makeProcessor(params: ProcessorParams) {
             literalUnitIds,
         } = await loadTranslationUnits({
             log: logger,
+            inputRoot,
             inputPath,
             path,
             sourceLanguage,

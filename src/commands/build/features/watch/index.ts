@@ -5,6 +5,7 @@ import type {Command} from '~/core/config';
 
 import {join} from 'node:path';
 import {createServer} from 'node:http';
+import {isEqual} from 'lodash';
 
 import {MAIN_TIMER_ID} from '~/constants';
 import {getEntryHooks} from '~/commands/build';
@@ -287,13 +288,9 @@ export class Watch {
         const isGenerator = state.isKnownTocGenerator(file);
 
         // Touched files can be toc or some toc part (like include).
-        const oldFiles = new Set<NormalizedPath>([file, ...state.getParents('toc', file)]);
-        for (const owner of fragmentOwners) {
-            oldFiles.add(owner);
-            for (const parent of state.getParents('toc', owner)) {
-                oldFiles.add(parent);
-            }
-        }
+        const oldFiles = new Set(
+            [file, ...fragmentOwners].flatMap((path) => [path, ...state.getParents('toc', path)]),
+        );
         // This is a list of toc parts.
         // We need to compare list of deps after tocs update and react on diff.
         const oldDeps = state.getChilds('toc', file) as NormalizedPath[];
@@ -301,9 +298,15 @@ export class Watch {
         const oldTocsPaths = [...oldFiles].filter(state.isKnownToc);
         oldTocsPaths.forEach((path) => state.affectedTocs.add(path));
         const oldEntries = await state.getEntries(oldTocsPaths);
-        const getLlmsUrl = (path: NormalizedPath) =>
-            resolveLlmsConfig(state.run.config.llms, state.run.toc.for(path)).url || '';
-        const oldLlmsUrls = new Map(oldTocsPaths.map((path) => [path, getLlmsUrl(path)]));
+        const embeddedData = (path: NormalizedPath) => {
+            const toc = state.run.toc.for(path);
+            const {llms, outputFormat, staticContent} = state.run.config;
+            return {
+                llmsUrl: resolveLlmsConfig(llms, toc).url || '',
+                staticToc: outputFormat === OutputFormat.html && staticContent ? toc : undefined,
+            };
+        };
+        const oldData = new Map(oldTocsPaths.map((path) => [path, embeddedData(path)]));
 
         // Drop cache for all related files.
         for (const file of oldFiles) {
@@ -339,19 +342,10 @@ export class Watch {
         const newTocsPaths = [...touched].filter(state.isKnownToc).filter(isExistedToc);
         const newEntries = await state.getEntries(newTocsPaths);
         await this.invalidateAudienceEntries(state, newEntries);
-        if (fragmentOwners.length && state.run.config.staticContent) {
-            for (const entry of newEntries) {
-                state.invalidateEntry(entry);
-            }
-        }
-
-        // TOC-only URL edits also affect existing page metadata. Check ownership
-        // only when a resolved URL changed, preserving nested TOC overrides.
-        const changedLlmsTocs = new Set(
-            newTocsPaths.filter((path) => oldLlmsUrls.get(path) !== getLlmsUrl(path)),
+        const changedTocs = new Set(
+            newTocsPaths.filter((path) => !isEqual(oldData.get(path), embeddedData(path))),
         );
-        this.invalidateLlmsEntries(state, newEntries, changedLlmsTocs);
-
+        this.invalidateTocEntries(state, newEntries, changedTocs);
         state.invalidateChangedTocTitles(newEntries);
 
         const entriesDiff = diff(oldEntries, newEntries);
@@ -419,7 +413,7 @@ export class Watch {
         }
     }
 
-    private invalidateLlmsEntries(
+    private invalidateTocEntries(
         state: WatchState,
         entries: NormalizedPath[],
         changedTocs: ReadonlySet<NormalizedPath>,

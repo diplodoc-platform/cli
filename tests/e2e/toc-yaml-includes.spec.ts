@@ -86,6 +86,46 @@ describe('TOC navigation from YAML fragments', () => {
         }
     });
 
+    it('reuses an approved translation of a nested header fragment', async () => {
+        const {inputPath, outputPath} = getTestPaths('mocks/toc-yaml-includes/translation');
+        await cleanupDirectory(outputPath);
+        const args = [
+            '-i',
+            inputPath,
+            '--source',
+            'ru-RU',
+            '--target',
+            'en-US',
+            '--cache-dir',
+            join(outputPath, 'cache'),
+        ];
+        const seed = await TestAdapter.runner.runRaw(['translate', 'seed', ...args]);
+        expect(seed.code, seed.stderr).toBe(0);
+        expect(seed.stdout).toContain('seeded-files: 2');
+        expect(seed.stdout).toContain('failed: 0');
+
+        const translation = await TestAdapter.runner.runRaw([
+            'translate',
+            ...args,
+            '-o',
+            outputPath,
+            '--provider',
+            'openai',
+            '--model',
+            'test',
+            '--api-base',
+            'http://127.0.0.1:9/v1',
+            '--auth',
+            'dummy',
+            '--dry-run',
+        ]);
+        expect(translation.code, translation.stderr).toBe(0);
+        expect(load(readFileSync(join(outputPath, 'en/toc.yaml'), 'utf8'))).toMatchObject({
+            navigation: {header: {leftItems: [{type: 'link', text: 'Overview', url: 'help/'}]}},
+            items: [{name: 'Home', href: 'index.md'}],
+        });
+    });
+
     it.each([
         ['outside', /outside the project directory.*outside\.yaml/],
         ['missing', /ENOENT.*absent\.yaml/],

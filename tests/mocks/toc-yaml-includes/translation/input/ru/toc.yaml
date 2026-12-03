@@ -1,0 +1,5 @@
+navigation:
+  header: !include ../menus/ru/header.yaml
+items:
+  - name: Начало
+    href: index.md

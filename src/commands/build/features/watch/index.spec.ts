@@ -200,40 +200,53 @@ describe('Build watch feature', () => {
     });
 
     describe('toc', () => {
-        it('rebuilds static navigation when a nested YAML fragment changes', async () => {
-            watch.end();
-            await promise;
-            watch.reset();
+        it.each(['fragment contents', 'include path'])(
+            'rebuilds static navigation after editing the %s',
+            async (edit) => {
+                watch.end();
+                await promise;
+                watch.reset();
 
-            const input = realpathSync.native(mkdtempSync(join(tmpdir(), 'toc-watch-')));
-            const toc = 'navigation: {header: !include header.yaml}\nitems: [{href: index.md}]';
-            const links = (text: string) => dump([{type: 'link', url: 'help/', text}]);
-            try {
-                writeFileSync(join(input, 'toc.yaml'), toc);
-                writeFileSync(join(input, 'header.yaml'), 'leftItems: !include links.yaml');
-                writeFileSync(join(input, 'links.yaml'), links('Initial'));
-                await setup(`-i ${input} --static-content`, {
-                    globs: {'**/toc.yaml': ['toc.yaml'] as NormalizedPath[]},
-                    files: {'toc.yaml': toc, 'index.md': '# Home'},
-                });
+                const input = realpathSync.native(mkdtempSync(join(tmpdir(), 'toc-watch-')));
+                const toc = 'navigation: {header: !include header.yaml}\nitems: [{href: index.md}]';
+                const links = (text: string) => dump([{type: 'link', url: 'help/', text}]);
+                try {
+                    writeFileSync(join(input, 'toc.yaml'), toc);
+                    writeFileSync(join(input, 'header.yaml'), 'leftItems: !include links.yaml');
+                    writeFileSync(join(input, 'links.yaml'), links('Initial'));
+                    await setup(`-i ${input} --static-content`, {
+                        globs: {'**/toc.yaml': ['toc.yaml'] as NormalizedPath[]},
+                        files: {'toc.yaml': toc, 'index.md': '# Home'},
+                    });
 
-                const currentRun = run(build);
-                const writes = vi.mocked(currentRun.write);
-                writes.mockClear();
-                writeFileSync(join(input, 'links.yaml'), links('Updated'));
-                await change('./links.yaml', links('Updated'));
+                    const currentRun = run(build);
+                    const writes = vi.mocked(currentRun.write);
+                    writes.mockClear();
+                    if (edit === 'include path') {
+                        const nextToc = toc.replace('header.yaml', 'other.yaml');
+                        writeFileSync(
+                            join(input, 'other.yaml'),
+                            dump({leftItems: [{type: 'link', url: 'help/', text: 'Updated'}]}),
+                        );
+                        writeFileSync(join(input, 'toc.yaml'), nextToc);
+                        await change('./toc.yaml', nextToc);
+                    } else {
+                        writeFileSync(join(input, 'links.yaml'), links('Updated'));
+                        await change('./links.yaml', links('Updated'));
+                    }
 
-                for (const filename of ['toc.js', 'index.html']) {
-                    expect(writes).toHaveBeenCalledWith(
-                        join(currentRun.output, filename),
-                        expect.stringContaining('Updated'),
-                        true,
-                    );
+                    for (const filename of ['toc.js', 'index.html']) {
+                        expect(writes).toHaveBeenCalledWith(
+                            join(currentRun.output, filename),
+                            expect.stringContaining('Updated'),
+                            true,
+                        );
+                    }
+                } finally {
+                    rmSync(input, {recursive: true, force: true});
                 }
-            } finally {
-                rmSync(input, {recursive: true, force: true});
-            }
-        });
+            },
+        );
 
         it('updates the HTML title after a TOC item is renamed', async () => {
             watch.end();
