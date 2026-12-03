@@ -37,3 +37,13 @@ jobs:
 
       - name: Run e2e tests
         run: npm run e2e
+
+  public-testpack:
+    name: Public browser testpack
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: diplodoc-platform/diplodoc/.github/workflows/e2e-tests.yaml@master
+    with:
+      candidate_repository: ${{ github.repository }}
+      candidate_sha: ${{ github.event.pull_request.head.sha }}
