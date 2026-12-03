@@ -4,6 +4,8 @@ import type {Run} from '../../..';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {replaceSvgContent} from '@diplodoc/transform/plugins/images';
 
+import {findLinksInfo} from '~/core/markdown/utils';
+
 import {Scheduler} from '../utils';
 
 import {mergeSvg} from './merge-svg';
@@ -12,7 +14,7 @@ vi.mock('@diplodoc/transform/plugins/images', () => ({
     replaceSvgContent: vi.fn(() => '<svg/>'),
 }));
 
-describe('Markdown SVG entity limit forwarding', () => {
+describe('Markdown SVG inlining', () => {
     beforeEach(() => {
         vi.mocked(replaceSvgContent).mockReset();
         vi.mocked(replaceSvgContent).mockReturnValue('<svg/>');
@@ -85,5 +87,24 @@ describe('Markdown SVG entity limit forwarding', () => {
             expect.any(Function),
         );
         expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    it('keeps the SVG marker on one line after trailing whitespace', async () => {
+        const run = {
+            input: '/input',
+            config: {idGenerator: 'constant', content: {maxInlineSvgSize: 1024}},
+            realpath: async (path: string) => path,
+            read: async () => '<svg/>',
+        } as unknown as Run;
+
+        const image = '![Diagram](diagram.svg)';
+        const content = `${image} \n||`;
+        const assets = findLinksInfo(content);
+        const scheduler = new Scheduler([mergeSvg(run, new Map(), assets)]);
+        await scheduler.schedule('index.md' as NormalizedPath);
+
+        await expect(scheduler.process(content)).resolves.toBe(
+            `<!-- diplodoc:svg ${image} --><svg/> \n||`,
+        );
     });
 });
