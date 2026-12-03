@@ -212,6 +212,113 @@ describe('exact copied translation preservation', () => {
         expect(result.requests).toHaveLength(0);
     });
 
+    it.each([
+        ['inline directive', 'Обычный текст. :no-translate[FORMAT-A]\n', ':no-translate[FORMAT-A]'],
+        [
+            'leaf directive',
+            'Обычный текст.\n\n::no-translate[FORMAT-A]\n',
+            '::no-translate[FORMAT-A]',
+        ],
+        [
+            'block directive',
+            'Обычный текст.\n\n:::no-translate\nFORMAT-A\n:::\n',
+            ':::no-translate\nFORMAT-A\n:::',
+        ],
+        [
+            'nested brackets',
+            'Обычный текст. :no-translate[FORMAT [v2]]\n',
+            ':no-translate[FORMAT [v2]]',
+        ],
+        [
+            'wide-table cell',
+            '#|\n||:no-translate[**FORMAT-A**]|Обычный текст.||\n|#\n',
+            ':no-translate[**FORMAT-A**]',
+        ],
+    ])(
+        'restores a missing protected %s instead of copying the incomplete target',
+        async (_name, source, protectedText) => {
+            const result = await translateCopy({
+                oldSource: source,
+                oldTarget: 'Plain wording.\n',
+            });
+
+            expect(result.text).toContain(protectedText);
+            expect(result.text).toContain('Plain wording.');
+        },
+    );
+
+    it.each([
+        ['link destination', '[Plain wording.](https://example.test/FORMAT-A)\n'],
+        ['comment', 'Plain wording.\n\n<!-- FORMAT-A -->\n'],
+        ['different paragraph', 'Plain wording.\n\nFORMAT-A\n'],
+        ['different line', 'Plain wording.\nFORMAT-A\n'],
+        ['different identifier', 'Plain wording. FORMAT-AB\n'],
+    ])(
+        'restores a protected term found in the old target only in a %s',
+        async (_type, oldTarget) => {
+            const result = await translateCopy({
+                oldSource: 'Обычный текст. :no-translate[FORMAT-A]\n',
+                oldTarget,
+            });
+
+            expect(result.text).toContain(':no-translate[FORMAT-A]');
+        },
+    );
+
+    it('preserves a protected block inside a quote when reusing the complete target', async () => {
+        const block = '> :::no-translate\n> FORMAT-A\n> FORMAT-B\n> :::\n';
+        const result = await translateCopy({
+            oldSource: 'Обычный текст.\n\n' + block,
+            oldTarget: '**Approved phrasing.**\n\n' + block,
+        });
+
+        expect(result.text).toBe('**Approved phrasing.**\n\n' + block);
+        expect(result.requests).toHaveLength(0);
+    });
+
+    it('preserves a complete approved copy whose protected term is already unwrapped', async () => {
+        const result = await translateCopy({
+            oldSource: 'Обычный текст. :no-translate[FORMAT-A]\n',
+            oldTarget: '**Approved phrasing.** FORMAT-A\n',
+        });
+
+        expect(result.text).toBe('**Approved phrasing.** FORMAT-A\n');
+        expect(result.requests).toHaveLength(0);
+    });
+
+    it('does not count the unprotected mention as the restored protected occurrence', async () => {
+        const result = await translateCopy({
+            oldSource: 'Обычный текст. FORMAT-A и :no-translate[FORMAT-A]\n',
+            oldTarget: 'Plain wording. FORMAT-A\n',
+        });
+
+        expect(result.text).toContain(':no-translate[FORMAT-A]');
+    });
+
+    it('preserves the approved copy when its protected text is in a disabled condition', async () => {
+        const result = await translateCopy({
+            oldSource:
+                'Обычный текст.\n\n{% if feature %}\n\n:no-translate[FORMAT-A]\n\n{% endif %}\n',
+            oldTarget: '**Approved phrasing.**\n',
+            seedVars: {feature: false},
+            vars: {feature: false},
+        });
+
+        expect(result.text).toBe('**Approved phrasing.**\n');
+        expect(result.requests).toHaveLength(0);
+    });
+
+    it('preserves approved code containing an example directive', async () => {
+        const result = await translateCopy({
+            oldSource: '```text\n:no-translate[example]\n```\n',
+            oldTarget: '```text\napproved example\n```\n',
+            code: 'no',
+        });
+
+        expect(result.text).toBe('```text\napproved example\n```\n');
+        expect(result.requests).toHaveLength(0);
+    });
+
     it('does not copy the whole approved target when a source sentence changed', async () => {
         const result = await translateCopy({
             source: copiedSource.replace('Обычный текст.', 'Новое описание.'),
