@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.73.0](https://github.com/diplodoc-platform/cli/compare/v5.72.0...v5.73.0) (2026-12-03)
+
+
+### Features
+
+* **toc:** support shared YAML fragments with !include ([43f8bfb](https://github.com/diplodoc-platform/cli/commit/43f8bfbb8d90f2c91ad07762b776e8ade4522f24))
+
+
+### Bug Fixes
+
+* **cli:** preserve line breaks when inlining SVGs ([24c30a4](https://github.com/diplodoc-platform/cli/commit/24c30a422d57204f2fda00c7e3d078bbb606cfcb))
+* **cli:** refresh static navigation and translate YAML includes ([443d02f](https://github.com/diplodoc-platform/cli/commit/443d02f6c729283322b5f2175ed60b436be95cc3))
+* **tests:** canonicalize TOC fixture paths on Windows ([5373ff7](https://github.com/diplodoc-platform/cli/commit/5373ff7ec9fbb91d99f3fc3f7576c0c0a1a1272c))
+* **translate:** preserve protected text when copying Markdown ([#2486](https://github.com/diplodoc-platform/cli/issues/2486)) ([1dac2b9](https://github.com/diplodoc-platform/cli/commit/1dac2b9e85cd99dd6a913588f2fd9d930ee64b36))
+* **translate:** recover rejected fragments and align OpenAPI captions ([#2458](https://github.com/diplodoc-platform/cli/issues/2458)) ([59f544d](https://github.com/diplodoc-platform/cli/commit/59f544d66fe23e3f0cf9e0639c01ae3b21bf637b))
+
 ## [5.72.0](https://github.com/diplodoc-platform/cli/compare/v5.71.3...v5.72.0) (2026-12-01)
 
 
