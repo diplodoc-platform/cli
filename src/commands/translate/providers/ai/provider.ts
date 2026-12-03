@@ -15,7 +15,13 @@ import {asyncify, eachLimit, eachSeries} from 'async';
 import {LogLevel} from '~/core/logger';
 import {isFenceClose, matchFenceOpen} from '~/core/utils';
 
-import {TranslateError, compose, languageRepath, loadTranslationUnits} from '../../utils';
+import {
+    TranslateError,
+    applyConditions,
+    compose,
+    languageRepath,
+    loadTranslationUnits,
+} from '../../utils';
 import {
     isTableTitleFallback,
     isTableTitleUnit,
@@ -65,6 +71,7 @@ import {keepsLiteralCode, maskLiteralCode, unmaskLiteralCode} from './utils/lite
 import {markupStructureIssue} from './utils/markup-structure';
 import {repairInlineSpacing} from './utils/inline-spacing';
 import {documentFingerprint} from './utils/cache';
+import {keepsProtectedCopy} from './utils/protected-copy';
 import {localizedUrls, restoreLocalizedUrls, revertedUrls} from './utils/links';
 import {addsBracketedProtectedLabel, protectedLinkLabelIds} from './utils/seed';
 import {restoreFragments} from './utils/skeleton';
@@ -545,9 +552,10 @@ function makeProcessor(params: ProcessorParams) {
 
         const vars = varsFor(path);
         if (store && ext === '.md') {
-            const fingerprint = documentFingerprint(await readFile(inputPath, 'utf8'), vars, code);
+            const source = await readFile(inputPath, 'utf8');
+            const fingerprint = documentFingerprint(source, vars, code);
             const approved = store.copiedDocument(path, fingerprint);
-            if (approved) {
+            if (approved && preservesProtectedText(source, approved.target)) {
                 const destination = outputPath(inputPath);
                 await mkdir(dirname(destination), {recursive: true});
                 await writeFile(destination, approved.target);
@@ -606,6 +614,15 @@ function makeProcessor(params: ProcessorParams) {
         await content.dump(outputPath);
 
         return warnings;
+
+        function preservesProtectedText(source: string, target: string): boolean {
+            const evaluate = (text: string) =>
+                Object.keys(vars).length ? applyConditions(text, vars, path) : text;
+            return (
+                !source.includes('no-translate') ||
+                keepsProtectedCopy(evaluate(source), evaluate(target))
+            );
+        }
     };
 
     function restoreTableTitles(
