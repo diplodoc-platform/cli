@@ -417,6 +417,35 @@ describe('Markdown loader', () => {
             expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
         });
 
+        it.each([
+            ['a fence', '~~~md\\n[Example](literal.txt)\\n~~~'],
+            ['an escaped fence', '\\x7e\\x7e\\x7emd\\n[Example](literal.txt)\\n\\x7e\\x7e\\x7e'],
+            ['inline code', '`[Example](literal.txt)`'],
+        ])(
+            'ignores %s while keeping a real link in a quoted Page Constructor field',
+            async (_title, example) => {
+                const content = [
+                    '::: page-constructor',
+                    'blocks:',
+                    '  - type: basic-card',
+                    '    title: Example',
+                    '    text:',
+                    '',
+                    `          "${example}\\n\\n[Download](inside.txt)"`,
+                    ':::',
+                    '',
+                    '![Image](real.svg)',
+                ].join('\n');
+                const context = loaderContext(content);
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                    'inside.txt',
+                    'real.svg',
+                ]);
+            },
+        );
+
         it('should skip assets in fenced code blocks', async () => {
             const content = dedent`
                 Simple text
