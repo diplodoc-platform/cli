@@ -5,19 +5,29 @@ import type {Location, Plugin} from '../types';
 // @ts-ignore
 import deflist from 'markdown-it-deflist';
 import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
+import file from '@diplodoc/transform/plugins/file';
 import footnotes from '@diplodoc/transform/plugins/footnotes';
 import imsize from '@diplodoc/transform/plugins/imsize';
+import inlineSvgMarker from '@diplodoc/transform/plugins/inline-svg-marker';
+import linkifyStrikethrough from '@diplodoc/transform/plugins/linkify-strikethrough';
+import monospace from '@diplodoc/transform/plugins/monospace';
+import subscript from '@diplodoc/transform/plugins/subscript';
+import sup from '@diplodoc/transform/plugins/sup';
 import yfmTable from '@diplodoc/transform/plugins/table';
 import term from '@diplodoc/transform/plugins/term';
+import underline from '@diplodoc/transform/plugins/underline';
+import video from '@diplodoc/transform/plugins/video';
 import {visibility} from '@diplodoc/transform/plugins/visibility';
 import {sortedIndex, sortedLastIndex} from 'lodash';
 import {parseDocument, parse as parseYaml, visit} from 'yaml';
 
-import {createNoTranslatePlugin, cut, notes, tabs} from '../block-containers';
+import {createColorPlugin, createNoTranslatePlugin, cut, notes, tabs} from '../render-plugins';
 import {MarkdownItConstructor, observeInlineBackticks} from '../parser';
 
 export type AssetCodeSyntax = {
     allowHtml?: boolean;
+    linkify?: boolean;
+    linkifyTlds?: string | string[];
     multilineTermDefinitions?: boolean;
     mathPlugin?: Plugin;
 };
@@ -30,6 +40,15 @@ type InlineSource = {
     start: number;
     end: number;
     toDocumentOffset: (offset: number) => number;
+};
+
+type BlockState = InstanceType<MarkdownIt['block']['State']>;
+
+type BlockDirectiveMatch = {
+    state: BlockState;
+    content?: string;
+    inlineContent?: string;
+    inlineContentStart?: number;
 };
 
 function computeLineStarts(lines: string[]): number[] {
@@ -56,10 +75,10 @@ function captureBlockSource(
         carriageReturns.push(index - carriageReturns.length);
     }
     const originalOffset = (offset: number) => offset + sortedLastIndex(carriageReturns, offset);
-    type BlockState = InstanceType<typeof md.block.State>;
     const origins = new WeakMap<BlockState, number>();
     const tokenize = md.block.tokenize.bind(md.block);
     let activeState: BlockState | undefined;
+    let nestedSource: {parent: BlockState; source: string; start: number} | undefined;
 
     md.block.tokenize = (state, start, end) => {
         const previous = activeState;
@@ -79,20 +98,24 @@ function captureBlockSource(
                 return;
             }
 
+            const parentOrigin = origins.get(activeState);
+            if (parentOrigin === undefined) {
+                return;
+            }
+            if (nestedSource?.parent === activeState && nestedSource.source === this.src) {
+                origins.set(this, parentOrigin + nestedSource.start);
+                return;
+            }
+
             // Glossary terms parse a trimmed fragment ending on the last line the
             // definition consumed. Verify the fragment before using its parent offsets.
-            const parentOrigin = origins.get(activeState);
             const parentSource = activeState.src;
             let end = activeState.eMarks[activeState.line];
             while (end > 0 && /\s/.test(parentSource[end - 1])) {
                 end--;
             }
             const start = end - this.src.length;
-            if (
-                parentOrigin !== undefined &&
-                start >= 0 &&
-                parentSource.startsWith(this.src, start)
-            ) {
+            if (start >= 0 && parentSource.startsWith(this.src, start)) {
                 origins.set(this, parentOrigin + start);
             }
         }
@@ -160,11 +183,22 @@ function captureBlockSource(
         }
     };
 
-    return (state: BlockState) => {
-        const origin = origins.get(state);
-        return origin === undefined
-            ? undefined
-            : (offset: number) => originalOffset(origin + offset);
+    return {
+        getSourceOffset(state: BlockState) {
+            const origin = origins.get(state);
+            return origin === undefined
+                ? undefined
+                : (offset: number) => originalOffset(origin + offset);
+        },
+        withNestedSource(parent: BlockState, source: string, start: number, parse: () => boolean) {
+            const previous = nestedSource;
+            nestedSource = {parent, source, start};
+            try {
+                return parse();
+            } finally {
+                nestedSource = previous;
+            }
+        },
     };
 }
 
@@ -182,7 +216,7 @@ function captureInlineCode(
     content: string,
     sources: WeakMap<Token, InlineSource>,
     codes: Location[],
-): WeakSet<Token> {
+) {
     const observed = new WeakMap<Token, {source: string; location: Location}>();
     const handled = new WeakSet<Token>();
     const lines = content.split('\n');
@@ -193,6 +227,14 @@ function captureInlineCode(
             observed.set(token, {source: state.src, location: [start, end - 1]});
         }
     });
+
+    function addRanges(ranges: Location[]) {
+        for (const [start, end] of ranges) {
+            if (!isInsideImageAttributes(content, start, end + 1, lines, lineStarts)) {
+                codes.push([start, end]);
+            }
+        }
+    }
 
     md.core.ruler.after('inline', 'asset_inline_code', ({tokens}) => {
         for (const token of tokens) {
@@ -223,16 +265,32 @@ function captureInlineCode(
             }
             if (mapped.length === children.length) {
                 handled.add(token);
-                for (const [start, end] of mapped) {
-                    if (!isInsideImageAttributes(content, start, end + 1, lines, lineStarts)) {
-                        codes.push([start, end]);
-                    }
-                }
+                addRanges(mapped);
             }
         }
     });
 
-    return handled;
+    return {
+        handled,
+        addTitle(
+            source: string,
+            start: number,
+            sourceOffset: (offset: number) => number,
+            env: BlockState['env'],
+        ) {
+            const ranges: Location[] = [];
+            for (const token of inlineCodeTokens(md.parseInline(source, env)[0]?.children ?? [])) {
+                const code = observed.get(token);
+                if (code?.source === source) {
+                    ranges.push([
+                        sourceOffset(start + code.location[0]),
+                        sourceOffset(start + code.location[1]),
+                    ]);
+                }
+            }
+            addRanges(ranges);
+        },
+    };
 }
 
 // Check specific attribute in image part
@@ -659,13 +717,131 @@ function hasScalarCode(value: string, includeInlineCode: boolean): boolean {
     );
 }
 
+function registerAssetSyntax(
+    md: MarkdownIt,
+    content: string,
+    includeInlineCode: boolean,
+    hasDirectives: boolean,
+    syntax: AssetCodeSyntax,
+) {
+    // Match Transform's options for linkify-it, including links containing URL authentication.
+    md.linkify.set({fuzzyLink: true, fuzzyEmail: true, urlAuth: true});
+    if (syntax.linkify && syntax.linkifyTlds) {
+        md.linkify.tlds(syntax.linkifyTlds, true);
+    }
+    md.use(inlineSvgMarker as Plugin, {})
+        .use(linkifyStrikethrough)
+        .use(deflist);
+    // A table immediately inside a directive needs its real block boundaries.
+    if (hasDirectives) {
+        md.use(cut).use(notes).use(tabs);
+    }
+    md.use(imsize, {deprecationWarnings: false});
+    if (includeInlineCode) {
+        md.use(sup)
+            .use(video as Plugin, {deprecationWarnings: false})
+            .use(monospace);
+    }
+    md.use(yfmTable, {deprecationWarnings: false});
+    if (content.includes('[*')) {
+        md.use(term as Plugin, {multilineTermDefinitions: syntax.multilineTermDefinitions});
+    }
+    if (syntax.mathPlugin && content.includes('$')) {
+        md.use(syntax.mathPlugin, {});
+    }
+    if (includeInlineCode) {
+        md.use(file as Plugin, {deprecationWarnings: false}).use(createColorPlugin());
+    }
+}
+
+function captureDirectiveCode(
+    md: MarkdownIt,
+    block: ReturnType<typeof captureBlockSource>,
+    inline: ReturnType<typeof captureInlineCode>,
+) {
+    // Observe the registered directive callbacks after the extensions have installed their
+    // validators. Detached labels are absent from the outer parser's inline token list.
+    type Handler = (match: BlockDirectiveMatch) => boolean;
+    const rules = Reflect.get(md, 'blockDirectives') as Record<string, Handler>;
+    const noTranslate = rules['no-translate'];
+    rules['no-translate'] = (match) => {
+        const {state, content, inlineContent, inlineContentStart} = match;
+        if (
+            content === undefined &&
+            inlineContent !== undefined &&
+            inlineContentStart !== undefined
+        ) {
+            return block.withNestedSource(state, inlineContent, inlineContentStart, () =>
+                noTranslate(match),
+            );
+        }
+        return noTranslate(match);
+    };
+
+    const titles: Parameters<typeof inline.addTitle>[] = [];
+    const note = rules.note;
+    if (note) {
+        rules.note = (match) => {
+            const parsed = note(match);
+            const {state, inlineContent, inlineContentStart} = match;
+            if (parsed && inlineContent?.includes('`') && inlineContentStart !== undefined) {
+                const sourceOffset = block.getSourceOffset(state);
+                if (sourceOffset) {
+                    titles.push([inlineContent, inlineContentStart, sourceOffset, state.env]);
+                }
+            }
+            return parsed;
+        };
+    }
+
+    return () => {
+        // The renderer parses titles after the block pass has collected reference definitions.
+        for (const title of titles) {
+            inline.addTitle(...title);
+        }
+    };
+}
+
+function registerPageConstructorCode(
+    md: MarkdownIt,
+    block: ReturnType<typeof captureBlockSource>,
+    codes: Location[],
+    includeInlineCode: boolean,
+    syntax: AssetCodeSyntax,
+) {
+    md.use(directiveParser());
+    registerContainerDirective(md, {
+        name: 'page-constructor',
+        type: 'code_block',
+        match({content: body}, state) {
+            const sourceOffset = block.getSourceOffset(state);
+            if (sourceOffset && body.startLine < body.endLine) {
+                // A surrounding glossary term can trim leading lines and rebase
+                // the token's map after this handler runs.
+                const start = state.bMarks[body.startLine];
+                const source = state.src.slice(start, state.bMarks[body.endLine]);
+                for (const [first, last] of pageConstructorCodeRanges(
+                    body.raw,
+                    source,
+                    includeInlineCode,
+                    syntax,
+                )) {
+                    codes.push([sourceOffset(start + first), sourceOffset(start + last)]);
+                }
+            }
+            return true;
+        },
+        container: {tag: 'div', token: 'yfm_page-constructor'},
+    });
+}
+
 function collectAssetCodeRanges(
     content: string,
     includeInlineCode: boolean,
     syntax: AssetCodeSyntax,
 ): Location[] {
     const hasDirectives = content.includes(':::');
-    const hasPageConstructor = hasDirectives && PAGE_CONSTRUCTOR_MARKER.test(content);
+    const hasPageConstructor = PAGE_CONSTRUCTOR_MARKER.test(content);
     if (
         !includeInlineCode &&
         !hasFenceMarker(content) &&
@@ -673,74 +849,44 @@ function collectAssetCodeRanges(
     ) {
         return [];
     }
-    const md = new MarkdownItConstructor({html: syntax.allowHtml ?? true});
+    const md = new MarkdownItConstructor({
+        html: syntax.allowHtml ?? true,
+        linkify: syntax.linkify ?? false,
+    });
     const codes: Location[] = [];
     const inlineSources =
         includeInlineCode && content.includes('`') ? new WeakMap<Token, InlineSource>() : undefined;
-    const getSourceOffset = captureBlockSource(
-        md,
-        content,
-        codes,
-        includeInlineCode,
-        inlineSources,
-    );
-    md.use(deflist);
-    // A table immediately inside a directive needs its real block boundaries.
-    if (hasDirectives) {
-        md.use(cut).use(notes).use(tabs);
+    const block = captureBlockSource(md, content, codes, includeInlineCode, inlineSources);
+    registerAssetSyntax(md, content, includeInlineCode, hasDirectives, syntax);
+    if (hasPageConstructor) {
+        registerPageConstructorCode(md, block, codes, includeInlineCode, syntax);
     }
-    md.use(imsize, {deprecationWarnings: false});
-    md.use(yfmTable, {deprecationWarnings: false});
-    if (content.includes('[*')) {
-        md.use(term as Plugin, {multilineTermDefinitions: syntax.multilineTermDefinitions});
+    if (hasDirectives || includeInlineCode) {
+        md.use(createNoTranslatePlugin());
+    }
+    if (hasDirectives) {
+        md.use(visibility({audience: 'preserve'}));
+    }
+    if (includeInlineCode) {
+        md.use(underline).use(subscript);
     }
     if (content.includes('[^')) {
         md.use(footnotes);
     }
-    if (syntax.mathPlugin && content.includes('$$')) {
-        md.use(syntax.mathPlugin, {});
-    }
-    if (hasDirectives) {
-        if (hasPageConstructor) {
-            md.use(directiveParser());
-            registerContainerDirective(md, {
-                name: 'page-constructor',
-                type: 'code_block',
-                match({content: body}, state) {
-                    const sourceOffset = getSourceOffset(state);
-                    if (sourceOffset && body.startLine < body.endLine) {
-                        // The directive is still in its own parser state here. A glossary
-                        // term can trim leading lines and later rebase the token's map.
-                        const start = state.bMarks[body.startLine];
-                        const source = state.src.slice(start, state.bMarks[body.endLine]);
-                        for (const [first, last] of pageConstructorCodeRanges(
-                            body.raw,
-                            source,
-                            includeInlineCode,
-                            syntax,
-                        )) {
-                            codes.push([sourceOffset(start + first), sourceOffset(start + last)]);
-                        }
-                    }
-                    return true;
-                },
-                container: {tag: 'div', token: 'yfm_page-constructor'},
-            });
-        }
-        md.use(createNoTranslatePlugin()).use(visibility({audience: 'preserve'}));
-    }
-    const handledInline = inlineSources && captureInlineCode(md, content, inlineSources, codes);
+    const inline = inlineSources && captureInlineCode(md, content, inlineSources, codes);
+    const addDirectiveTitles = inline && captureDirectiveCode(md, block, inline);
     md.core.ruler.enableOnly([
         'normalize',
         'block',
         'inline',
-        ...(handledInline ? ['asset_inline_code'] : []),
+        ...(inline ? ['asset_inline_code'] : []),
     ]);
     if (!includeInlineCode) {
         md.disable('inline');
     }
 
     const tokens = md.parse(content, {});
+    addDirectiveTitles?.();
     if (!includeInlineCode) {
         return codes;
     }
@@ -757,7 +903,7 @@ function collectAssetCodeRanges(
             let currentParentStartPos = parentStartPos;
 
             if (token.type === 'inline') {
-                if (handledInline?.has(token)) {
+                if (inline?.handled.has(token)) {
                     continue;
                 }
                 currentParentStartPos = processInlineToken(

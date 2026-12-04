@@ -1,3 +1,6 @@
+import type {MarkdownIt} from 'markdown-it';
+
+import {colorPlugin} from '@diplodoc/color-extension';
 import {createNotesPlugin} from '@diplodoc/notes-extension/plugin';
 import {transform as createCut} from '@diplodoc/cut-extension';
 import {transform as createTabs} from '@diplodoc/tabs-extension';
@@ -16,4 +19,8 @@ export const tabs = createTabs({
 
 export function createNoTranslatePlugin() {
     return noTranslate({mode: 'render'});
+}
+
+export function createColorPlugin() {
+    return (md: MarkdownIt) => colorPlugin(md, {inline: true});
 }
