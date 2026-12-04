@@ -12,7 +12,7 @@ import {DefaultVcsConnector} from './connector';
 
 export type VcsServiceConfig = {
     vcsPath: {enabled: boolean};
-    mtimes: {enabled: boolean};
+    mtimes: {enabled: boolean; timeoutSeconds?: number};
     authors: {enabled: boolean; ignore: string[]};
     contributors: {enabled: boolean; ignore: string[]};
     vcs: {
@@ -35,6 +35,8 @@ export class VcsService implements VcsConnector {
 
     private connector: VcsConnector;
 
+    private mtimeCache = new Map<NormalizedPath, Promise<string | undefined>>();
+
     constructor(run: Run) {
         this.run = run;
         this.connector = new DefaultVcsConnector(run);
@@ -55,6 +57,22 @@ export class VcsService implements VcsConnector {
 
     setData(data: SyncData) {
         this.connector.setData(data);
+        this.mtimeCache.clear();
+    }
+
+    needsMTimePaths() {
+        return this.config.mtimes.enabled && this.connector.needsMTimePaths?.() === true;
+    }
+
+    async resolveMTimePaths(paths: NormalizedPath[]) {
+        return all(paths.map(this.realpath));
+    }
+
+    async prepareMTimes(paths?: ReadonlySet<NormalizedPath>) {
+        if (this.config.mtimes.enabled) {
+            await this.connector.prepareMTimes?.(paths);
+            this.mtimeCache.clear();
+        }
     }
 
     async metadata(path: RelativePath, deps: NormalizedPath[] = []) {
@@ -85,7 +103,7 @@ export class VcsService implements VcsConnector {
     }
 
     releaseModifiedTime(path: NormalizedPath) {
-        memoize.release(this.getMTime, path);
+        this.mtimeCache.delete(path);
     }
 
     @memoize()
@@ -148,24 +166,29 @@ export class VcsService implements VcsConnector {
         return Object.values(contributors);
     }
 
-    @memoize('path')
-    private async getMTime(path: NormalizedPath, deps: NormalizedPath[]) {
-        const mtimes = [];
-        const files = [path].concat(deps);
+    private getMTime(path: NormalizedPath, deps: NormalizedPath[]) {
+        let current = this.mtimeCache.get(path);
+        if (!current) {
+            current = this.resolveMTime(path, deps);
+            this.mtimeCache.set(path, current);
+        }
+        return current;
+    }
 
-        for (const file of files) {
-            const mtime = await this.getModifiedTimeByPath(file);
-
-            if (typeof mtime === 'number') {
-                mtimes.push(mtime);
+    private async resolveMTime(path: NormalizedPath, deps: NormalizedPath[]) {
+        let latest: number | undefined;
+        for (const file of [path, ...deps]) {
+            const resolved = await this.realpath(file);
+            if (this.connector.isMTimeKnown?.(resolved) === false) {
+                return undefined;
+            }
+            const mtime = await this.connector.getModifiedTimeByPath(resolved);
+            if (mtime !== null && (latest === undefined || mtime > latest)) {
+                latest = mtime;
             }
         }
 
-        if (!mtimes.length) {
-            return undefined;
-        }
-
-        return new Date(Math.max(...mtimes) * 1000).toISOString();
+        return latest === undefined ? undefined : new Date(latest * 1000).toISOString();
     }
 
     @bounded

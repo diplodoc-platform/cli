@@ -13,6 +13,7 @@ import {dedent} from 'ts-dedent';
 import {getHooks as getTocHooks} from '~/core/toc';
 import {getHooks as getBaseHooks} from '~/core/program';
 import {normalizePath} from '~/core/utils';
+import {getHooks as getVcsHooks} from '~/core/vcs';
 
 import {run, runBuild, setupBuild} from '../../__tests__';
 
@@ -217,9 +218,12 @@ describe('Build watch feature', () => {
             });
             const history = vi.fn().mockResolvedValue(Date.parse('2026-03-20T12:00:00Z') / 1000);
             getBaseHooks<Run>(build).BeforeAnyRun.tap('Watch dates', (currentRun) => {
-                vi.spyOn(currentRun.vcs, 'getModifiedTimeByPath').mockImplementation(history);
+                getVcsHooks(currentRun.vcs).VcsConnector.tap('Watch dates', (connector) => {
+                    vi.spyOn(connector, 'getModifiedTimeByPath').mockImplementation(history);
+                    return connector;
+                });
             });
-            promise = runBuild(args('-f', 'html', '--mtimes'), build);
+            promise = runBuild(args('-f', 'html', '--vcs', '--mtimes'), build);
             promise.catch(watch.end);
             await watch.ready();
 
