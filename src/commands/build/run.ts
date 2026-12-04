@@ -154,6 +154,8 @@ export class Run extends BaseRun<BuildConfig> {
         this.leading = new LeadingService(this);
         this.markdown = new MarkdownService(this, {
             allowHtml: this.config.allowHtml,
+            linkify: this.config.linkify,
+            linkifyTlds: this.config.linkifyTlds,
             mode: 'build',
             skipMissingVars: false,
             multilineTermDefinitions:

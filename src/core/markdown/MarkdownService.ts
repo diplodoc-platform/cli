@@ -761,6 +761,8 @@ export class MarkdownService {
             },
             options: {
                 allowHtml: this.options.allowHtml,
+                linkify: this.options.linkify,
+                linkifyTlds: this.options.linkifyTlds,
                 disableLiquid: !this.config.template.enabled,
                 mergeContentParts: this.config.preprocess?.mergeSvg ?? false,
                 skipMissingVars: this.options.skipMissingVars,

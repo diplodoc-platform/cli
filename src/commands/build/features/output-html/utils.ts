@@ -23,7 +23,7 @@ import taskList from '@diplodoc/transform/plugins/task-list';
 
 import {filterTokens, getHrefTokenAttr} from '~/core/utils';
 
-import {cut, notes, tabs} from '../../../../core/markdown/block-containers';
+import {cut, notes, tabs} from '../../../../core/markdown/render-plugins';
 import {extensionPlugins} from '../../../../core/markdown/extension-plugins';
 
 import includes from './plugins/includes';

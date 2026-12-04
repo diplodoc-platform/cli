@@ -327,6 +327,61 @@ describe('Markdown loader', () => {
             ]);
         });
 
+        it('keeps a download near a backtick in an inline formula', async () => {
+            const content = ['$`$', '[Download](inside.txt)', '`', '', '![Image](real.svg)'].join(
+                '\n',
+            );
+            const context = loaderContext(content, {options: {mathPlugin: createLatexPlugin()}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'real.svg',
+            ]);
+        });
+
+        it.each([
+            ['colored text', '{red}(` )', {}],
+            ['video', '@[url](https://example.test/a` foo)', {}],
+            ['file', '{% file src="source.txt" name="Ex` ample" %}', {}],
+            ['no-translate', ':NO_TRANSLATE[Test]{label="a` b"}', {}],
+            ['automatic link', 'https://example.test/a`', {linkify: true}],
+            [
+                'automatic link with URL authentication',
+                'https://reader@example.test/a`',
+                {linkify: true},
+            ],
+            [
+                'inline SVG marker',
+                '<!-- diplodoc:svg ![Visible ` label](real.svg) --><svg xmlns="http://www.w3.org/2000/svg"></svg>',
+                {allowHtml: false},
+            ],
+        ])('keeps a download after a backtick in %s', async (_title, prefix, options) => {
+            const content = [`${prefix} [Download](inside.txt) \``, '', '![Image](real.svg)'].join(
+                '\n',
+            );
+            const context = loaderContext(content, {options});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toContain('inside.txt');
+        });
+
+        it.each([
+            ['note title', ':::note [`![Example](literal.svg)`] {type=info}', ['', 'Body', ':::']],
+            ['no-translate leaf', '::NO_TRANSLATE[`![Example](literal.svg)`]', []],
+        ] as const)('ignores a literal image in a %s', async (_title, opener, body) => {
+            const content = [
+                '> ' + opener,
+                ...body.map((line) => '> ' + line),
+                '',
+                '![Image](real.svg)',
+            ].join('\r\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
         it('keeps a download after a fenced example when HTML is disabled', async () => {
             const content = [
                 '<!--',
