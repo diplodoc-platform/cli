@@ -257,6 +257,17 @@ describe('Markdown loader', () => {
             ]);
         });
 
+        it.each(['\n', '\r\n'])(
+            'keeps a table link that repeats the fence opener with line ending %j',
+            async (newline) => {
+                const content = ['#|', '||~~~md|[Download](real~~~md.txt)||', '|#'].join(newline);
+                const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual(['real~~~md.txt']);
+            },
+        );
+
         it.each([':::note {type=info}', ':::cut [Title]', ':::visibility agent'])(
             'keeps table links inside %s and real links after it',
             async (directive) => {
