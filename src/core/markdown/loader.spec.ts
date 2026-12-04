@@ -567,6 +567,36 @@ describe('Markdown loader', () => {
             },
         );
 
+        it('ignores indented Page Constructor image fields inside a fenced example', async () => {
+            const content = [
+                ':::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: |',
+                '      ~~~md',
+                '      ::: page-constructor',
+                '      blocks:',
+                '        - type: basic-card',
+                '          title: Example',
+                '          icon: literal.svg',
+                '      :::',
+                '      ~~~',
+                '',
+                '      [Download](inside.txt)',
+                '::::',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'real.svg',
+            ]);
+        });
+
         it('ignores a fence preserved by blank lines in a folded Page Constructor field', async () => {
             const content = [
                 '::: page-constructor',
