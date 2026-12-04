@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.73.2](https://github.com/diplodoc-platform/cli/compare/v5.73.1...v5.73.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **translate:** preserve protected OpenAPI wording and date notation ([#2492](https://github.com/diplodoc-platform/cli/issues/2492)) ([1b7a27a](https://github.com/diplodoc-platform/cli/commit/1b7a27a97568a6f54cad0d16dacff6bf46481a7e))
+
 ## [5.73.1](https://github.com/diplodoc-platform/cli/compare/v5.73.0...v5.73.1) (2026-12-04)
 
 
