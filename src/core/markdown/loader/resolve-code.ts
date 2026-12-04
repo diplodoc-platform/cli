@@ -13,8 +13,8 @@ import {visibility} from '@diplodoc/transform/plugins/visibility';
 import {sortedIndex, sortedLastIndex} from 'lodash';
 import {parseDocument, parse as parseYaml, visit} from 'yaml';
 
-import {cut, notes, tabs} from '../block-containers';
-import {MarkdownItConstructor} from '../parser';
+import {createNoTranslatePlugin, cut, notes, tabs} from '../block-containers';
+import {MarkdownItConstructor, observeInlineBackticks} from '../parser';
 
 export type AssetCodeSyntax = {
     allowHtml?: boolean;
@@ -24,6 +24,13 @@ export type AssetCodeSyntax = {
 
 // Directive names are case-insensitive and normalize an underscore to a hyphen.
 const PAGE_CONSTRUCTOR_MARKER = /:::[ \t]*page[-_]constructor/i;
+
+type InlineSource = {
+    source: string;
+    start: number;
+    end: number;
+    toDocumentOffset: (offset: number) => number;
+};
 
 function computeLineStarts(lines: string[]): number[] {
     const lineStarts: number[] = [0];
@@ -37,38 +44,13 @@ function computeLineStarts(lines: string[]): number[] {
 const lineToCharPosition = (line: number, lineStarts: number[], content: string): number =>
     line >= lineStarts.length ? content.length : lineStarts[line];
 
-function calculateAdjustedEnd(
-    endLine: number,
-    lineStarts: number[],
-    lines: string[],
+function captureBlockSource(
+    md: MarkdownIt,
     content: string,
-): number {
-    let end = content.length;
-    if (endLine <= lineStarts.length) {
-        end = endLine === 0 ? 0 : lineStarts[endLine - 1] + lines[endLine - 1].length;
-    }
-    return endLine <= lines.length && endLine > 0 ? end + 1 : end;
-}
-
-function processIndentedCode(
-    token: Token,
-    lineStarts: number[],
-    lines: string[],
-    content: string,
-    codes: Array<[number, number]>,
+    codes: Location[],
+    includeIndentedCode: boolean,
+    inlineSources: WeakMap<Token, InlineSource> | undefined,
 ) {
-    if (!token.map || token.map.length !== 2) {
-        return;
-    }
-
-    const [startLine, endLine] = token.map;
-    codes.push([
-        lineToCharPosition(startLine, lineStarts, content),
-        calculateAdjustedEnd(endLine, lineStarts, lines, content),
-    ]);
-}
-
-function captureBlockSource(md: MarkdownIt, content: string, codes: Location[]) {
     const carriageReturns: number[] = [];
     for (const {index} of content.matchAll(/\r\n/g)) {
         carriageReturns.push(index - carriageReturns.length);
@@ -115,17 +97,58 @@ function captureBlockSource(md: MarkdownIt, content: string, codes: Location[]) 
             }
         }
 
+        override push(type: string, tag: string, nesting: -1 | 0 | 1) {
+            const token = super.push(type, tag, nesting);
+            if (type !== 'inline' || !inlineSources) {
+                return token;
+            }
+
+            // Capture line bounds when the rule provides its map. Tables restore
+            // their cell bounds afterward, and glossary terms rebase child maps.
+            Object.defineProperty(token, 'map', {
+                configurable: true,
+                enumerable: true,
+                get: () => null,
+                set: (map: Token['map']) => {
+                    Object.defineProperty(token, 'map', {
+                        value: map,
+                        writable: true,
+                        configurable: true,
+                        enumerable: true,
+                    });
+                    const origin = origins.get(this);
+                    if (origin !== undefined && map && map[0] < map[1]) {
+                        const start = this.bMarks[map[0]];
+                        const end = this.eMarks[map[1] - 1];
+                        inlineSources.set(token, {
+                            source: this.src,
+                            start,
+                            end,
+                            toDocumentOffset: (offset) => originalOffset(origin + start + offset),
+                        });
+                    }
+                },
+            });
+            return token;
+        }
+
         override getLines(begin: number, end: number, indent: number, keepLastLF: boolean) {
             const token = this.tokens.at(-1);
             const origin = origins.get(this);
-            if (origin !== undefined && token?.type === 'fence' && token.map === null) {
-                // The fence rule reads its body before it sets token.map. Table
+            if (
+                origin !== undefined &&
+                token?.map === null &&
+                (token.type === 'fence' || (includeIndentedCode && token.type === 'code_block'))
+            ) {
+                // Code rules read their body before setting token.map. Table
                 // cells temporarily limit the line bounds during that read.
-                const opener = begin - 1;
-                codes.push([
-                    originalOffset(origin + this.bMarks[opener] + this.tShift[opener]),
-                    originalOffset(origin + this.eMarks[opener] - 1),
-                ]);
+                if (token.type === 'fence') {
+                    const opener = begin - 1;
+                    codes.push([
+                        originalOffset(origin + this.bMarks[opener] + this.tShift[opener]),
+                        originalOffset(origin + this.eMarks[opener] - 1),
+                    ]);
+                }
                 if (begin < end && this.bMarks[begin] < this.eMarks[end - 1]) {
                     codes.push([
                         originalOffset(origin + this.bMarks[begin]),
@@ -143,6 +166,73 @@ function captureBlockSource(md: MarkdownIt, content: string, codes: Location[]) 
             ? undefined
             : (offset: number) => originalOffset(origin + offset);
     };
+}
+
+function inlineCodeTokens(tokens: Token[]): Token[] {
+    return tokens.flatMap((token) => {
+        if (token.type === 'code_inline') {
+            return [token];
+        }
+        return token.children && token.type !== 'image' ? inlineCodeTokens(token.children) : [];
+    });
+}
+
+function captureInlineCode(
+    md: MarkdownIt,
+    content: string,
+    sources: WeakMap<Token, InlineSource>,
+    codes: Location[],
+): WeakSet<Token> {
+    const observed = new WeakMap<Token, {source: string; location: Location}>();
+    const handled = new WeakSet<Token>();
+    const lines = content.split('\n');
+    const lineStarts = computeLineStarts(lines);
+
+    observeInlineBackticks(md, (state, start, end, token) => {
+        if (token?.type === 'code_inline') {
+            observed.set(token, {source: state.src, location: [start, end - 1]});
+        }
+    });
+
+    md.core.ruler.after('inline', 'asset_inline_code', ({tokens}) => {
+        for (const token of tokens) {
+            const bounds = sources.get(token);
+            if (!bounds || !token.children || handled.has(token) || !token.content.includes('`')) {
+                continue;
+            }
+
+            const children = inlineCodeTokens(token.children);
+            const source = bounds.source.slice(bounds.start, bounds.end);
+            const startInSource = source.indexOf(token.content);
+            const position =
+                startInSource >= 0 && source.indexOf(token.content, startInSource + 1) === -1
+                    ? (offset: number) => startInSource + offset
+                    : mapIndentedSource(source, token.content);
+            const mapped: Location[] = [];
+            for (const child of children) {
+                const code = observed.get(child);
+                if (!code || code.source !== token.content) {
+                    break;
+                }
+                const start = position(code.location[0]);
+                const end = position(code.location[1]);
+                if (start === undefined || end === undefined) {
+                    break;
+                }
+                mapped.push([bounds.toDocumentOffset(start), bounds.toDocumentOffset(end)]);
+            }
+            if (mapped.length === children.length) {
+                handled.add(token);
+                for (const [start, end] of mapped) {
+                    if (!isInsideImageAttributes(content, start, end + 1, lines, lineStarts)) {
+                        codes.push([start, end]);
+                    }
+                }
+            }
+        }
+    });
+
+    return handled;
 }
 
 // Check specific attribute in image part
@@ -215,9 +305,10 @@ function addCodeAndUpdatePosition(
     codes: Array<[number, number]>,
     parentStartPos: number,
     lines: string[],
+    lineStarts: number[],
 ): number {
     // Check if this code is inside image attributes
-    const insideAttrs = isInsideImageAttributes(content, startIndex, endIndex, lines);
+    const insideAttrs = isInsideImageAttributes(content, startIndex, endIndex, lines, lineStarts);
     if (!insideAttrs) {
         codes.push([startIndex, endIndex]);
     }
@@ -260,6 +351,7 @@ function processInlineCode(
                 codes,
                 parentStartPos,
                 lines,
+                lineStarts,
             );
         }
     } else {
@@ -276,6 +368,7 @@ function processInlineCode(
                 codes,
                 parentStartPos,
                 lines,
+                lineStarts,
             );
         }
     }
@@ -289,6 +382,7 @@ function isInsideImageAttributes(
     start: number,
     end: number,
     lines: string[],
+    lineStarts: number[],
 ): boolean {
     // Limit regex search to a smaller window around the code for better performance
     const windowSize = 200; // Reduced window size for better performance
@@ -349,17 +443,7 @@ function isInsideImageAttributes(
     // Additional check for YFM tables: if code is in one table cell,
     // and image in another cell of the same row, then code should not be marked as code block
     // Check if code is in YFM table context
-    let lineIndex = 0;
-    let charCount = 0;
-
-    // Find the line where the code is located
-    for (let i = 0; i < lines.length; i++) {
-        if (charCount <= start && start < charCount + lines[i].length + 1) {
-            lineIndex = i;
-            break;
-        }
-        charCount += lines[i].length + 1;
-    }
+    const lineIndex = sortedLastIndex(lineStarts, start) - 1;
 
     // Check if line is in YFM table context
     if (lineIndex > 0 && lineIndex < lines.length - 1) {
@@ -408,17 +492,19 @@ function mapIndentedSource(source: string, value: string) {
     const valueLines = value.split('\n');
     const sourceStarts = computeLineStarts(sourceLines);
     const valueStarts = computeLineStarts(valueLines);
+    const offsets = valueLines.map((valueLine, line) => {
+        const sourceLine = sourceLines[line]?.trimEnd();
+        const suffix = valueLine.trimEnd();
+        if (sourceLine !== undefined && sourceLine.endsWith(suffix)) {
+            return sourceStarts[line] + sourceLine.length - suffix.length - valueStarts[line];
+        }
+        return undefined;
+    });
 
     return (offset: number): number | undefined => {
         const line = sortedLastIndex(valueStarts, offset) - 1;
-        const sourceLine = sourceLines[line];
-        const valueLine = valueLines[line];
-        if (sourceLine === undefined || !sourceLine.endsWith(valueLine)) {
-            return undefined;
-        }
-        return (
-            sourceStarts[line] + sourceLine.length - valueLine.length + offset - valueStarts[line]
-        );
+        const sourceOffset = offsets[line];
+        return sourceOffset === undefined ? undefined : offset + sourceOffset;
     };
 }
 
@@ -568,7 +654,7 @@ function hasFenceMarker(content: string): boolean {
 function hasScalarCode(value: string, includeInlineCode: boolean): boolean {
     return (
         hasFenceMarker(value) ||
-        (includeInlineCode && value.includes('`')) ||
+        (includeInlineCode && (value.includes('`') || /^(?: {4}| {0,3}\t)/m.test(value))) ||
         (value.includes('\\') && PAGE_CONSTRUCTOR_MARKER.test(value))
     );
 }
@@ -589,7 +675,15 @@ function collectAssetCodeRanges(
     }
     const md = new MarkdownItConstructor({html: syntax.allowHtml ?? true});
     const codes: Location[] = [];
-    const getSourceOffset = captureBlockSource(md, content, codes);
+    const inlineSources =
+        includeInlineCode && content.includes('`') ? new WeakMap<Token, InlineSource>() : undefined;
+    const getSourceOffset = captureBlockSource(
+        md,
+        content,
+        codes,
+        includeInlineCode,
+        inlineSources,
+    );
     md.use(deflist);
     // A table immediately inside a directive needs its real block boundaries.
     if (hasDirectives) {
@@ -633,14 +727,23 @@ function collectAssetCodeRanges(
                 container: {tag: 'div', token: 'yfm_page-constructor'},
             });
         }
-        md.use(visibility({audience: 'preserve'}));
+        md.use(createNoTranslatePlugin()).use(visibility({audience: 'preserve'}));
     }
-    md.core.ruler.enableOnly(['normalize', 'block', 'inline']);
+    const handledInline = inlineSources && captureInlineCode(md, content, inlineSources, codes);
+    md.core.ruler.enableOnly([
+        'normalize',
+        'block',
+        'inline',
+        ...(handledInline ? ['asset_inline_code'] : []),
+    ]);
     if (!includeInlineCode) {
         md.disable('inline');
     }
 
     const tokens = md.parse(content, {});
+    if (!includeInlineCode) {
+        return codes;
+    }
 
     const lines = content.split('\n');
     const lineStarts = computeLineStarts(lines);
@@ -653,16 +756,17 @@ function collectAssetCodeRanges(
         for (const token of tokens) {
             let currentParentStartPos = parentStartPos;
 
-            if (includeInlineCode && token.type === 'code_block') {
-                processIndentedCode(token, lineStarts, lines, content, codes);
-            } else if (includeInlineCode && token.type === 'inline') {
+            if (token.type === 'inline') {
+                if (handledInline?.has(token)) {
+                    continue;
+                }
                 currentParentStartPos = processInlineToken(
                     token,
                     lineStarts,
                     content,
                     currentParentStartPos,
                 );
-            } else if (includeInlineCode && token.type === 'code_inline') {
+            } else if (token.type === 'code_inline') {
                 // Skip code_inline tokens that are children of image tokens
                 if (parentType !== 'image') {
                     currentParentStartPos = processInlineCode(

@@ -1,11 +1,12 @@
 import type {MarkdownIt} from 'markdown-it';
 
 import {colorPlugin} from '@diplodoc/color-extension';
-import {noTranslate} from '@diplodoc/translation';
 import * as mermaid from '@diplodoc/mermaid-extension';
 import * as latex from '@diplodoc/latex-extension';
 import * as openapi from '@diplodoc/openapi-extension';
 import * as pageConstructor from '@diplodoc/page-constructor-extension/plugin/csr';
+
+import {createNoTranslatePlugin} from './block-containers';
 
 export function createLatexPlugin() {
     return latex.transform({
@@ -21,7 +22,7 @@ export function createLatexPlugin() {
 export function extensionPlugins() {
     return {
         color: (md: MarkdownIt) => colorPlugin(md, {inline: true}),
-        noTranslate: noTranslate({mode: 'render'}),
+        noTranslate: createNoTranslatePlugin(),
         mermaid: mermaid.transform({
             bundle: false,
             runtime: '_bundle/mermaid-extension.js',

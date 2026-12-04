@@ -345,31 +345,34 @@ describe('Markdown loader', () => {
             expect(context.api.assets.get().map(({path}) => path)).toEqual(['after.txt']);
         });
 
-        it.each([':::note {type=info}', ':::cut [Title]', ':::visibility agent'])(
-            'keeps table links inside %s and real links after it',
-            async (directive) => {
-                const content = [
-                    directive,
-                    '#|',
-                    '||',
-                    '[Download](before.txt) |```md',
-                    '[Example](literal.txt)',
-                    '``` | [Download](after.txt) ||',
-                    '|#',
-                    ':::',
-                    '',
-                    '[Download](outside.txt)',
-                ].join('\n');
-                const context = loaderContext(content, {options: {mergeContentParts: false}});
+        it.each([
+            ':::note {type=info}',
+            ':::cut [Title]',
+            ':::visibility agent',
+            ':::NO_TRANSLATE',
+            '::: no_translate',
+        ])('keeps table links inside %s and real links after it', async (directive) => {
+            const content = [
+                directive,
+                '#|',
+                '||',
+                '[Download](before.txt) |```md',
+                '[Example](literal.txt)',
+                '``` | [Download](after.txt) ||',
+                '|#',
+                ':::',
+                '',
+                '[Download](outside.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
 
-                expect(await loader.call(context, content)).toBe(content);
-                expect(context.api.assets.get().map(({path}) => path)).toEqual([
-                    'before.txt',
-                    'after.txt',
-                    'outside.txt',
-                ]);
-            },
-        );
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'before.txt',
+                'after.txt',
+                'outside.txt',
+            ]);
+        });
 
         it('keeps a table link that shares the last code line', async () => {
             const content = [
@@ -384,6 +387,30 @@ describe('Markdown loader', () => {
             expect(await loader.call(context, content)).toBe(content);
             expect(context.api.assets.get().map(({path}) => path)).toEqual(['after.txt']);
         });
+
+        it.each([':::note {type=warning}', ':::NO_TRANSLATE'])(
+            'keeps a table link next to indented code inside %s',
+            async (directive) => {
+                const content = [
+                    directive,
+                    '#|',
+                    '|| [Download](early.txt) | ',
+                    '    [Download](inside.txt) | [Example](literal.txt) ||',
+                    '|#',
+                    ':::',
+                    '',
+                    '![Image](real.svg)',
+                ].join('\n');
+                const context = loaderContext(content);
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                    'early.txt',
+                    'inside.txt',
+                    'real.svg',
+                ]);
+            },
+        );
 
         it('ignores a link in a fence prompt when merging SVG', async () => {
             const content = [
@@ -594,6 +621,84 @@ describe('Markdown loader', () => {
             expect(context.api.assets.get().map(({path}) => path)).toEqual([
                 'inside.txt',
                 'real.svg',
+            ]);
+        });
+
+        it.each([
+            [
+                'indented code',
+                [
+                    '    text: |',
+                    '      Normal text',
+                    '',
+                    '          [Example](literal.txt)',
+                    '',
+                    '      [Download](inside.txt)',
+                ],
+                'inside.txt',
+            ],
+            [
+                'inline code that repeats the real URL',
+                ['    text: "[Download](download`variant`.txt) \\x60variant\\x60"'],
+                'download`variant`.txt',
+            ],
+            [
+                'inline code in a heading with closing hashes',
+                ['    text: "# [Download](download`variant`.txt) \\x60variant\\x60 ##"'],
+                'download`variant`.txt',
+            ],
+        ])('keeps a download near %s in a Page Constructor field', async (_title, field, file) => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                ...field,
+                ':::',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([file, 'real.svg']);
+        });
+
+        it('ignores code in a trimmed glossary term while preserving its download', async () => {
+            const content = [
+                'See [term](*demo).',
+                '',
+                '[*demo]:',
+                '',
+                '<a href="adjacent.txt" data-example="`[Example](literal.txt)`" download>After</a>',
+                '',
+                '`[Example](literal.txt)`',
+                '',
+                '    [Example](indented.txt)',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content, {options: {multilineTermDefinitions: true}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toContain('adjacent.txt');
+            expect(context.api.assets.get().map(({path}) => path)).not.toContain('indented.txt');
+        });
+
+        it('ignores inline examples followed by an unmatched backtick run', async () => {
+            const content = [
+                '`![Example](literal.svg)` ``',
+                '',
+                '![Image](real.svg)',
+                '',
+                '[Download](inside.txt)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'real.svg',
+                'inside.txt',
             ]);
         });
 

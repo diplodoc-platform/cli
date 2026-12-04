@@ -1,6 +1,7 @@
 import {createNotesPlugin} from '@diplodoc/notes-extension/plugin';
 import {transform as createCut} from '@diplodoc/cut-extension';
 import {transform as createTabs} from '@diplodoc/tabs-extension';
+import {noTranslate} from '@diplodoc/translation';
 import {bold} from 'chalk';
 
 export const notes = createNotesPlugin(bold, undefined, {directiveSyntax: 'enabled'});
@@ -12,3 +13,7 @@ export const tabs = createTabs({
         enabledVariants: {radio: true, regular: true, dropdown: true, accordion: true},
     },
 });
+
+export function createNoTranslatePlugin() {
+    return noTranslate({mode: 'render'});
+}
