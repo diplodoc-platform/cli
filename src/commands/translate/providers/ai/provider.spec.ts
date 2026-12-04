@@ -1959,6 +1959,37 @@ describe('translate ai provider', () => {
             expect(stat.untranslated).toBe(0);
         });
 
+        it.each([false, true])(
+            'recovers echoed link prose with conditional destinations: %s',
+            async (conditional) => {
+                const link =
+                    '<g ctype="link" equiv-text="[{{text}}](./guide.md)" id="g-1" x-begin="[" x-end="](./guide.md)">';
+                const when = '<x ctype="liquid_Literal" equiv-text="{% if local %}" id="x-1"/>';
+                const end = '<x ctype="liquid_Literal" equiv-text="{% endif %}" id="x-2"/>';
+                const suffix = conditional
+                    ? ' [Портал]' + when + '(https://example.org/help)' + end
+                    : '';
+                const source = 'Прочитайте ' + link + 'условия</g> перед началом.' + suffix;
+                const target =
+                    'Read ' +
+                    link +
+                    'the terms</g> before starting.' +
+                    suffix.replace('Портал', 'Portal');
+                const dictionary: Record<string, string> = {
+                    Прочитайте: 'Read',
+                    условия: 'the terms',
+                    'перед началом.': 'before starting.',
+                    Портал: 'Portal',
+                };
+                const client = makeClient((parts) => parts.map((part) => dictionary[part] ?? part));
+                const {params, stat} = makeParams(client, {maxBatchTokens: 500});
+                expect(await makeTranslator(params)('file.md', [wrap(source)])).toEqual([
+                    wrap(target),
+                ]);
+                expect(stat.untranslated).toBe(0);
+            },
+        );
+
         it('recovers a wrapped paragraph when the model omits the soft break', async () => {
             const softBreak = '<x ctype="lb" equiv-text="&amp;#10;" id="x-1"/>';
             const client = makeClient((parts) =>

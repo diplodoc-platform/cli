@@ -1240,16 +1240,25 @@ export function makeTranslator(params: TranslatorParams): Translate {
 
     async function retryProtectedParts(path: string, fragment: string) {
         const {open, text, close} = unwrapUnit(fragment);
-        const pieces = maskLiteralCode(text).split(
-            /(<x\b[^>]*\bctype="(?:lb|code_literal)"[^>]*\/>)/g,
-        );
+        const masked = maskLiteralCode(text);
+        // Keep link boundaries and conditional destinations out of the last prose-only retry.
+        const linked = /<g\b[^>]*\bctype="link"/.test(masked);
+        const pieces = linked
+            ? masked.split(
+                  /(<g\b[^>]*\bctype="link"[^>]*>|<\/g>|<x\b[^>]*\bctype="(?:liquid_Literal|liquid_Attributes|lb|code_literal)"[^>]*\/>|https?:\/\/[^\s<>\]]+|\[|\])/g,
+              )
+            : masked.split(/(<x\b[^>]*\bctype="(?:lb|code_literal)"[^>]*\/>)/g);
+        if (linked && pieces.some((piece, i) => i % 2 === 0 && /<[a-z/]/i.test(piece))) {
+            return undefined;
+        }
         const parts = pieces.flatMap((part, index) =>
             index % 2 === 0 && /\p{L}/u.test(part) ? [{index, text: part.trim()}] : [],
         );
         if (pieces.length === 1 || parts.length === 0 || parts.length > 16) {
             return undefined;
         }
-        const name = parts.length === 1 && /^(\p{Lu}\p{Ll}+)([:：])$/u.exec(parts[0].text);
+        const name =
+            !linked && parts.length === 1 && /^(\p{Lu}\p{Ll}+)([:：])$/u.exec(parts[0].text);
         if (name && marker?.test(name[1]) && !userPrompt) {
             // Only reuse a romanization as an external service name when the source
             // hostname corroborates it. The address itself never enters the request.
