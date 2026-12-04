@@ -35,7 +35,7 @@ async function load(description: string, from = 'ru', to = 'en', approvedTarget 
 
 describe('OpenAPI description memory', () => {
     it('reuses the complete approved name at the start of a sentence', async () => {
-        const ru = await load('API каталога помогает магазинам.');
+        const ru = await load('Каталог помогает магазинам.');
         const approved = ':no-translate[Catalog API] helps stores.';
         const en = await load(approved, 'en', 'ru');
         const {pairs} = alignTranslationUnits(ru, en, {source: 'ru', target: 'en'});
@@ -46,6 +46,7 @@ describe('OpenAPI description memory', () => {
             {useSource: true},
         ) as {info: {description: string}};
         expect(output.info.description).toBe(approved);
+        expect(pairs.find(([source]) => source.includes('Каталог'))?.[2]).toBe(true);
     });
 
     it('keeps a protected term once when both locales supply it', async () => {

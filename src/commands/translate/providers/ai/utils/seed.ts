@@ -103,8 +103,14 @@ export function alignTranslationUnits(
         ? protectedLinkLabelIds(source.skeleton)
         : new Set<number>();
 
-    function seedPair(s: number, targetUnit: string) {
+    function seedPair(s: number, t: number) {
         const sourceUnit = source.units[s];
+        const prefix = sourcePrefixes.has(s) ? undefined : targetPrefixes.get(t);
+        const approved = prefix
+            ? target.units[t].replace(/^(<source\b[^>]*>)/, (_, open) => open + prefix)
+            : target.units[t];
+        const targetUnit = reusableTarget(sourceUnit, approved);
+        if (!compatibleUnits(sourceUnit, targetUnit, linkLanguages)) return;
 
         if (protectedLabels.has(s) && addsBracketedProtectedLabel(sourceUnit, targetUnit)) {
             return;
@@ -117,7 +123,8 @@ export function alignTranslationUnits(
             return;
         }
 
-        if (doubtful(sourceUnit, targetUnit)) {
+        // A term supplied by the target skeleton belongs to this occurrence in this file.
+        if (prefix || doubtful(sourceUnit, targetUnit)) {
             result.doubtful++;
             result.pairs.push([sourceUnit, targetUnit, true]);
         } else {
@@ -128,16 +135,14 @@ export function alignTranslationUnits(
     for (const [i, j] of blockPairs) {
         result.blocks.paired++;
 
-        for (const [s, targetUnit] of pairBlockUnits(
+        for (const [s, t] of pairBlockUnits(
             sourceBlocks[i].units,
             targetBlocks[j].units,
             source.units,
             target.units,
             linkLanguages,
-            sourcePrefixes,
-            targetPrefixes,
         )) {
-            seedPair(s, targetUnit);
+            seedPair(s, t);
         }
     }
 
@@ -232,20 +237,14 @@ function protectedPrefixes(side: TranslationSide): Map<number, string> {
     return prefixes;
 }
 
-/**
- * Pairs of a source unit index with the translation to seed for it: the
- * target unit made reusable under the source skeleton, see
- * `reusableTarget`.
- */
+/** Candidate source and target unit indexes within an aligned block. */
 function pairBlockUnits(
     sourceIds: number[],
     targetIds: number[],
     sourceUnits: string[],
     targetUnits: string[],
     languages: string[],
-    sourcePrefixes: Map<number, string>,
-    targetPrefixes: Map<number, string>,
-): [number, string][] {
+): [number, number][] {
     const candidates: [number, number][] = [];
 
     if (sourceIds.length === targetIds.length) {
@@ -262,15 +261,7 @@ function pairBlockUnits(
         }
     }
 
-    return candidates
-        .map(([s, t]): [number, string] => {
-            const prefix = sourcePrefixes.has(s) ? undefined : targetPrefixes.get(t);
-            const approved = prefix
-                ? targetUnits[t].replace(/^(<source\b[^>]*>)/, (_, open) => open + prefix)
-                : targetUnits[t];
-            return [s, reusableTarget(sourceUnits[s], approved)];
-        })
-        .filter(([s, target]) => compatibleUnits(sourceUnits[s], target, languages));
+    return candidates;
 }
 
 const WRAPPED_UNIT = /^(\s*<source(?:\s[^>]*)?>)([\s\S]*)(<\/source>\s*)$/;
