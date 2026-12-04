@@ -1990,6 +1990,63 @@ describe('translate ai provider', () => {
             },
         );
 
+        it.each(['missing link', 'echoed source'])(
+            'keeps the original link label when retrying %s',
+            async (failure) => {
+                const link =
+                    '<g ctype="link" equiv-text="[{{text}}](./terms.md)" id="g-1" x-begin="[" x-end="](./terms.md)">';
+                const source = 'Прочитайте ' + link + 'условия</g> перед началом.';
+                const client = makeClient((parts, call) =>
+                    parts.map((part) => {
+                        if (part.includes('ctype="link"')) {
+                            if (call === 0)
+                                return failure === 'missing link' ? 'Read the terms first.' : part;
+                            return part
+                                .replace('Прочитайте ', 'Read the terms ')
+                                .replace('условия', 'before you start')
+                                .replace(' перед началом.', '.');
+                        }
+                        return (
+                            (
+                                {
+                                    Прочитайте: 'Read',
+                                    'перед началом.': 'before you start.',
+                                } as Record<string, string>
+                            )[part] ?? part
+                        );
+                    }),
+                );
+                // The primary also echoes the short label when given separately.
+                const fallback = makeClient((parts) =>
+                    parts.map((part) => (part === 'условия' ? 'the terms' : part)),
+                );
+                const {params} = makeParams(client, {maxBatchTokens: 500}, undefined, fallback);
+                const result = await makeTranslator(params)('file.md', [wrap(source)]);
+                expect(result).toEqual([wrap('Read ' + link + 'the terms</g> before you start.')]);
+            },
+        );
+
+        it('restores a label before a conditional link destination', async () => {
+            const link =
+                '<g ctype="link" equiv-text="[{{text}}](./terms.md)" id="g-1" x-begin="[" x-end="](./terms.md)">';
+            const when = '<x ctype="liquid_Literal" equiv-text="{% if local %}" id="x-1"/>';
+            const end = '<x ctype="liquid_Literal" equiv-text="{% endif %}" id="x-2"/>';
+            const tail = when + '(https://example.org/help)' + end;
+            const source = link + 'Условия</g>: [Портал]' + tail;
+            const client = makeClient((parts) =>
+                parts.map((part) =>
+                    part
+                        .replace(/Условия/g, 'Terms')
+                        .replace('[Портал]', 'Portal')
+                        .replace('Портал', 'Portal'),
+                ),
+            );
+            const {params} = makeParams(client, {maxBatchTokens: 500});
+            expect(await makeTranslator(params)('file.md', [wrap(source)])).toEqual([
+                wrap(link + 'Terms</g>: [Portal]' + tail),
+            ]);
+        });
+
         it('recovers a wrapped paragraph when the model omits the soft break', async () => {
             const softBreak = '<x ctype="lb" equiv-text="&amp;#10;" id="x-1"/>';
             const client = makeClient((parts) =>

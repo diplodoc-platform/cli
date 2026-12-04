@@ -50,6 +50,7 @@ import {
     cacheFingerprint,
     estimateTokens,
     fallbackClientConfig,
+    hasLinkProse,
     keepsMarkup,
     keepsPlaceholders,
     maskAddresses,
@@ -1238,11 +1239,35 @@ export function makeTranslator(params: TranslatorParams): Translate {
         return result;
     }
 
+    async function resolveProsePart(
+        path: string,
+        text: string,
+        answer: RetryPart,
+        linked: boolean,
+    ) {
+        if (typeof answer !== 'string') {
+            return undefined;
+        }
+        const accepts = (value: string) =>
+            !refusedTranslation(text, value) && keepsUnitMarkup(text, value);
+        if (accepts(answer)) {
+            return answer;
+        }
+        if (linked && fallbackClient) {
+            return retryIsolated(path, text, {
+                what: 'Link prose retry',
+                accepts,
+                firstModel: 'fallback',
+            });
+        }
+        return undefined;
+    }
+
     async function retryProtectedParts(path: string, fragment: string) {
         const {open, text, close} = unwrapUnit(fragment);
         const masked = maskLiteralCode(text);
-        // Keep link boundaries and conditional destinations out of the last prose-only retry.
-        const linked = /<g\b[^>]*\bctype="link"/.test(masked);
+        // Keep link boundaries and conditional destinations out of the prose-only retry.
+        const linked = hasLinkProse(masked);
         const pieces = linked
             ? masked.split(
                   /(<g\b[^>]*\bctype="link"[^>]*>|<\/g>|<x\b[^>]*\bctype="(?:liquid_Literal|liquid_Attributes|lb|code_literal)"[^>]*\/>|https?:\/\/[^\s<>\]]+|\[|\])/g,
@@ -1295,14 +1320,11 @@ export function makeTranslator(params: TranslatorParams): Translate {
         );
         for (const [position, answer] of translated.entries()) {
             const part = parts[position];
-            if (
-                typeof answer !== 'string' ||
-                refusedTranslation(part.text, answer) ||
-                !keepsUnitMarkup(part.text, answer)
-            ) {
+            const value = await resolveProsePart(path, part.text, answer, linked);
+            if (value === undefined) {
                 return undefined;
             }
-            pieces[part.index] = pieces[part.index].replace(part.text, () => answer);
+            pieces[part.index] = pieces[part.index].replace(part.text, () => value);
         }
         return open + unmaskLiteralCode(text, pieces.join('')) + close;
     }
@@ -1360,6 +1382,34 @@ export function makeTranslator(params: TranslatorParams): Translate {
         return undefined;
     }
 
+    // Retry a rejected link's label in place before accepting another free-form
+    // answer, which could attach the same URL to unrelated words.
+    async function restoreRejectedLinks(
+        path: string,
+        rejected: number[],
+        fragments: string[],
+        result: string[],
+        hints: (SeedHint | undefined)[],
+    ) {
+        const remaining: number[] = [];
+        for (const index of rejected) {
+            const fragment = fragments[index];
+            if (hasLinkProse(fragment)) {
+                const restored = await retryProtectedParts(path, fragment);
+                if (
+                    restored !== undefined &&
+                    keepsUnitMarkup(fragment, restored) &&
+                    !refusedTranslation(fragment, restored, hints[index])
+                ) {
+                    result[index] = restored;
+                    continue;
+                }
+            }
+            remaining.push(index);
+        }
+        return remaining;
+    }
+
     /**
      * Retranslates the fragments whose markup the repair could not save:
      * a placeholder the model dropped without writing its marker in place
@@ -1381,19 +1431,25 @@ export function makeTranslator(params: TranslatorParams): Translate {
             return parts;
         }
 
-        const indexes = fragments
+        const rejected = fragments
             .map((_, index) => index)
             .filter((index) => !keepsUnitMarkup(fragments[index], parts[index]));
 
-        if (!indexes.length) {
+        if (!rejected.length) {
             return parts;
         }
 
-        stat.markupRetried += indexes.length;
+        stat.markupRetried += rejected.length;
         logger.warn(
             path,
-            `${indexes.length} fragment(s) came back with damaged markup; retrying them.`,
+            `${rejected.length} fragment(s) came back with damaged markup; retrying them.`,
         );
+
+        const result = [...parts];
+        const indexes = await restoreRejectedLinks(path, rejected, fragments, result, hints);
+        if (!indexes.length) {
+            return result;
+        }
 
         const feedback =
             'Preserve all original Markdown/YFM structure and placeholders. Do not add emphasis, code, links, images, lists, headings, HTML or directives. Translate only the prose.' +
@@ -1409,7 +1465,6 @@ export function makeTranslator(params: TranslatorParams): Translate {
             feedback,
         );
 
-        const result = [...parts];
         let unfixed = 0;
         // A failed formatting batch can indicate an unavailable service.
         // A malformed reply, or a failure for one known unit, can still
@@ -1520,20 +1575,26 @@ export function makeTranslator(params: TranslatorParams): Translate {
             return parts;
         }
 
-        const indexes = fragments
+        const rejected = fragments
             .map((_, index) => index)
             .filter((index) => refusedTranslation(fragments[index], parts[index], hints[index]));
 
-        if (!indexes.length) {
+        if (!rejected.length) {
             return parts;
         }
 
         // A retried fragment can still end up under the markup counters:
         // if the retry answer arrives with damaged markup that the repair
         // cannot save, the fragment falls back to its source text there.
-        stat.untranslatedRetried += indexes.length;
-        indexes.forEach((index) => proseRetried.add(index));
-        logger.warn(path, `${indexes.length} fragment(s) came back untranslated; retrying them.`);
+        stat.untranslatedRetried += rejected.length;
+        rejected.forEach((index) => proseRetried.add(index));
+        logger.warn(path, `${rejected.length} fragment(s) came back untranslated; retrying them.`);
+
+        const result = [...parts];
+        const indexes = await restoreRejectedLinks(path, rejected, fragments, result, hints);
+        if (!indexes.length) {
+            return result;
+        }
 
         // Keep the original answer's validation state if every retry is discarded.
         const restoreOriginalChecks = indexes.map((index) =>
@@ -1548,8 +1609,6 @@ export function makeTranslator(params: TranslatorParams): Translate {
             '',
             'Untranslated retry',
         );
-
-        const result = [...parts];
 
         // Reject echoes and copied new prose, not every source-script word:
         // existing localized names and literal code can legitimately survive.
@@ -1582,7 +1641,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
                 }
             }
 
-            if (hasReply) {
+            if (hasReply && !hasLinkProse(fragment)) {
                 const reconstructed = await retryProtectedParts(path, fragment);
                 if (reconstructed !== undefined && acceptsIsolated(reconstructed)) {
                     result[index] = reconstructed;
