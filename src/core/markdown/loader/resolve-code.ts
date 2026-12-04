@@ -1,18 +1,26 @@
 import type {MarkdownIt, Token} from '~/core/markdown/parser';
 import type {Scalar} from 'yaml';
-import type {Location} from '../types';
+import type {Location, Plugin} from '../types';
 
 // @ts-ignore
 import deflist from 'markdown-it-deflist';
 import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
+import footnotes from '@diplodoc/transform/plugins/footnotes';
 import imsize from '@diplodoc/transform/plugins/imsize';
 import yfmTable from '@diplodoc/transform/plugins/table';
+import term from '@diplodoc/transform/plugins/term';
 import {visibility} from '@diplodoc/transform/plugins/visibility';
 import {sortedIndex, sortedLastIndex} from 'lodash';
 import {parseDocument, parse as parseYaml, visit} from 'yaml';
 
 import {cut, notes, tabs} from '../block-containers';
 import {MarkdownItConstructor} from '../parser';
+
+export type AssetCodeSyntax = {
+    allowHtml?: boolean;
+    multilineTermDefinitions?: boolean;
+    mathPlugin?: Plugin;
+};
 
 function computeLineStarts(lines: string[]): number[] {
     const lineStarts: number[] = [0];
@@ -58,32 +66,67 @@ function processIndentedCode(
 }
 
 function captureFenceRanges(md: MarkdownIt, content: string, codes: Location[]) {
-    const lineOffsets = [0];
-    if (content.includes('\r\n')) {
-        // MarkdownIt removes one character for each CRLF before parsing blocks.
-        let removed = 0;
-        for (const [newline] of content.matchAll(/\r\n?|\n/g)) {
-            removed += Number(newline === '\r\n');
-            lineOffsets.push(removed);
-        }
+    const carriageReturns: number[] = [];
+    for (const {index} of content.matchAll(/\r\n/g)) {
+        carriageReturns.push(index - carriageReturns.length);
     }
+    const originalOffset = (offset: number) => offset + sortedLastIndex(carriageReturns, offset);
+    type BlockState = InstanceType<typeof md.block.State>;
+    const origins = new WeakMap<BlockState, number>();
+    const tokenize = md.block.tokenize.bind(md.block);
+    let activeState: BlockState | undefined;
+
+    md.block.tokenize = (state, start, end) => {
+        const previous = activeState;
+        activeState = state;
+        try {
+            tokenize(state, start, end);
+        } finally {
+            activeState = previous;
+        }
+    };
 
     md.block.State = class extends md.block.State {
+        constructor(...args: ConstructorParameters<typeof md.block.State>) {
+            super(...args);
+            if (!activeState) {
+                origins.set(this, 0);
+                return;
+            }
+
+            // Glossary terms parse a trimmed fragment ending on the last line the
+            // definition consumed. Verify the fragment before using its parent offsets.
+            const parentOrigin = origins.get(activeState);
+            const parentSource = activeState.src;
+            let end = activeState.eMarks[activeState.line];
+            while (end > 0 && /\s/.test(parentSource[end - 1])) {
+                end--;
+            }
+            const start = end - this.src.length;
+            if (
+                parentOrigin !== undefined &&
+                start >= 0 &&
+                parentSource.startsWith(this.src, start)
+            ) {
+                origins.set(this, parentOrigin + start);
+            }
+        }
+
         override getLines(begin: number, end: number, indent: number, keepLastLF: boolean) {
             const token = this.tokens.at(-1);
-            if (token?.type === 'fence' && token.map === null) {
+            const origin = origins.get(this);
+            if (origin !== undefined && token?.type === 'fence' && token.map === null) {
                 // The fence rule reads its body before it sets token.map. Table
                 // cells temporarily limit the line bounds during that read.
                 const opener = begin - 1;
-                const offset = lineOffsets[opener] ?? 0;
                 codes.push([
-                    this.bMarks[opener] + this.tShift[opener] + offset,
-                    this.eMarks[opener] + offset - 1,
+                    originalOffset(origin + this.bMarks[opener] + this.tShift[opener]),
+                    originalOffset(origin + this.eMarks[opener] - 1),
                 ]);
-                if (begin < end) {
+                if (begin < end && this.bMarks[begin] < this.eMarks[end - 1]) {
                     codes.push([
-                        this.bMarks[begin] + (lineOffsets[begin] ?? 0),
-                        this.eMarks[end - 1] + (lineOffsets[end - 1] ?? 0) - 1,
+                        originalOffset(origin + this.bMarks[begin]),
+                        originalOffset(origin + this.eMarks[end - 1] - 1),
                     ]);
                 }
             }
@@ -454,6 +497,7 @@ function pageConstructorCodeRanges(
     lineStarts: number[],
     content: string,
     includeInlineCode: boolean,
+    syntax: AssetCodeSyntax,
 ): Location[] {
     if (
         !token.map ||
@@ -483,7 +527,7 @@ function pageConstructorCodeRanges(
             ) {
                 return;
             }
-            const ranges = collectAssetCodeRanges(node.value, includeInlineCode, false);
+            const ranges = collectAssetCodeRanges(node.value, includeInlineCode, false, syntax);
             if (!ranges.length) {
                 return;
             }
@@ -526,6 +570,7 @@ function collectAssetCodeRanges(
     content: string,
     includeInlineCode: boolean,
     recognizePageConstructor: boolean,
+    syntax: AssetCodeSyntax,
 ): Location[] {
     const hasDirectives = content.includes(':::');
     const hasPageConstructor =
@@ -537,7 +582,7 @@ function collectAssetCodeRanges(
     ) {
         return [];
     }
-    const md = new MarkdownItConstructor({html: true});
+    const md = new MarkdownItConstructor({html: syntax.allowHtml ?? true});
     md.use(deflist);
     // A table immediately inside a directive needs its real block boundaries.
     if (hasDirectives) {
@@ -545,6 +590,15 @@ function collectAssetCodeRanges(
     }
     md.use(imsize, {deprecationWarnings: false});
     md.use(yfmTable, {deprecationWarnings: false});
+    if (content.includes('[*')) {
+        md.use(term as Plugin, {multilineTermDefinitions: syntax.multilineTermDefinitions});
+    }
+    if (content.includes('[^')) {
+        md.use(footnotes);
+    }
+    if (syntax.mathPlugin && content.includes('$$')) {
+        md.use(syntax.mathPlugin, {});
+    }
     if (hasDirectives) {
         if (hasPageConstructor) {
             md.use(directiveParser());
@@ -556,8 +610,8 @@ function collectAssetCodeRanges(
             });
         }
         md.use(visibility({audience: 'preserve'}));
-        md.core.ruler.enableOnly(['normalize', 'block', 'inline']);
     }
+    md.core.ruler.enableOnly(['normalize', 'block', 'inline']);
     if (!includeInlineCode) {
         md.disable('inline');
     }
@@ -585,6 +639,7 @@ function collectAssetCodeRanges(
                     lineStarts,
                     content,
                     includeInlineCode,
+                    syntax,
                 )) {
                     codes.push(range);
                 }
@@ -620,6 +675,15 @@ function collectAssetCodeRanges(
     return codes;
 }
 
-export function findAssetCodeRanges(content: string, mergeContentParts: boolean): Location[] {
-    return collectAssetCodeRanges(content, mergeContentParts && content.includes('!['), true);
+export function findAssetCodeRanges(
+    content: string,
+    mergeContentParts: boolean,
+    syntax: AssetCodeSyntax,
+): Location[] {
+    return collectAssetCodeRanges(
+        content,
+        mergeContentParts && content.includes('!['),
+        true,
+        syntax,
+    );
 }

@@ -122,7 +122,7 @@ export function resolveAssets(this: LoaderContext, content: string) {
         ...findHtmlDownloadLinks(content),
     ]);
     const codeRanges = candidates.length
-        ? findAssetCodeRanges(content, this.options.mergeContentParts)
+        ? findAssetCodeRanges(content, this.options.mergeContentParts, this.options)
         : [];
 
     for (const info of excludeCodeRanges(candidates, codeRanges, pageConstructorImages)) {

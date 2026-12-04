@@ -7,6 +7,16 @@ import * as latex from '@diplodoc/latex-extension';
 import * as openapi from '@diplodoc/openapi-extension';
 import * as pageConstructor from '@diplodoc/page-constructor-extension/plugin/csr';
 
+export function createLatexPlugin() {
+    return latex.transform({
+        bundle: false,
+        runtime: {
+            script: '_bundle/latex-extension.js',
+            style: '_bundle/latex-extension.css',
+        },
+    });
+}
+
 /** Configures the CLI extensions and their bundled asset locations. */
 export function extensionPlugins() {
     return {
@@ -16,13 +26,7 @@ export function extensionPlugins() {
             bundle: false,
             runtime: '_bundle/mermaid-extension.js',
         }),
-        latex: latex.transform({
-            bundle: false,
-            runtime: {
-                script: '_bundle/latex-extension.js',
-                style: '_bundle/latex-extension.css',
-            },
-        }),
+        latex: createLatexPlugin(),
         openapi: openapi.transform(),
         // SSR can produce nested links that a browser repairs before hydration.
         pageConstructor: pageConstructor.transform({
