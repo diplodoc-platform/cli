@@ -39,6 +39,17 @@ const notation = new Map([
     ['ГГГГ-ММ-ДД ЧЧ:ММ:СС', 'YYYY-MM-DD HH:MM:SS'],
 ]);
 
+const wholeUnit = /^(<source\b[^>]*>)([^<>]*)(<\/source>)$/;
+const codeSpan =
+    /(<x\b[^>]*\bctype="code_open"[^>]*\/>)([^<>]*)(<x\b[^>]*\bctype="code_close"[^>]*\/>)/g;
+const leadingCode = /^(<source\b[^>]*>)([^<>]*)(<x\b[^>]*\bctype="code_close"[^>]*\/>)/;
+const trailingCode = /(<x\b[^>]*\bctype="code_open"[^>]*\/>)([^<>]*)(<\/source>)$/;
+
+function replaceMask(match: string, open: string, value: string, close: string): string {
+    const mask = notation.get(value);
+    return mask ? open + mask + close : match;
+}
+
 /** Localize display notation before the provider protects literal code. Match complete code spans
  * so that identifiers, numeric examples, and code blocks retain their original contents. */
 export function localizeDateNotation(
@@ -47,17 +58,21 @@ export function localizeDateNotation(
     literals: ReadonlySet<number>,
 ) {
     for (const description of openApiDescriptions(skeleton)) {
-        for (const [, ref] of description.matchAll(/%%%(\d+)%%%/g)) {
-            const id = Number(ref);
+        for (const ref of description.matchAll(/%%%(\d+)%%%/g)) {
+            const id = Number(ref[1]);
             if (!units[id]?.includes('ЧЧ') && !units[id]?.includes('ГГГГ')) {
                 continue;
             }
-            const span = literals.has(id)
-                ? /^(<source\b[^>]*>)([^<>]*)(<\/source>)$/
-                : /(<x\b[^>]*\bctype="code_open"[^>]*\/>)([^<>]*)(<x\b[^>]*\bctype="code_close"[^>]*\/>)/g;
-            units[id] = units[id].replace(span, (all, open, value, close) =>
-                notation.has(value) ? open + notation.get(value) + close : all,
-            );
+            let unit = units[id].replace(literals.has(id) ? wholeUnit : codeSpan, replaceMask);
+            // A lone code marker covers the whole mask only if the other backtick
+            // is immediately next to this unit in the description template.
+            if (description[ref.index - 1] === '`') {
+                unit = unit.replace(leadingCode, replaceMask);
+            }
+            if (description[ref.index + ref[0].length] === '`') {
+                unit = unit.replace(trailingCode, replaceMask);
+            }
+            units[id] = unit;
         }
     }
 }

@@ -6,6 +6,7 @@ import {describe, expect, it} from 'vitest';
 
 import {alignTranslationUnits} from '../providers/ai/utils/seed';
 
+import {localizeDateNotation} from './openapi-description';
 import {loadTranslationUnits} from './units';
 
 async function load(description: string, from = 'ru', to = 'en', approvedTarget = false) {
@@ -77,6 +78,37 @@ describe('OpenAPI description memory', () => {
         expect(
             pairs.filter(([s, t]) => s.includes('Образец') && t.includes('Log entries use')),
         ).toEqual([]);
+    });
+
+    it.each([
+        ['`ЧЧ:ММ` - формат времени', '`HH:MM` - формат времени'],
+        ['Формат времени: `ЧЧ:ММ`', 'Формат времени: `HH:MM`'],
+        ['`ЧЧ:ММ` или `ЧЧ:ММ:СС`', '`HH:MM` или `HH:MM:SS`'],
+        ['ЧЧ:ММ или `поле`', 'ЧЧ:ММ или `поле`'],
+        ['`поле` или ЧЧ:ММ', '`поле` или ЧЧ:ММ'],
+        ['ЧЧ:ММ', 'ЧЧ:ММ'],
+    ])('round-trips notation at description boundaries: %s', async (input, expected) => {
+        const {skeleton, units} = await load(input);
+        const output = compose(skeleton, units, {useSource: true}) as {info: {description: string}};
+        expect(output.info.description).toBe(expected);
+    });
+
+    it('localizes a whole mask when one backtick is in the template', () => {
+        const open = '<x ctype="code_open" equiv-text="`" id="x-1"/>';
+        const close = '<x ctype="code_close" equiv-text="`" id="x-2"/>';
+        const description = '`%%%0%%%\n\n%%%1%%%`\n\n`prefix_%%%2%%%\n\n%%%3%%%_suffix`';
+        const skeleton = {openapi: '3.0.3', info: {description}};
+        const leading = `<source>ЧЧ:ММ${close} - формат времени</source>`;
+        const trailing = `<source>Формат времени: ${open}ЧЧ:ММ</source>`;
+        const units = [leading, trailing, leading, trailing];
+        localizeDateNotation(skeleton, units, new Set());
+        const output = compose(skeleton, units, {useSource: true}) as typeof skeleton;
+        expect(output.info.description.split('\n\n')).toEqual([
+            '`HH:MM` - формат времени',
+            'Формат времени: `HH:MM`',
+            '`prefix_ЧЧ:ММ` - формат времени',
+            'Формат времени: `ЧЧ:ММ_suffix`',
+        ]);
     });
 
     it('localizes whole notation masks without changing identifiers, examples, or fenced code', async () => {
