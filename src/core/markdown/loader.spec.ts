@@ -413,9 +413,15 @@ describe('Markdown loader', () => {
                 'blocks:',
                 '  - type: header-block',
                 '    title: |',
-                '      ~~~md',
-                '      [Example](literal.txt)',
+                '          ~~~md',
+                '          [Example](literal.txt)',
                 '    description: "[Download](inside.txt)"',
+                '  - type: header-block',
+                '    title: Example',
+                '    description: |',
+                '      ```md',
+                '      [Example](second-field-literal.txt)',
+                '      ```',
                 ':::',
                 '',
                 '[Download](after.txt)',
@@ -449,6 +455,28 @@ describe('Markdown loader', () => {
 
             expect(await loader.call(context, content)).toBe(content);
             expect(context.api.assets.get().map(({path}) => path)).toEqual(['inside.txt']);
+        });
+
+        it('ignores a fence preserved by blank lines in a folded Page Constructor field', async () => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: >',
+                '      ~~~md',
+                '',
+                '      [Example](literal.txt)',
+                '',
+                '      ~~~',
+                ':::',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
         });
 
         it('should skip assets in fenced code blocks', async () => {

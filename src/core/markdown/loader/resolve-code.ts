@@ -7,7 +7,7 @@ import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
 import imsize from '@diplodoc/transform/plugins/imsize';
 import yfmTable from '@diplodoc/transform/plugins/table';
 import {visibility} from '@diplodoc/transform/plugins/visibility';
-import {sortedLastIndex} from 'lodash';
+import {sortedIndex, sortedLastIndex} from 'lodash';
 import {parseDocument, visit} from 'yaml';
 
 import {cut, notes, tabs} from '../block-containers';
@@ -347,48 +347,113 @@ function processInlineToken(
     return inlineStartPos;
 }
 
+function mapIndentedSource(source: string, value: string) {
+    const sourceLines = source.split('\n');
+    const valueLines = value.split('\n');
+    const sourceStarts = computeLineStarts(sourceLines);
+    const valueStarts = computeLineStarts(valueLines);
+
+    return (offset: number): number | undefined => {
+        const line = sortedLastIndex(valueStarts, offset) - 1;
+        const sourceLine = sourceLines[line]?.replace(/\r$/, '');
+        const valueLine = valueLines[line];
+        if (sourceLine === undefined || !sourceLine.endsWith(valueLine)) {
+            return undefined;
+        }
+        return (
+            sourceStarts[line] + sourceLine.length - valueLine.length + offset - valueStarts[line]
+        );
+    };
+}
+
+function mapBlockScalar(source: string, value: string, ranges: Location[]): Location[] {
+    // YAML block scalars can change whitespace (including folding line breaks),
+    // but their authored non-whitespace characters still map in order.
+    const sourceCharacters = source.matchAll(/\S/g);
+    const sourceOffsets: number[] = [];
+    const valueOffsets: number[] = [];
+    for (const character of value.matchAll(/\S/g)) {
+        const {value: original} = sourceCharacters.next();
+        if (!original || original[0] !== character[0]) {
+            return [];
+        }
+        sourceOffsets.push(original.index);
+        valueOffsets.push(character.index);
+    }
+    if (!sourceCharacters.next().done) {
+        return [];
+    }
+
+    const mapped: Location[] = [];
+    for (const [start, end] of ranges) {
+        const first = sortedIndex(valueOffsets, start);
+        const last = sortedLastIndex(valueOffsets, end) - 1;
+        if (first <= last) {
+            mapped.push([sourceOffsets[first], sourceOffsets[last]]);
+        }
+    }
+    return mapped;
+}
+
 function pageConstructorCodeRanges(
     token: Token,
     lineStarts: number[],
     content: string,
     mergeContentParts: boolean,
 ): Location[] {
-    if (!token.map) {
+    if (
+        !token.map ||
+        (!hasFenceMarker(token.content) && !(mergeContentParts && token.content.includes('![')))
+    ) {
         return [];
     }
     const [openingLine, endLine] = token.map;
     const offset = lineToCharPosition(openingLine + 1, lineStarts, content);
     const source = content.slice(offset, lineToCharPosition(endLine - 1, lineStarts, content));
-    const ranges = collectAssetCodeRanges(source, mergeContentParts, false);
-    if (!ranges.length) {
-        return [];
-    }
+    const mapBody = mapIndentedSource(source, token.content);
 
-    // Page Constructor renders each YAML value separately. Only literal block
-    // scalars preserve the source line breaks that define Markdown fences.
-    const document = parseDocument(source);
+    // Page Constructor renders each YAML value separately. Inspect decoded block
+    // scalars so a fold that joins lines cannot create a fictitious Markdown fence.
+    const document = parseDocument(token.content);
     if (document.errors.length) {
         return [];
     }
-    const values: Location[] = [];
+    const result: Location[] = [];
     visit(document, {
         Scalar(key, node) {
-            if (key !== 'key' && node.type === 'BLOCK_LITERAL' && node.range) {
-                values.push([node.range[0], node.range[1]]);
+            const block = node.type === 'BLOCK_LITERAL' || node.type === 'BLOCK_FOLDED';
+            if (key === 'key' || !block || !node.range || typeof node.value !== 'string') {
+                return;
+            }
+            const ranges = collectAssetCodeRanges(node.value, mergeContentParts, false);
+            if (!ranges.length) {
+                return;
+            }
+
+            const firstLineEnd = token.content.indexOf('\n', node.range[0]);
+            if (firstLineEnd < 0) {
+                return;
+            }
+            const valueStart = firstLineEnd + 1;
+            const mapped = mapBlockScalar(
+                token.content.slice(valueStart, node.range[1]),
+                node.value,
+                ranges,
+            );
+            for (const [start, end] of mapped) {
+                const sourceStart = mapBody(valueStart + start);
+                const sourceEnd = mapBody(valueStart + end);
+                if (sourceStart !== undefined && sourceEnd !== undefined) {
+                    result.push([offset + sourceStart, offset + sourceEnd]);
+                }
             }
         },
     });
-    values.sort(([left], [right]) => left - right);
-    const starts = values.map(([start]) => start);
-
-    const result: Location[] = [];
-    for (const [start, end] of ranges) {
-        const value = values[sortedLastIndex(starts, start) - 1];
-        if (value && start < value[1]) {
-            result.push([offset + start, offset + Math.min(end, value[1] - 1)]);
-        }
-    }
     return result;
+}
+
+function hasFenceMarker(content: string): boolean {
+    return content.includes('```') || content.includes('~~~');
 }
 
 function collectAssetCodeRanges(
@@ -397,7 +462,7 @@ function collectAssetCodeRanges(
     recognizePageConstructor: boolean,
 ): Location[] {
     const resolveImageCode = mergeContentParts && content.includes('![');
-    if (!resolveImageCode && !content.includes('```') && !content.includes('~~~')) {
+    if (!resolveImageCode && !hasFenceMarker(content)) {
         return [];
     }
     const md = new MarkdownItConstructor({html: true});
