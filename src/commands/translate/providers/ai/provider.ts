@@ -66,7 +66,7 @@ import {
     splitFragments,
 } from './prompts';
 import {untranslatedMarker} from './utils/script';
-import {hasCopiedEdit, hasSourceProse} from './utils/edited-prose';
+import {hasCopiedEdit, hasResidualSourceProse, hasSourceProse} from './utils/edited-prose';
 import {keepsLiteralCode, maskLiteralCode, unmaskLiteralCode} from './utils/literal-code';
 import {markupStructureIssue} from './utils/markup-structure';
 import {repairInlineSpacing} from './utils/inline-spacing';
@@ -738,6 +738,20 @@ function splitBatchReply(text: string, count: number): string[] {
 }
 
 type RetryPart = string | FragmentCountError | LLMAuthError | undefined;
+function matchesHostLabel(name: string, host: string): boolean {
+    if (!/^[a-z]+$/i.test(name)) return false;
+    const label = name.toLowerCase();
+    return host
+        .toLowerCase()
+        .split('.')
+        .slice(0, -1)
+        .some(
+            (part) =>
+                part === label ||
+                (part.length >= 3 && label.length === part.length + 1 && label.endsWith(part)),
+        );
+}
+
 type RequestModel = 'primary' | 'fallback';
 
 const unitIssueMessages = {
@@ -934,7 +948,9 @@ export function makeTranslator(params: TranslatorParams): Translate {
         hasCopiedEdit(fragment, part, hint, marker, allowedSpellings);
     const refusedTranslation = (fragment: string, part: string | undefined, hint?: SeedHint) =>
         part !== undefined &&
-        ((part === fragment && hasSourceProse(part, marker)) || copiedEdit(fragment, part, hint));
+        ((part === fragment && hasSourceProse(part, marker)) ||
+            copiedEdit(fragment, part, hint) ||
+            hasResidualSourceProse(fragment, part, marker, allowedSpellings));
     const cachedRepair = (text: string, stored: string, seeded: boolean): CachedRepair => {
         if (!seeded) {
             return healCached(text, stored);
@@ -990,6 +1006,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
         hints: (SeedHint | undefined)[] = [],
         markupFeedback?: string,
         model?: RequestModel,
+        retryPrompt?: string,
     ): Promise<string[]> {
         if (!fragments.length) {
             return [];
@@ -1008,7 +1025,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
                 : undefined;
         const messages = buildMessages(masked, {
             systemPrompt,
-            userPrompt: userPrompt || isolatedPrompt,
+            userPrompt: userPrompt || retryPrompt || isolatedPrompt,
             promptMode,
             sourceLanguage,
             targetLanguage,
@@ -1168,9 +1185,18 @@ export function makeTranslator(params: TranslatorParams): Translate {
         what: string,
         hints: (SeedHint | undefined)[] = [],
         markupFeedback?: string,
+        retryPrompt?: string,
     ): Promise<RetryPart[]> {
         try {
-            return await translateBatch(path, fragments, context, hints, markupFeedback);
+            return await translateBatch(
+                path,
+                fragments,
+                context,
+                hints,
+                markupFeedback,
+                undefined,
+                retryPrompt,
+            );
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (error: any) {
             logger.warn(path, `${what} failed (${error.message}).`);
@@ -1205,11 +1231,72 @@ export function makeTranslator(params: TranslatorParams): Translate {
                     what,
                     hints.slice(start, end),
                     markupFeedback,
+                    retryPrompt,
                 )),
             );
         }
 
         return result;
+    }
+
+    async function retryProtectedParts(path: string, fragment: string) {
+        const {open, text, close} = unwrapUnit(fragment);
+        const pieces = maskLiteralCode(text).split(
+            /(<x\b[^>]*\bctype="(?:lb|code_literal)"[^>]*\/>)/g,
+        );
+        const parts = pieces.flatMap((part, index) =>
+            index % 2 === 0 && /\p{L}/u.test(part) ? [{index, text: part.trim()}] : [],
+        );
+        if (pieces.length === 1 || parts.length === 0 || parts.length > 16) {
+            return undefined;
+        }
+        const name = parts.length === 1 && /^(\p{Lu}\p{Ll}+)([:：])$/u.exec(parts[0].text);
+        if (name && marker?.test(name[1]) && !userPrompt) {
+            // Only reuse a romanization as an external service name when the source
+            // hostname corroborates it. The address itself never enters the request.
+            const hosts = Array.from(
+                text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi),
+                ([, host]) => host,
+            );
+            if (hosts.length === 1) {
+                const [answer] = await retryFragments(
+                    path,
+                    [name[1]],
+                    '',
+                    'Service label retry',
+                    [],
+                    undefined,
+                    'Romanize the following proper name using Latin letters. It is the display name of an external service. Respect any explicitly required glossary spelling. Output only the romanized name, without quotes or commentary.\n\n{{fragments}}',
+                );
+                if (typeof answer === 'string' && matchesHostLabel(answer, hosts[0])) {
+                    const index = parts[0].index;
+                    pieces[index] = pieces[index].replace(name[1], () => answer);
+                    return open + unmaskLiteralCode(text, pieces.join('')) + close;
+                }
+            }
+        }
+        // Keep the original breaks, code and adjacent whitespace. Give the
+        // model the remaining prose in order, then validate the whole answer.
+        const translated = await retryFragments(
+            path,
+            parts.map((part) => part.text),
+            '',
+            'Protected prose retry',
+            [],
+            'Translate every prose fragment into the target language, including short labels. Use the localized name or transliteration for a proper name unless the glossary specifies an original spelling. Return each fragment once in order.',
+        );
+        for (const [position, answer] of translated.entries()) {
+            const part = parts[position];
+            if (
+                typeof answer !== 'string' ||
+                refusedTranslation(part.text, answer) ||
+                !keepsUnitMarkup(part.text, answer)
+            ) {
+                return undefined;
+            }
+            pieces[part.index] = pieces[part.index].replace(part.text, () => answer);
+        }
+        return open + unmaskLiteralCode(text, pieces.join('')) + close;
     }
 
     /** Isolate a malformed reply and try the configured fallback model if it stays invalid. */
@@ -1352,6 +1439,17 @@ export function makeTranslator(params: TranslatorParams): Translate {
                 });
             }
 
+            if (
+                typeof retry === 'string' &&
+                fragment.includes('ctype="lb"') &&
+                (candidate === undefined || !accepts(candidate))
+            ) {
+                const withBreaks = await retryProtectedParts(path, fragment);
+                if (withBreaks !== undefined && accepts(withBreaks)) {
+                    candidate = withBreaks;
+                }
+            }
+
             if (candidate !== undefined && keepsUnitMarkup(fragment, candidate)) {
                 result[index] = candidate;
                 return;
@@ -1472,6 +1570,14 @@ export function makeTranslator(params: TranslatorParams): Translate {
                 });
                 if (candidate !== undefined) {
                     result[index] = candidate;
+                    return;
+                }
+            }
+
+            if (hasReply) {
+                const reconstructed = await retryProtectedParts(path, fragment);
+                if (reconstructed !== undefined && acceptsIsolated(reconstructed)) {
+                    result[index] = reconstructed;
                     return;
                 }
             }
@@ -1613,6 +1719,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
             // responses. Treat them as misses so the unit gets another chance.
             const refused =
                 invalidCachedProse(index, text, healed, normalized) ||
+                (!seeded && hasResidualSourceProse(text, healed, marker, allowedSpellings)) ||
                 (!store?.isFileSeeded(path, text, stored) &&
                     Boolean(
                         markupIssueForUnit(

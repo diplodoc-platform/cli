@@ -132,6 +132,12 @@ const LINK_TAIL_MASKED = '<x ctype="link_text_part_close" id="x-1"/>';
 const BROKEN_COMMIT = 'https://github.com/ytsaurus/ytsaurus/ytsaurus/commit/8013fee';
 
 function makeFullClient() {
+    const examples: Record<string, string> = {
+        Заголовок: 'Title',
+        'Привет, мир.': 'Hello, world.',
+        'Яндекс Формы': 'Yandex Forms',
+        Почта: 'Mail',
+    };
     return {
         name: 'fake',
         complete: vi.fn(async (messages: {role: string; content: string}[]) => {
@@ -148,7 +154,9 @@ function makeFullClient() {
 
             const fragments = splitFragments(messages[messages.length - 1].content);
             return {
-                text: fragments.map((text) => 'T:' + text).join(`\n${FRAGMENT_SEPARATOR}\n`),
+                text: fragments
+                    .map((text) => examples[text] ?? 'T:' + text)
+                    .join(`\n${FRAGMENT_SEPARATOR}\n`),
             };
         }),
     } as LLMClient;
@@ -255,8 +263,8 @@ describe('translate ai provider', () => {
             } as unknown as AITranslationConfig);
 
             const result = readFileSync(join(output, 'en', 'test.md'), 'utf8');
-            expect(result).toContain('T:Заголовок');
-            expect(result).toContain('T:Привет, мир.');
+            expect(result).toContain('Title');
+            expect(result).toContain('Hello, world.');
             expect(logger.error).not.toHaveBeenCalled();
 
             const report = JSON.parse(
@@ -327,11 +335,11 @@ describe('translate ai provider', () => {
             } as unknown as AITranslationConfig);
 
             const result = readFileSync(join(output, 'en', 'test.md'), 'utf8');
-            expect(result).toContain('        title: T:Яндекс Формы\n');
+            expect(result).toContain('        title: Yandex Forms\n');
             expect(result).toContain(
                 '        {% if distr != "on-prem" %}\n' +
                     '      - type: basic-card\n' +
-                    '        title: T:Почта\n' +
+                    '        title: Mail\n' +
                     '        {% endif %}\n',
             );
             expect(result).toContain("    title: {% if distr == 'saas' %}Формы{% endif %}\n");
@@ -815,7 +823,7 @@ describe('translate ai provider', () => {
             } as unknown as AITranslationConfig);
 
             const result = readFileSync(join(output, 'en', 'test.md'), 'utf8');
-            expect(result).toContain('T:Привет, мир.');
+            expect(result).toContain('Hello, world.');
             expect(logger.error).not.toHaveBeenCalled();
             expect(logger.warn).toHaveBeenCalledWith(
                 'ru/test.md',
@@ -1916,6 +1924,69 @@ describe('translate ai provider', () => {
             expect(stat.untranslated).toBe(0);
         });
 
+        it('retries the surrounding prose when a protected identifier repeatedly triggers an echo', async () => {
+            const literal =
+                '<x ctype="code_open" equiv-text="`" id="x-1"/>VALUE<x ctype="code_close" equiv-text="`" id="x-2"/>';
+            const client = makeClient((parts) =>
+                parts.length === 2 ? ['Select', 'in the menu.'] : parts,
+            );
+            const {params, stat} = makeParams(client, {maxBatchTokens: 500});
+            const source = wrap('Выберите ' + literal + ' в меню.');
+            const output = await makeTranslator(params)('file.md', [source]);
+            expect(output).toEqual([wrap('Select ' + literal + ' in the menu.')]);
+            expect(stat.untranslated).toBe(0);
+        });
+
+        it('localizes a single external service label and restores the original address', async () => {
+            const code =
+                '<x ctype="code_open" equiv-text="`" id="x-1"/>https://orion.example/path<x ctype="code_close" equiv-text="`" id="x-2"/>';
+            const client: LLMClient = {
+                name: 'fake',
+                complete: vi.fn(async (messages) => {
+                    const request = messages[messages.length - 1].content;
+                    expect(request).not.toContain('orion.example');
+                    if (request.includes('Romanize the following proper name')) {
+                        return {text: 'Orion'};
+                    }
+                    const marker = request.match(/<x ctype="code_literal"[^>]+\/>/);
+                    return {text: marker ? 'Орион: ' + marker[0] : 'Орион:'};
+                }),
+            };
+            const {params, stat} = makeParams(client, {userPrompt: '', maxBatchTokens: 500});
+            expect(await makeTranslator(params)('file.md', [wrap('Орион: ' + code)])).toEqual([
+                wrap('Orion: ' + code),
+            ]);
+            expect(stat.untranslated).toBe(0);
+        });
+
+        it('recovers a wrapped paragraph when the model omits the soft break', async () => {
+            const softBreak = '<x ctype="lb" equiv-text="&amp;#10;" id="x-1"/>';
+            const client = makeClient((parts) =>
+                parts.length === 2
+                    ? ['Open the file', 'and check the result.']
+                    : ['Open the file and check the result.'],
+            );
+            const {params, stat} = makeParams(client, {maxBatchTokens: 500});
+            const result = await makeTranslator(params)('file.md', [
+                wrap('Откройте файл' + softBreak + 'и проверьте результат.'),
+            ]);
+            expect(result).toEqual([wrap('Open the file' + softBreak + 'and check the result.')]);
+            expect(stat.untranslated).toBe(0);
+        });
+
+        it('retries a source-language clause left in an otherwise translated answer without a memory hint', async () => {
+            const client = makeClient((_, call) =>
+                call === 0
+                    ? ['Open the form, затем проверьте результат.']
+                    : ['Open the form, then check the result.'],
+            );
+            const {params} = makeParams(client, {maxBatchTokens: 500});
+            const result = await makeTranslator(params)('file.md', [
+                wrap('Откройте форму, затем проверьте результат.'),
+            ]);
+            expect(result).toEqual([wrap('Open the form, then check the result.')]);
+        });
+
         it('keeps the source when the markup retry has a transport error', async () => {
             const unit = wrap('Установка соединения - подробности.');
             const client = makeClient((_, call) =>
@@ -2536,14 +2607,14 @@ describe('translate ai provider', () => {
             const unit1 = wrap('Первый текст');
             const unit2 = wrap('Второй текст');
             const client = makeClient((fragments, call) =>
-                call === 0 ? [`T:${fragments[0]}`, fragments[1]] : [`T:${fragments[0]}`],
+                call === 0 ? ['First text', fragments[1]] : ['Second text'],
             );
             const {params, stat} = makeParams(client, {maxBatchTokens: 500});
             const translate = makeTranslator(params);
 
             const result = await translate('file.md', [unit1, unit2]);
 
-            expect(result).toEqual([wrap('T:Первый текст'), wrap('T:Второй текст')]);
+            expect(result).toEqual([wrap('First text'), wrap('Second text')]);
             expect(stat.untranslatedRetried).toBe(1);
             expect(client.complete).toHaveBeenCalledTimes(2);
 
@@ -2656,13 +2727,13 @@ describe('translate ai provider', () => {
             const store = new TranslationStore(join(dir, 'store.json'), 'fp');
             store.load();
             store.set(unit, unit);
-            const client = makeClient(translated);
+            const client = makeClient(() => ['Source text']);
             const {params, stat} = makeParams(client, {maxBatchTokens: 100}, store);
             const translate = makeTranslator(params);
 
             const result = await translate('file.md', [unit]);
 
-            const retranslated = '<source xml:space="preserve">T:Исходный текст</source>';
+            const retranslated = '<source xml:space="preserve">Source text</source>';
             expect(client.complete).toHaveBeenCalledTimes(1);
             expect(result).toEqual([retranslated]);
             expect(store.get(unit)).toBe(retranslated);
