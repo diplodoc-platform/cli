@@ -3,6 +3,7 @@ import type {Meta} from '~/core/meta';
 import type {Logger} from '~/core/logger';
 import type {Bucket} from '~/core/utils';
 import type {AssetInfo, Collect, HeadingInfo, IncludeInfo, Location} from './types';
+import type {AssetCodeSyntax} from './loader/resolve-code';
 
 import {merge} from 'lodash';
 
@@ -53,7 +54,7 @@ export type LoaderContext = LiquidContext & {
     collects: Collect[];
     api: LoaderAPI;
     sourcemap: SourceMap;
-    options: {
+    options: AssetCodeSyntax & {
         disableLiquid: boolean;
         mergeContentParts: boolean;
         skipMissingVars?: boolean;

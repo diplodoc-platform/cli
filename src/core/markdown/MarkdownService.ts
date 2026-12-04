@@ -2,6 +2,7 @@ import type {Run as BaseRun} from '~/core/run';
 import type {VarsService} from '~/core/vars';
 import type {Meta, MetaService} from '~/core/meta';
 import type {LoaderContext, TransformMode} from './loader';
+import type {AssetCodeSyntax} from './loader/resolve-code';
 import type {
     AssetInfo,
     Collect,
@@ -55,7 +56,7 @@ type Run = BaseRun<MarkdownServiceConfig> & {
     vars: VarsService;
 };
 
-type Options = {
+type Options = AssetCodeSyntax & {
     mode: 'build' | 'translate';
     skipMissingVars: boolean;
 };
@@ -759,9 +760,12 @@ export class MarkdownService {
                 keepConditionSyntaxOnTrue: this.options.mode === 'translate',
             },
             options: {
+                allowHtml: this.options.allowHtml,
                 disableLiquid: !this.config.template.enabled,
                 mergeContentParts: this.config.preprocess?.mergeSvg ?? false,
                 skipMissingVars: this.options.skipMissingVars,
+                multilineTermDefinitions: this.options.multilineTermDefinitions,
+                mathPlugin: this.options.mathPlugin,
             },
             mode: this.options.mode,
         };

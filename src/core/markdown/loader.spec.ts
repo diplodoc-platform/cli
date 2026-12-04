@@ -10,6 +10,7 @@ import {SourceMap} from '@diplodoc/liquid';
 import {Logger} from '~/core/logger';
 
 import {inspectMarkdown, loader} from './loader';
+import {createLatexPlugin} from './extension-plugins';
 import {extractIncludedBlocks} from './included';
 import {resolveNoTranslate} from './loader/resolve-no-translate';
 
@@ -267,6 +268,82 @@ describe('Markdown loader', () => {
                 expect(context.api.assets.get().map(({path}) => path)).toEqual(['real~~~md.txt']);
             },
         );
+
+        it.each([
+            ['\n', false],
+            ['\n', true],
+            ['\r\n', true],
+        ])(
+            'ignores fenced downloads in terms and footnotes with line ending %j, multiline=%s',
+            async (newline, multilineTermDefinitions) => {
+                const content = [
+                    'See [term](*demo) and the footnote.[^example]',
+                    '',
+                    '[Download](before.txt)',
+                    '',
+                    '[*demo]: ~~~md',
+                    '[Example](literal-term.txt)',
+                    '~~~',
+                    '',
+                    '[^example]: ~~~md',
+                    '    [Example](literal-footnote.txt)',
+                    '    ~~~',
+                    '',
+                    '[Download](after.txt)',
+                ].join(newline);
+                const context = loaderContext(content, {
+                    options: {mergeContentParts: false, multilineTermDefinitions},
+                });
+
+                expect(await loader.call(context, content)).toBe(content);
+                const downloads = context.api.assets
+                    .get()
+                    .map(({path}) => path)
+                    .filter((path) => path?.endsWith('.txt'));
+                expect(downloads).toEqual(['before.txt', 'after.txt']);
+            },
+        );
+
+        it('keeps downloads after a formula containing a tilde sequence', async () => {
+            const content = [
+                '[Download](before.txt)',
+                '',
+                '$$',
+                '\\text{a',
+                '~~~ text',
+                'b}',
+                '$$',
+                '',
+                '[Download](after.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {
+                options: {mergeContentParts: false, mathPlugin: createLatexPlugin()},
+            });
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'before.txt',
+                'after.txt',
+            ]);
+        });
+
+        it('keeps a download after a fenced example when HTML is disabled', async () => {
+            const content = [
+                '<!--',
+                '~~~md',
+                '[Example](literal.txt)',
+                '-->',
+                '~~~',
+                '',
+                '[Download](after.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {
+                options: {allowHtml: false, mergeContentParts: false},
+            });
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['after.txt']);
+        });
 
         it.each([':::note {type=info}', ':::cut [Title]', ':::visibility agent'])(
             'keeps table links inside %s and real links after it',

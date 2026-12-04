@@ -23,6 +23,7 @@ import {MarkdownService} from '~/core/markdown';
 import {all, bounded, get, langFromPath, memoize, normalizePath, setExt, zip} from '~/core/utils';
 
 import {highlighter} from '../../core/markdown/highlighter';
+import {createLatexPlugin} from '../../core/markdown/extension-plugins';
 
 import {RedirectsService} from './services/redirects';
 import {SearchService} from './services/search';
@@ -151,7 +152,15 @@ export class Run extends BaseRun<BuildConfig> {
         this.entry = new EntryService(this);
         this.vcs = new VcsService(this);
         this.leading = new LeadingService(this);
-        this.markdown = new MarkdownService(this);
+        this.markdown = new MarkdownService(this, {
+            allowHtml: this.config.allowHtml,
+            mode: 'build',
+            skipMissingVars: false,
+            multilineTermDefinitions:
+                this.config.content?.multilineTermDefinitions ??
+                this.config.multilineTermDefinitions,
+            mathPlugin: createLatexPlugin(),
+        });
         this.anchors = new AnchorsService(this);
         this.search = new SearchService(this);
         this.redirects = new RedirectsService(this);
