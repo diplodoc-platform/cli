@@ -10,11 +10,14 @@ import {FileLoader, resolveSchemas} from './fs';
 import {extract} from './translate';
 import {markTableTitle} from './table-title';
 import {codeUnitIds, markCodeUnit, snapshotInlineLiterals} from './unit-context';
+import {localizeDateNotation} from './openapi-description';
 
 export type TranslationLog = LogConsumer & {readonly deprecationWarnings?: boolean};
 
 export type LoadTranslationUnitsParams = {
     inputRoot?: AbsolutePath;
+    /** Read an existing translation verbatim when preparing memory. */
+    approvedTarget?: boolean;
     /** Absolute path of the file to read. */
     inputPath: AbsolutePath;
     /** Input-relative path, used for schema resolution. */
@@ -134,6 +137,14 @@ export async function loadTranslationUnits(
         typeof content.data === 'string'
             ? preserveLinkPadding(content.data, contextualUnits)
             : contextualUnits;
+    const literalUnitIds = inlineLiterals(skeleton, units);
+    if (
+        !params.approvedTarget &&
+        sourceLanguage.split('-')[0] === 'ru' &&
+        targetLanguage.split('-')[0] === 'en'
+    ) {
+        localizeDateNotation(skeleton, paddedUnits, literalUnitIds);
+    }
     return {
         content,
         units: paddedUnits,
@@ -142,7 +153,7 @@ export async function loadTranslationUnits(
         ajvOptions,
         warnings,
         tableTitles,
-        literalUnitIds: inlineLiterals(skeleton, units),
+        literalUnitIds,
     };
 }
 

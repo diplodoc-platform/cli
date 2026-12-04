@@ -2,6 +2,9 @@ import type {JSONObject} from '@diplodoc/translation';
 import type {SkeletonFragment} from './skeleton';
 
 import MarkdownIt from 'markdown-it';
+import {noTranslate} from '@diplodoc/translation';
+
+import {openApiDescriptions} from '../../../utils/openapi-description';
 
 import {
     alignBlocks,
@@ -93,6 +96,8 @@ export function alignTranslationUnits(
         ),
         blocks: {source: sourceBlocks.length, target: targetBlocks.length, paired: 0},
     };
+    const sourcePrefixes = protectedPrefixes(source);
+    const targetPrefixes = protectedPrefixes(target);
     const seeded = new Set<number>();
     const protectedLabels = target.units.some(isBracketedProtectedLabel)
         ? protectedLinkLabelIds(source.skeleton)
@@ -129,6 +134,8 @@ export function alignTranslationUnits(
             source.units,
             target.units,
             linkLanguages,
+            sourcePrefixes,
+            targetPrefixes,
         )) {
             seedPair(s, targetUnit);
         }
@@ -152,6 +159,7 @@ export function addsBracketedProtectedLabel(source: string, translation: string)
 }
 
 const markdown = new MarkdownIt('commonmark');
+const protectedParser = new MarkdownIt('commonmark').use(noTranslate({mode: 'translate'}));
 
 /** Standalone link labels whose brackets and protected text are restored by the skeleton. */
 export function protectedLinkLabelIds(skeleton: TranslationSide['skeleton']): Set<number> {
@@ -195,6 +203,35 @@ export function protectedLinkLabelIds(skeleton: TranslationSide['skeleton']): Se
     }
 }
 
+/** Compact extraction leaves a leading protected name in the approved target's skeleton.
+ * Keep that name with the seed when the source has ordinary prose in its place. */
+function protectedPrefixes(side: TranslationSide): Map<number, string> {
+    const prefixes = new Map<number, string>();
+    for (const field of openApiDescriptions(side.skeleton)) {
+        if (!field.includes(':no-translate[')) {
+            continue;
+        }
+        for (const block of protectedParser.parse(field, {})) {
+            const [term, prose] = block.children ?? [];
+            if (term?.type !== 'no_translate_inline' || prose?.type !== 'text') {
+                continue;
+            }
+            const ref = /^([ \t]*)%%%(\d+)%%%/.exec(prose.content);
+            const literal = ':no-translate[' + term.attrGet('data-content') + ']';
+            if (!ref || !block.content.startsWith(literal + ref[0])) {
+                continue;
+            }
+            const value = protectedParser.utils.escapeHtml(literal);
+            prefixes.set(
+                Number(ref[2]),
+                `<x ctype="no_translate_inline" equiv-text="${value}" id="approved-prefix"/>` +
+                    ref[1],
+            );
+        }
+    }
+    return prefixes;
+}
+
 /**
  * Pairs of a source unit index with the translation to seed for it: the
  * target unit made reusable under the source skeleton, see
@@ -206,6 +243,8 @@ function pairBlockUnits(
     sourceUnits: string[],
     targetUnits: string[],
     languages: string[],
+    sourcePrefixes: Map<number, string>,
+    targetPrefixes: Map<number, string>,
 ): [number, string][] {
     const candidates: [number, number][] = [];
 
@@ -224,7 +263,13 @@ function pairBlockUnits(
     }
 
     return candidates
-        .map(([s, t]): [number, string] => [s, reusableTarget(sourceUnits[s], targetUnits[t])])
+        .map(([s, t]): [number, string] => {
+            const prefix = sourcePrefixes.has(s) ? undefined : targetPrefixes.get(t);
+            const approved = prefix
+                ? targetUnits[t].replace(/^(<source\b[^>]*>)/, (_, open) => open + prefix)
+                : targetUnits[t];
+            return [s, reusableTarget(sourceUnits[s], approved)];
+        })
         .filter(([s, target]) => compatibleUnits(sourceUnits[s], target, languages));
 }
 

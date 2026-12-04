@@ -61,9 +61,9 @@ export function documentFingerprint(source: string, vars: Hash, code = 'adaptive
 /** The previous version of a changed unit: a source the file no longer contains and its translation. */
 export type SeedHint = {source: string; translation: string};
 
-// Version 4 rejects pairs from the earlier positional alignment policy.
+// Earlier seeds can contain a truncated protected name or a merged sentence.
 // Re-run seed against the existing locales to rebuild approved memory.
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 
 // A unit this close to an unused entry of the file memory is an edit of it;
 // below the threshold it is a new sentence. Measured on ru->en point edits:
