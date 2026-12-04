@@ -72,6 +72,7 @@ function getSize(
 }
 
 function excludeCodeRanges(
+    content: string,
     candidates: AssetInfo[],
     ranges: Location[],
     pageConstructorImages: Set<AssetInfo>,
@@ -91,15 +92,23 @@ function excludeCodeRanges(
         furthestEnds.push(furthestEnd);
     }
 
+    const directiveMarkers = new Map<number, number>();
     return candidates.filter((candidate) => {
         const [start, end] = candidate.location;
-        // The entire directive is the location of each Page Constructor image. A fence
-        // nested in a card's text is unrelated to the image, so check the directive's start.
-        const limit = pageConstructorImages.has(candidate)
-            ? sortedLastIndex(starts, start)
+        let checkedStart = start;
+        const isConstructorImage = pageConstructorImages.has(candidate);
+        if (isConstructorImage) {
+            // These assets cover the whole directive. Use the opening marker after
+            // its indentation so an example in a real card cannot hide that card's images.
+            const marker = directiveMarkers.get(start) ?? content.indexOf(':::', start);
+            directiveMarkers.set(start, marker);
+            checkedStart = marker;
+        }
+        const limit = isConstructorImage
+            ? sortedLastIndex(starts, checkedStart)
             : sortedIndex(starts, end);
         const index = limit - 1;
-        return index < 0 || furthestEnds[index] < start;
+        return index < 0 || furthestEnds[index] < checkedStart;
     });
 }
 
@@ -125,7 +134,7 @@ export function resolveAssets(this: LoaderContext, content: string) {
         ? findAssetCodeRanges(content, this.options.mergeContentParts, this.options)
         : [];
 
-    for (const info of excludeCodeRanges(candidates, codeRanges, pageConstructorImages)) {
+    for (const info of excludeCodeRanges(content, candidates, codeRanges, pageConstructorImages)) {
         try {
             if (info.path !== null && !info.path?.startsWith('*') && !info.path?.includes('%')) {
                 info.path = rebasePath(this.path, decodeURIComponent(info.path) as RelativePath);
