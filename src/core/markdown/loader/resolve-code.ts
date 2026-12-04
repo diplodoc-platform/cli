@@ -5,7 +5,9 @@ import type {Location} from '../types';
 import deflist from 'markdown-it-deflist';
 import imsize from '@diplodoc/transform/plugins/imsize';
 import yfmTable from '@diplodoc/transform/plugins/table';
+import {visibility} from '@diplodoc/transform/plugins/visibility';
 
+import {cut, notes, tabs} from '../block-containers';
 import {MarkdownItConstructor} from '../parser';
 
 function computeLineStarts(lines: string[]): number[] {
@@ -338,8 +340,17 @@ export function findAssetCodeRanges(content: string, mergeContentParts: boolean)
     }
     const md = new MarkdownItConstructor({html: true});
     md.use(deflist);
+    // A table immediately inside a directive needs its real block boundaries.
+    const hasDirectives = content.includes(':::');
+    if (hasDirectives) {
+        md.use(cut).use(notes).use(tabs);
+    }
     md.use(imsize, {deprecationWarnings: false});
     md.use(yfmTable, {deprecationWarnings: false});
+    if (hasDirectives) {
+        md.use(visibility({audience: 'preserve'}));
+        md.core.ruler.enableOnly(['normalize', 'block', 'inline']);
+    }
     if (!resolveImageCode) {
         md.disable('inline');
     }

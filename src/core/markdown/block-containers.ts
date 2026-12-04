@@ -1,0 +1,14 @@
+import {createNotesPlugin} from '@diplodoc/notes-extension/plugin';
+import {transform as createCut} from '@diplodoc/cut-extension';
+import {transform as createTabs} from '@diplodoc/tabs-extension';
+import {bold} from 'chalk';
+
+export const notes = createNotesPlugin(bold, undefined, {directiveSyntax: 'enabled'});
+export const cut = createCut({bundle: false, directiveSyntax: 'enabled'});
+export const tabs = createTabs({
+    bundle: false,
+    directiveSyntax: 'enabled',
+    features: {
+        enabledVariants: {radio: true, regular: true, dropdown: true, accordion: true},
+    },
+});

@@ -2,16 +2,12 @@ import type {Plugin} from '~/core/markdown';
 import type {StateCore, Token} from '~/core/markdown/parser';
 
 import {parseHref} from '@diplodoc/utils';
-import {createNotesPlugin} from '@diplodoc/notes-extension/plugin';
-import {bold} from 'chalk';
 import anchors from '@diplodoc/transform/plugins/anchors';
 import code from '@diplodoc/transform/plugins/code';
-import {transform as createCut} from '@diplodoc/cut-extension';
 import deflist from '@diplodoc/transform/plugins/deflist';
 import images from '@diplodoc/transform/plugins/images';
 import imsize from '@diplodoc/transform/plugins/imsize';
 import sup from '@diplodoc/transform/plugins/sup';
-import {transform as createTabs} from '@diplodoc/tabs-extension';
 import video from '@diplodoc/transform/plugins/video';
 import monospace from '@diplodoc/transform/plugins/monospace';
 import table from '@diplodoc/transform/plugins/table';
@@ -27,6 +23,7 @@ import taskList from '@diplodoc/transform/plugins/task-list';
 
 import {filterTokens, getHrefTokenAttr} from '~/core/utils';
 
+import {cut, notes, tabs} from '../../../../core/markdown/block-containers';
 import {extensionPlugins} from '../../../../core/markdown/extension-plugins';
 
 import includes from './plugins/includes';
@@ -34,16 +31,6 @@ import includesDetect from './plugins/includes-detect';
 import links from './plugins/links';
 import linksAutotitles from './plugins/links-autotitles';
 import linksExternal from './plugins/links-external';
-
-const notes = createNotesPlugin(bold, undefined, {directiveSyntax: 'enabled'});
-const cut = createCut({bundle: false, directiveSyntax: 'enabled'});
-const tabs = createTabs({
-    bundle: false,
-    directiveSyntax: 'enabled',
-    features: {
-        enabledVariants: {radio: true, regular: true, dropdown: true, accordion: true},
-    },
-});
 
 /** Syntax rules that can contain links or change which links are visible. */
 export function getPageLinkPlugins(): Plugin[] {
