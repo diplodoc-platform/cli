@@ -96,7 +96,14 @@ function byCodePoint(a: string, b: string): number {
  */
 export function unitAnchors(unit: string, languages: string[] = []): string[] {
     const text = unwrap(unit);
-    const plain = text.replace(TAG, ' ').replace(ENTITY, ' ');
+    const plain = text
+        .replace(TAG, (tag) => {
+            if (!tag.includes('ctype="no_translate_inline"')) {
+                return ' ';
+            }
+            return /\bequiv-text=":no-translate\[([^"]*)\]"/.exec(tag)?.[1] ?? ' ';
+        })
+        .replace(ENTITY, ' ');
     const anchors: string[] = [];
 
     for (const url of unitLinks(unit)) {

@@ -2,6 +2,9 @@ import type {JSONObject} from '@diplodoc/translation';
 import type {SkeletonFragment} from './skeleton';
 
 import MarkdownIt from 'markdown-it';
+import {noTranslate} from '@diplodoc/translation';
+
+import {openApiDescriptions} from '../../../utils/openapi-description';
 
 import {
     alignBlocks,
@@ -93,13 +96,21 @@ export function alignTranslationUnits(
         ),
         blocks: {source: sourceBlocks.length, target: targetBlocks.length, paired: 0},
     };
+    const sourcePrefixes = protectedPrefixes(source);
+    const targetPrefixes = protectedPrefixes(target);
     const seeded = new Set<number>();
     const protectedLabels = target.units.some(isBracketedProtectedLabel)
         ? protectedLinkLabelIds(source.skeleton)
         : new Set<number>();
 
-    function seedPair(s: number, targetUnit: string) {
+    function seedPair(s: number, t: number) {
         const sourceUnit = source.units[s];
+        const prefix = sourcePrefixes.has(s) ? undefined : targetPrefixes.get(t);
+        const approved = prefix
+            ? target.units[t].replace(/^(<source\b[^>]*>)/, (_, open) => open + prefix)
+            : target.units[t];
+        const targetUnit = reusableTarget(sourceUnit, approved);
+        if (!compatibleUnits(sourceUnit, targetUnit, linkLanguages)) return;
 
         if (protectedLabels.has(s) && addsBracketedProtectedLabel(sourceUnit, targetUnit)) {
             return;
@@ -112,7 +123,8 @@ export function alignTranslationUnits(
             return;
         }
 
-        if (doubtful(sourceUnit, targetUnit)) {
+        // A term supplied by the target skeleton belongs to this occurrence in this file.
+        if (prefix || doubtful(sourceUnit, targetUnit)) {
             result.doubtful++;
             result.pairs.push([sourceUnit, targetUnit, true]);
         } else {
@@ -123,14 +135,14 @@ export function alignTranslationUnits(
     for (const [i, j] of blockPairs) {
         result.blocks.paired++;
 
-        for (const [s, targetUnit] of pairBlockUnits(
+        for (const [s, t] of pairBlockUnits(
             sourceBlocks[i].units,
             targetBlocks[j].units,
             source.units,
             target.units,
             linkLanguages,
         )) {
-            seedPair(s, targetUnit);
+            seedPair(s, t);
         }
     }
 
@@ -152,6 +164,7 @@ export function addsBracketedProtectedLabel(source: string, translation: string)
 }
 
 const markdown = new MarkdownIt('commonmark');
+const protectedParser = new MarkdownIt('commonmark').use(noTranslate({mode: 'translate'}));
 
 /** Standalone link labels whose brackets and protected text are restored by the skeleton. */
 export function protectedLinkLabelIds(skeleton: TranslationSide['skeleton']): Set<number> {
@@ -195,18 +208,43 @@ export function protectedLinkLabelIds(skeleton: TranslationSide['skeleton']): Se
     }
 }
 
-/**
- * Pairs of a source unit index with the translation to seed for it: the
- * target unit made reusable under the source skeleton, see
- * `reusableTarget`.
- */
+/** Compact extraction leaves a leading protected name in the approved target's skeleton.
+ * Keep that name with the seed when the source has ordinary prose in its place. */
+function protectedPrefixes(side: TranslationSide): Map<number, string> {
+    const prefixes = new Map<number, string>();
+    for (const field of openApiDescriptions(side.skeleton)) {
+        if (!field.includes(':no-translate[')) {
+            continue;
+        }
+        for (const block of protectedParser.parse(field, {})) {
+            const [term, prose] = block.children ?? [];
+            if (term?.type !== 'no_translate_inline' || prose?.type !== 'text') {
+                continue;
+            }
+            const ref = /^([ \t]*)%%%(\d+)%%%/.exec(prose.content);
+            const literal = ':no-translate[' + term.attrGet('data-content') + ']';
+            if (!ref || !block.content.startsWith(literal + ref[0])) {
+                continue;
+            }
+            const value = protectedParser.utils.escapeHtml(literal);
+            prefixes.set(
+                Number(ref[2]),
+                `<x ctype="no_translate_inline" equiv-text="${value}" id="approved-prefix"/>` +
+                    ref[1],
+            );
+        }
+    }
+    return prefixes;
+}
+
+/** Candidate source and target unit indexes within an aligned block. */
 function pairBlockUnits(
     sourceIds: number[],
     targetIds: number[],
     sourceUnits: string[],
     targetUnits: string[],
     languages: string[],
-): [number, string][] {
+): [number, number][] {
     const candidates: [number, number][] = [];
 
     if (sourceIds.length === targetIds.length) {
@@ -223,9 +261,7 @@ function pairBlockUnits(
         }
     }
 
-    return candidates
-        .map(([s, t]): [number, string] => [s, reusableTarget(sourceUnits[s], targetUnits[t])])
-        .filter(([s, target]) => compatibleUnits(sourceUnits[s], target, languages));
+    return candidates;
 }
 
 const WRAPPED_UNIT = /^(\s*<source(?:\s[^>]*)?>)([\s\S]*)(<\/source>\s*)$/;

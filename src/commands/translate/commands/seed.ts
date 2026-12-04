@@ -230,6 +230,7 @@ export async function seedTranslations(params: SeedParams): Promise<SeedStats> {
             log,
             inputRoot,
             inputPath: targetPath,
+            approvedTarget: true,
             path: relative(inputRoot, targetPath),
             sourceLanguage: targetLanguage,
             targetLanguage: sourceLanguage,
