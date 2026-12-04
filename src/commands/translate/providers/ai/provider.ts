@@ -50,6 +50,7 @@ import {
     cacheFingerprint,
     estimateTokens,
     fallbackClientConfig,
+    hasLinkProse,
     keepsMarkup,
     keepsPlaceholders,
     maskAddresses,
@@ -66,7 +67,7 @@ import {
     splitFragments,
 } from './prompts';
 import {untranslatedMarker} from './utils/script';
-import {hasCopiedEdit, hasSourceProse} from './utils/edited-prose';
+import {hasCopiedEdit, hasResidualSourceProse, hasSourceProse} from './utils/edited-prose';
 import {keepsLiteralCode, maskLiteralCode, unmaskLiteralCode} from './utils/literal-code';
 import {markupStructureIssue} from './utils/markup-structure';
 import {repairInlineSpacing} from './utils/inline-spacing';
@@ -738,6 +739,20 @@ function splitBatchReply(text: string, count: number): string[] {
 }
 
 type RetryPart = string | FragmentCountError | LLMAuthError | undefined;
+function matchesHostLabel(name: string, host: string): boolean {
+    if (!/^[a-z]+$/i.test(name)) return false;
+    const label = name.toLowerCase();
+    return host
+        .toLowerCase()
+        .split('.')
+        .slice(0, -1)
+        .some(
+            (part) =>
+                part === label ||
+                (part.length >= 3 && label.length === part.length + 1 && label.endsWith(part)),
+        );
+}
+
 type RequestModel = 'primary' | 'fallback';
 
 const unitIssueMessages = {
@@ -934,7 +949,9 @@ export function makeTranslator(params: TranslatorParams): Translate {
         hasCopiedEdit(fragment, part, hint, marker, allowedSpellings);
     const refusedTranslation = (fragment: string, part: string | undefined, hint?: SeedHint) =>
         part !== undefined &&
-        ((part === fragment && hasSourceProse(part, marker)) || copiedEdit(fragment, part, hint));
+        ((part === fragment && hasSourceProse(part, marker)) ||
+            copiedEdit(fragment, part, hint) ||
+            hasResidualSourceProse(fragment, part, marker, allowedSpellings));
     const cachedRepair = (text: string, stored: string, seeded: boolean): CachedRepair => {
         if (!seeded) {
             return healCached(text, stored);
@@ -990,6 +1007,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
         hints: (SeedHint | undefined)[] = [],
         markupFeedback?: string,
         model?: RequestModel,
+        retryPrompt?: string,
     ): Promise<string[]> {
         if (!fragments.length) {
             return [];
@@ -1008,7 +1026,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
                 : undefined;
         const messages = buildMessages(masked, {
             systemPrompt,
-            userPrompt: userPrompt || isolatedPrompt,
+            userPrompt: userPrompt || retryPrompt || isolatedPrompt,
             promptMode,
             sourceLanguage,
             targetLanguage,
@@ -1168,9 +1186,18 @@ export function makeTranslator(params: TranslatorParams): Translate {
         what: string,
         hints: (SeedHint | undefined)[] = [],
         markupFeedback?: string,
+        retryPrompt?: string,
     ): Promise<RetryPart[]> {
         try {
-            return await translateBatch(path, fragments, context, hints, markupFeedback);
+            return await translateBatch(
+                path,
+                fragments,
+                context,
+                hints,
+                markupFeedback,
+                undefined,
+                retryPrompt,
+            );
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (error: any) {
             logger.warn(path, `${what} failed (${error.message}).`);
@@ -1205,11 +1232,102 @@ export function makeTranslator(params: TranslatorParams): Translate {
                     what,
                     hints.slice(start, end),
                     markupFeedback,
+                    retryPrompt,
                 )),
             );
         }
 
         return result;
+    }
+
+    async function resolveProsePart(
+        path: string,
+        text: string,
+        answer: RetryPart,
+        linked: boolean,
+    ) {
+        if (typeof answer !== 'string') {
+            return undefined;
+        }
+        const accepts = (value: string) =>
+            !refusedTranslation(text, value) && keepsUnitMarkup(text, value);
+        if (accepts(answer)) {
+            return answer;
+        }
+        if (linked && fallbackClient) {
+            return retryIsolated(path, text, {
+                what: 'Link prose retry',
+                accepts,
+                firstModel: 'fallback',
+            });
+        }
+        return undefined;
+    }
+
+    async function retryProtectedParts(path: string, fragment: string) {
+        const {open, text, close} = unwrapUnit(fragment);
+        const masked = maskLiteralCode(text);
+        // Keep link boundaries and conditional destinations out of the prose-only retry.
+        const linked = hasLinkProse(masked);
+        const pieces = linked
+            ? masked.split(
+                  /(<g\b[^>]*\bctype="link"[^>]*>|<\/g>|<x\b[^>]*\bctype="(?:liquid_Literal|liquid_Attributes|lb|code_literal)"[^>]*\/>|https?:\/\/[^\s<>\]]+|\[|\])/g,
+              )
+            : masked.split(/(<x\b[^>]*\bctype="(?:lb|code_literal)"[^>]*\/>)/g);
+        if (linked && pieces.some((piece, i) => i % 2 === 0 && /<[a-z/]/i.test(piece))) {
+            return undefined;
+        }
+        const parts = pieces.flatMap((part, index) =>
+            index % 2 === 0 && /\p{L}/u.test(part) ? [{index, text: part.trim()}] : [],
+        );
+        if (pieces.length === 1 || parts.length === 0 || parts.length > 16) {
+            return undefined;
+        }
+        const name =
+            !linked && parts.length === 1 && /^(\p{Lu}\p{Ll}+)([:：])$/u.exec(parts[0].text);
+        if (name && marker?.test(name[1]) && !userPrompt) {
+            // Only reuse a romanization as an external service name when the source
+            // hostname corroborates it. The address itself never enters the request.
+            const hosts = Array.from(
+                text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi),
+                ([, host]) => host,
+            );
+            if (hosts.length === 1) {
+                const [answer] = await retryFragments(
+                    path,
+                    [name[1]],
+                    '',
+                    'Service label retry',
+                    [],
+                    undefined,
+                    'Romanize the following proper name using Latin letters. It is the display name of an external service. Respect any explicitly required glossary spelling. Output only the romanized name, without quotes or commentary.\n\n{{fragments}}',
+                );
+                if (typeof answer === 'string' && matchesHostLabel(answer, hosts[0])) {
+                    const index = parts[0].index;
+                    pieces[index] = pieces[index].replace(name[1], () => answer);
+                    return open + unmaskLiteralCode(text, pieces.join('')) + close;
+                }
+            }
+        }
+        // Keep the original breaks, code and adjacent whitespace. Give the
+        // model the remaining prose in order, then validate the whole answer.
+        const translated = await retryFragments(
+            path,
+            parts.map((part) => part.text),
+            '',
+            'Protected prose retry',
+            [],
+            'Translate every prose fragment into the target language, including short labels. Use the localized name or transliteration for a proper name unless the glossary specifies an original spelling. Return each fragment once in order.',
+        );
+        for (const [position, answer] of translated.entries()) {
+            const part = parts[position];
+            const value = await resolveProsePart(path, part.text, answer, linked);
+            if (value === undefined) {
+                return undefined;
+            }
+            pieces[part.index] = pieces[part.index].replace(part.text, () => value);
+        }
+        return open + unmaskLiteralCode(text, pieces.join('')) + close;
     }
 
     /** Isolate a malformed reply and try the configured fallback model if it stays invalid. */
@@ -1265,6 +1383,34 @@ export function makeTranslator(params: TranslatorParams): Translate {
         return undefined;
     }
 
+    // Retry a rejected link's label in place before accepting another free-form
+    // answer, which could attach the same URL to unrelated words.
+    async function restoreRejectedLinks(
+        path: string,
+        rejected: number[],
+        fragments: string[],
+        result: string[],
+        hints: (SeedHint | undefined)[],
+    ) {
+        const remaining: number[] = [];
+        for (const index of rejected) {
+            const fragment = fragments[index];
+            if (hasLinkProse(fragment)) {
+                const restored = await retryProtectedParts(path, fragment);
+                if (
+                    restored !== undefined &&
+                    keepsUnitMarkup(fragment, restored) &&
+                    !refusedTranslation(fragment, restored, hints[index])
+                ) {
+                    result[index] = restored;
+                    continue;
+                }
+            }
+            remaining.push(index);
+        }
+        return remaining;
+    }
+
     /**
      * Retranslates the fragments whose markup the repair could not save:
      * a placeholder the model dropped without writing its marker in place
@@ -1286,19 +1432,25 @@ export function makeTranslator(params: TranslatorParams): Translate {
             return parts;
         }
 
-        const indexes = fragments
+        const rejected = fragments
             .map((_, index) => index)
             .filter((index) => !keepsUnitMarkup(fragments[index], parts[index]));
 
-        if (!indexes.length) {
+        if (!rejected.length) {
             return parts;
         }
 
-        stat.markupRetried += indexes.length;
+        stat.markupRetried += rejected.length;
         logger.warn(
             path,
-            `${indexes.length} fragment(s) came back with damaged markup; retrying them.`,
+            `${rejected.length} fragment(s) came back with damaged markup; retrying them.`,
         );
+
+        const result = [...parts];
+        const indexes = await restoreRejectedLinks(path, rejected, fragments, result, hints);
+        if (!indexes.length) {
+            return result;
+        }
 
         const feedback =
             'Preserve all original Markdown/YFM structure and placeholders. Do not add emphasis, code, links, images, lists, headings, HTML or directives. Translate only the prose.' +
@@ -1314,7 +1466,6 @@ export function makeTranslator(params: TranslatorParams): Translate {
             feedback,
         );
 
-        const result = [...parts];
         let unfixed = 0;
         // A failed formatting batch can indicate an unavailable service.
         // A malformed reply, or a failure for one known unit, can still
@@ -1350,6 +1501,17 @@ export function makeTranslator(params: TranslatorParams): Translate {
                     accepts,
                     markupFeedback: feedback,
                 });
+            }
+
+            if (
+                typeof retry === 'string' &&
+                fragment.includes('ctype="lb"') &&
+                (candidate === undefined || !accepts(candidate))
+            ) {
+                const withBreaks = await retryProtectedParts(path, fragment);
+                if (withBreaks !== undefined && accepts(withBreaks)) {
+                    candidate = withBreaks;
+                }
             }
 
             if (candidate !== undefined && keepsUnitMarkup(fragment, candidate)) {
@@ -1414,20 +1576,26 @@ export function makeTranslator(params: TranslatorParams): Translate {
             return parts;
         }
 
-        const indexes = fragments
+        const rejected = fragments
             .map((_, index) => index)
             .filter((index) => refusedTranslation(fragments[index], parts[index], hints[index]));
 
-        if (!indexes.length) {
+        if (!rejected.length) {
             return parts;
         }
 
         // A retried fragment can still end up under the markup counters:
         // if the retry answer arrives with damaged markup that the repair
         // cannot save, the fragment falls back to its source text there.
-        stat.untranslatedRetried += indexes.length;
-        indexes.forEach((index) => proseRetried.add(index));
-        logger.warn(path, `${indexes.length} fragment(s) came back untranslated; retrying them.`);
+        stat.untranslatedRetried += rejected.length;
+        rejected.forEach((index) => proseRetried.add(index));
+        logger.warn(path, `${rejected.length} fragment(s) came back untranslated; retrying them.`);
+
+        const result = [...parts];
+        const indexes = await restoreRejectedLinks(path, rejected, fragments, result, hints);
+        if (!indexes.length) {
+            return result;
+        }
 
         // Keep the original answer's validation state if every retry is discarded.
         const restoreOriginalChecks = indexes.map((index) =>
@@ -1442,8 +1610,6 @@ export function makeTranslator(params: TranslatorParams): Translate {
             '',
             'Untranslated retry',
         );
-
-        const result = [...parts];
 
         // Reject echoes and copied new prose, not every source-script word:
         // existing localized names and literal code can legitimately survive.
@@ -1472,6 +1638,14 @@ export function makeTranslator(params: TranslatorParams): Translate {
                 });
                 if (candidate !== undefined) {
                     result[index] = candidate;
+                    return;
+                }
+            }
+
+            if (hasReply && !hasLinkProse(fragment)) {
+                const reconstructed = await retryProtectedParts(path, fragment);
+                if (reconstructed !== undefined && acceptsIsolated(reconstructed)) {
+                    result[index] = reconstructed;
                     return;
                 }
             }
@@ -1613,6 +1787,7 @@ export function makeTranslator(params: TranslatorParams): Translate {
             // responses. Treat them as misses so the unit gets another chance.
             const refused =
                 invalidCachedProse(index, text, healed, normalized) ||
+                (!seeded && hasResidualSourceProse(text, healed, marker, allowedSpellings)) ||
                 (!store?.isFileSeeded(path, text, stored) &&
                     Boolean(
                         markupIssueForUnit(

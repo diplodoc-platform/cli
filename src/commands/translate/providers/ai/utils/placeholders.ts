@@ -65,6 +65,25 @@ function isAddress(placeholder: Placeholder): boolean {
     return Boolean(placeholder.ctype && ADDRESS_TYPE.test(placeholder.ctype));
 }
 
+// A conditional destination is extracted as a Liquid token between the raw
+// Markdown label and "(url)". The token alone does not protect the brackets.
+function hasConditionalLabel(text: string, token: Placeholder) {
+    return (
+        token.ctype === 'liquid_Literal' &&
+        text[token.end] === '(' &&
+        text[token.start - 1] === ']' &&
+        /(?<!\\)\[[^[\]\n]+\]$/.test(text.slice(0, token.start))
+    );
+}
+
+export function hasLinkProse(text: string) {
+    return (
+        text.includes('ctype="link"') ||
+        (text.includes('ctype="liquid_Literal"') &&
+            placeholders(text).some((token) => hasConditionalLabel(text, token)))
+    );
+}
+
 /** Placeholders of the text by id, with the ones that can be told apart by it. */
 function inventory(text: string) {
     const found = placeholders(text);
@@ -331,6 +350,16 @@ export function keepsPlaceholders(source: string, translation: string): boolean 
 
     for (const placeholder of expected.found) {
         const count = actual.counts.get(key(placeholder));
+
+        if (
+            hasConditionalLabel(source, placeholder) &&
+            !actual.found.some(
+                (token) =>
+                    key(token) === key(placeholder) && hasConditionalLabel(translation, token),
+            )
+        ) {
+            return false;
+        }
 
         if (isAddress(placeholder) && count !== expected.counts.get(key(placeholder))) {
             return false;
