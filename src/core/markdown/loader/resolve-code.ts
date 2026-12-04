@@ -59,12 +59,23 @@ function processBlockCode(
         }
 
         if (token.content) {
-            // In YFM tables, a neighboring cell can share a fence delimiter's line.
-            const bodyLines =
-                token.content.split('\n').length - Number(token.content.endsWith('\n'));
+            const bodyLines = token.content.split('\n');
+            if (token.content.endsWith('\n')) {
+                bodyLines.pop();
+            }
+            const lastLine = startLine + bodyLines.length;
+            const lastText = bodyLines[bodyLines.length - 1].trimStart();
+            const lastColumn = lines[lastLine]?.indexOf(lastText) ?? -1;
+
+            // A table cell can end partway through the final line. Extend the range on
+            // that line only to where the parser's code content matches the source.
             const start = lineToCharPosition(startLine + 1, lineStarts, content);
-            const end = lineToCharPosition(startLine + 1 + bodyLines, lineStarts, content);
-            codes.push([start, end - 1]);
+            const end =
+                lineToCharPosition(lastLine, lineStarts, content) +
+                (lastColumn < 0 ? 0 : lastColumn + lastText.length);
+            if (start < end) {
+                codes.push([start, end - 1]);
+            }
         }
         return;
     }
