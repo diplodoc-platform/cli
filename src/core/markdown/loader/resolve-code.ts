@@ -1,4 +1,4 @@
-import type {Token} from '~/core/markdown/parser';
+import type {MarkdownIt, Token} from '~/core/markdown/parser';
 import type {Scalar} from 'yaml';
 import type {Location} from '../types';
 
@@ -39,8 +39,7 @@ function calculateAdjustedEnd(
     return endLine <= lines.length && endLine > 0 ? end + 1 : end;
 }
 
-// Process block code tokens (fence and code_block)
-function processBlockCode(
+function processIndentedCode(
     token: Token,
     lineStarts: number[],
     lines: string[],
@@ -52,42 +51,45 @@ function processBlockCode(
     }
 
     const [startLine, endLine] = token.map;
-    if (token.type === 'fence') {
-        // The info string can contain literal text such as a fenced language's prompt.
-        // Match it on the opener so a different cell on that line stays outside the range.
-        const opener = token.markup + token.info;
-        const openerColumn = lines[startLine]?.lastIndexOf(opener) ?? -1;
-        if (openerColumn >= 0) {
-            const start = lineStarts[startLine] + openerColumn;
-            codes.push([start, start + opener.length - 1]);
-        }
-
-        if (token.content) {
-            const bodyLines = token.content.split('\n');
-            if (token.content.endsWith('\n')) {
-                bodyLines.pop();
-            }
-            const lastLine = startLine + bodyLines.length;
-            const lastText = bodyLines[bodyLines.length - 1].trimStart();
-            const lastColumn = lines[lastLine]?.indexOf(lastText) ?? -1;
-
-            // A table cell can end partway through the final line. Extend the range on
-            // that line only to where the parser's code content matches the source.
-            const start = lineToCharPosition(startLine + 1, lineStarts, content);
-            const end =
-                lineToCharPosition(lastLine, lineStarts, content) +
-                (lastColumn < 0 ? 0 : lastColumn + lastText.length);
-            if (start < end) {
-                codes.push([start, end - 1]);
-            }
-        }
-        return;
-    }
-
     codes.push([
         lineToCharPosition(startLine, lineStarts, content),
         calculateAdjustedEnd(endLine, lineStarts, lines, content),
     ]);
+}
+
+function captureFenceRanges(md: MarkdownIt, content: string, codes: Location[]) {
+    const lineOffsets = [0];
+    if (content.includes('\r\n')) {
+        // MarkdownIt removes one character for each CRLF before parsing blocks.
+        let removed = 0;
+        for (const [newline] of content.matchAll(/\r\n?|\n/g)) {
+            removed += Number(newline === '\r\n');
+            lineOffsets.push(removed);
+        }
+    }
+
+    md.block.State = class extends md.block.State {
+        override getLines(begin: number, end: number, indent: number, keepLastLF: boolean) {
+            const token = this.tokens.at(-1);
+            if (token?.type === 'fence' && token.map === null) {
+                // The fence rule reads its body before it sets token.map. Table
+                // cells temporarily limit the line bounds during that read.
+                const opener = begin - 1;
+                const offset = lineOffsets[opener] ?? 0;
+                codes.push([
+                    this.bMarks[opener] + this.tShift[opener] + offset,
+                    this.eMarks[opener] + offset - 1,
+                ]);
+                if (begin < end) {
+                    codes.push([
+                        this.bMarks[begin] + (lineOffsets[begin] ?? 0),
+                        this.eMarks[end - 1] + (lineOffsets[end - 1] ?? 0) - 1,
+                    ]);
+                }
+            }
+            return super.getLines(begin, end, indent, keepLastLF);
+        }
+    };
 }
 
 // Check specific attribute in image part
@@ -560,9 +562,9 @@ function collectAssetCodeRanges(
         md.disable('inline');
     }
 
+    const codes: Location[] = [];
+    captureFenceRanges(md, content, codes);
     const tokens = md.parse(content, {});
-
-    const codes: Array<[number, number]> = [];
 
     const lines = content.split('\n');
     const lineStarts = computeLineStarts(lines);
@@ -575,8 +577,8 @@ function collectAssetCodeRanges(
         for (const token of tokens) {
             let currentParentStartPos = parentStartPos;
 
-            if (token.type === 'fence' || (includeInlineCode && token.type === 'code_block')) {
-                processBlockCode(token, lineStarts, lines, content, codes);
+            if (includeInlineCode && token.type === 'code_block') {
+                processIndentedCode(token, lineStarts, lines, content, codes);
             } else if (token.type === 'yfm_page-constructor') {
                 for (const range of pageConstructorCodeRanges(
                     token,
