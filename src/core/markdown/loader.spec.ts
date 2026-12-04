@@ -54,7 +54,6 @@ function loaderContext(
         fullPath: (path: RelativePath) => path,
         input: '/' as AbsolutePath,
         api: {
-            blockCodes: bucket(),
             deps: bucket(),
             codeSources: bucket(),
             assets: bucket(),
@@ -216,6 +215,96 @@ describe('Markdown loader', () => {
     });
 
     describe('resolveBlockCodes', () => {
+        it.each([false, true])(
+            'ignores links in fenced examples with mergeContentParts=%s',
+            async (mergeContentParts) => {
+                const content = [
+                    '```markdown',
+                    '[llms-full.txt](llms-full.txt)',
+                    '```',
+                    '[Download](guide.txt)',
+                    '',
+                    '> ~~~md',
+                    '> [Example](quoted.txt)',
+                    '> ~~~',
+                    '',
+                    '[Another download](another.txt)',
+                ].join('\n');
+                const context = loaderContext(content, {options: {mergeContentParts}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                const assets = context.api.assets.get();
+                expect(assets.map(({path}) => path)).toEqual(['guide.txt', 'another.txt']);
+                expect(inspectMarkdown.call(context, content).assets).toEqual(assets);
+            },
+        );
+
+        it('keeps links in table cells next to a fenced example', async () => {
+            const content = [
+                '#|',
+                '||',
+                '[Download](before.txt) |```md',
+                '[Example](literal.txt)',
+                '``` | [Download](after.txt) ||',
+                '|#',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'before.txt',
+                'after.txt',
+            ]);
+        });
+
+        it('ignores a link in a fence prompt when merging SVG', async () => {
+            const content = [
+                '```bash prompt="[Example](literal.txt)"',
+                'sample',
+                '```',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
+        it('ignores a link on the last line of an unclosed fence', async () => {
+            const content = ['```md', '` ``` ` [Example](literal.txt)'].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get()).toEqual([]);
+        });
+
+        it('keeps Page Constructor images when a card contains a fenced example', async () => {
+            const card = (icon: string) => [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: |',
+                '      ~~~md',
+                '      [Example](literal.txt)',
+                '      ~~~',
+                `    icon: ${icon}`,
+                ':::',
+            ];
+            const content = [
+                ...card('real.svg'),
+                '',
+                '```markdown',
+                ...card('example.svg'),
+                '```',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
         it('should skip assets in fenced code blocks', async () => {
             const content = dedent`
                 Simple text

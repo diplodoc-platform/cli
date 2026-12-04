@@ -15,7 +15,6 @@ import {resolveDependencies} from './loader/resolve-deps';
 import {resolveAssets} from './loader/resolve-assets';
 import {resolveHeadings} from './loader/resolve-headings';
 import {resolveNoTranslate} from './loader/resolve-no-translate';
-import {resolveBlockCodes} from './loader/resolve-code';
 import {resolveConditions} from './loader/resolve-conditions';
 
 export enum TransformMode {
@@ -24,7 +23,6 @@ export enum TransformMode {
 }
 
 export class LoaderAPI {
-    blockCodes: Bucket<Location[]>;
     comments: Bucket<Location[]>;
     deps: Bucket<IncludeInfo[]>;
     codeSources: Bucket<NormalizedPath[]>;
@@ -34,7 +32,6 @@ export class LoaderAPI {
     sourcemap: Bucket<Record<number | string, string>>;
 
     constructor(proxy: Partial<LoaderAPI> = {}) {
-        this.blockCodes = proxy.blockCodes || bucket();
         this.deps = proxy.deps || bucket();
         this.codeSources = proxy.codeSources || bucket();
         this.assets = proxy.assets || bucket();
@@ -70,7 +67,6 @@ export async function loader(this: LoaderContext, content: string) {
     content = templateContent.call(this, content);
     content = resolveConditions.call(this, content);
     content = await applyCollectPlugins.call(this, content);
-    content = resolveBlockCodes.call(this, content);
     content = resolveComments.call(this, content);
     content = resolveDependencies.call(this, content);
     content = resolveAssets.call(this, content);
@@ -92,7 +88,6 @@ export function inspectMarkdown(
         options: {...this.options, mergeContentParts: true},
     };
 
-    resolveBlockCodes.call(context, content);
     resolveComments.call(context, content);
     resolveDependencies.call(context, content);
     resolveAssets.call(context, content);
