@@ -85,7 +85,7 @@
   },
   "dependencies": {
     "@diplodoc/ajv": "^0.15.0",
-    "@diplodoc/client": "^5.15.0",
+    "@diplodoc/client": "^5.15.1",
     "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.0",
     "@diplodoc/directive": "^1.0.0",
