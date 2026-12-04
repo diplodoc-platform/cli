@@ -22,6 +22,9 @@ export type AssetCodeSyntax = {
     mathPlugin?: Plugin;
 };
 
+// Directive names are case-insensitive and normalize an underscore to a hyphen.
+const PAGE_CONSTRUCTOR_MARKER = /:::[ \t]*page[-_]constructor/i;
+
 function computeLineStarts(lines: string[]): number[] {
     const lineStarts: number[] = [0];
     for (let i = 1; i < lines.length; i++) {
@@ -65,7 +68,7 @@ function processIndentedCode(
     ]);
 }
 
-function captureFenceRanges(md: MarkdownIt, content: string, codes: Location[]) {
+function captureBlockSource(md: MarkdownIt, content: string, codes: Location[]) {
     const carriageReturns: number[] = [];
     for (const {index} of content.matchAll(/\r\n/g)) {
         carriageReturns.push(index - carriageReturns.length);
@@ -132,6 +135,13 @@ function captureFenceRanges(md: MarkdownIt, content: string, codes: Location[]) 
             }
             return super.getLines(begin, end, indent, keepLastLF);
         }
+    };
+
+    return (state: BlockState) => {
+        const origin = origins.get(state);
+        return origin === undefined
+            ? undefined
+            : (offset: number) => originalOffset(origin + offset);
     };
 }
 
@@ -401,7 +411,7 @@ function mapIndentedSource(source: string, value: string) {
 
     return (offset: number): number | undefined => {
         const line = sortedLastIndex(valueStarts, offset) - 1;
-        const sourceLine = sourceLines[line]?.replace(/\r$/, '');
+        const sourceLine = sourceLines[line];
         const valueLine = valueLines[line];
         if (sourceLine === undefined || !sourceLine.endsWith(valueLine)) {
             return undefined;
@@ -493,26 +503,19 @@ function mapYamlScalar(
 }
 
 function pageConstructorCodeRanges(
-    token: Token,
-    lineStarts: number[],
-    content: string,
+    yaml: string,
+    source: string,
     includeInlineCode: boolean,
     syntax: AssetCodeSyntax,
 ): Location[] {
-    if (
-        !token.map ||
-        (!hasScalarCode(token.content, includeInlineCode) && !token.content.includes('\\'))
-    ) {
+    if (!hasScalarCode(yaml, includeInlineCode) && !yaml.includes('\\')) {
         return [];
     }
-    const [openingLine, endLine] = token.map;
-    const offset = lineToCharPosition(openingLine + 1, lineStarts, content);
-    const source = content.slice(offset, lineToCharPosition(endLine - 1, lineStarts, content));
-    const mapBody = mapIndentedSource(source, token.content);
+    const mapBody = mapIndentedSource(source, yaml);
 
     // Page Constructor renders each YAML value separately. Inspect decoded
     // scalars so YAML line folding and escape sequences use the rendered grammar.
-    const document = parseDocument(token.content);
+    const document = parseDocument(yaml);
     if (document.errors.length) {
         return [];
     }
@@ -527,21 +530,21 @@ function pageConstructorCodeRanges(
             ) {
                 return;
             }
-            const ranges = collectAssetCodeRanges(node.value, includeInlineCode, false, syntax);
+            const ranges = collectAssetCodeRanges(node.value, includeInlineCode, syntax);
             if (!ranges.length) {
                 return;
             }
 
             let valueStart = node.range[0];
             if (node.type === 'BLOCK_LITERAL' || node.type === 'BLOCK_FOLDED') {
-                const firstLineEnd = token.content.indexOf('\n', valueStart);
+                const firstLineEnd = yaml.indexOf('\n', valueStart);
                 if (firstLineEnd < 0) {
                     return;
                 }
                 valueStart = firstLineEnd + 1;
             }
             const mapped = mapYamlScalar(
-                token.content.slice(valueStart, node.range[1]),
+                yaml.slice(valueStart, node.range[1]),
                 node.value,
                 ranges,
                 node.type,
@@ -550,7 +553,7 @@ function pageConstructorCodeRanges(
                 const sourceStart = mapBody(valueStart + start);
                 const sourceEnd = mapBody(valueStart + end);
                 if (sourceStart !== undefined && sourceEnd !== undefined) {
-                    result.push([offset + sourceStart, offset + sourceEnd]);
+                    result.push([sourceStart, sourceEnd]);
                 }
             }
         },
@@ -563,18 +566,20 @@ function hasFenceMarker(content: string): boolean {
 }
 
 function hasScalarCode(value: string, includeInlineCode: boolean): boolean {
-    return hasFenceMarker(value) || (includeInlineCode && value.includes('`'));
+    return (
+        hasFenceMarker(value) ||
+        (includeInlineCode && value.includes('`')) ||
+        (value.includes('\\') && PAGE_CONSTRUCTOR_MARKER.test(value))
+    );
 }
 
 function collectAssetCodeRanges(
     content: string,
     includeInlineCode: boolean,
-    recognizePageConstructor: boolean,
     syntax: AssetCodeSyntax,
 ): Location[] {
     const hasDirectives = content.includes(':::');
-    const hasPageConstructor =
-        recognizePageConstructor && hasDirectives && content.includes('page-constructor');
+    const hasPageConstructor = hasDirectives && PAGE_CONSTRUCTOR_MARKER.test(content);
     if (
         !includeInlineCode &&
         !hasFenceMarker(content) &&
@@ -583,6 +588,8 @@ function collectAssetCodeRanges(
         return [];
     }
     const md = new MarkdownItConstructor({html: syntax.allowHtml ?? true});
+    const codes: Location[] = [];
+    const getSourceOffset = captureBlockSource(md, content, codes);
     md.use(deflist);
     // A table immediately inside a directive needs its real block boundaries.
     if (hasDirectives) {
@@ -605,7 +612,24 @@ function collectAssetCodeRanges(
             registerContainerDirective(md, {
                 name: 'page-constructor',
                 type: 'code_block',
-                match: () => true,
+                match({content: body}, state) {
+                    const sourceOffset = getSourceOffset(state);
+                    if (sourceOffset && body.startLine < body.endLine) {
+                        // The directive is still in its own parser state here. A glossary
+                        // term can trim leading lines and later rebase the token's map.
+                        const start = state.bMarks[body.startLine];
+                        const source = state.src.slice(start, state.bMarks[body.endLine]);
+                        for (const [first, last] of pageConstructorCodeRanges(
+                            body.raw,
+                            source,
+                            includeInlineCode,
+                            syntax,
+                        )) {
+                            codes.push([sourceOffset(start + first), sourceOffset(start + last)]);
+                        }
+                    }
+                    return true;
+                },
                 container: {tag: 'div', token: 'yfm_page-constructor'},
             });
         }
@@ -616,8 +640,6 @@ function collectAssetCodeRanges(
         md.disable('inline');
     }
 
-    const codes: Location[] = [];
-    captureFenceRanges(md, content, codes);
     const tokens = md.parse(content, {});
 
     const lines = content.split('\n');
@@ -633,16 +655,6 @@ function collectAssetCodeRanges(
 
             if (includeInlineCode && token.type === 'code_block') {
                 processIndentedCode(token, lineStarts, lines, content, codes);
-            } else if (token.type === 'yfm_page-constructor') {
-                for (const range of pageConstructorCodeRanges(
-                    token,
-                    lineStarts,
-                    content,
-                    includeInlineCode,
-                    syntax,
-                )) {
-                    codes.push(range);
-                }
             } else if (includeInlineCode && token.type === 'inline') {
                 currentParentStartPos = processInlineToken(
                     token,
@@ -680,10 +692,5 @@ export function findAssetCodeRanges(
     mergeContentParts: boolean,
     syntax: AssetCodeSyntax,
 ): Location[] {
-    return collectAssetCodeRanges(
-        content,
-        mergeContentParts && content.includes('!['),
-        true,
-        syntax,
-    );
+    return collectAssetCodeRanges(content, mergeContentParts && content.includes('!['), syntax);
 }
