@@ -465,16 +465,34 @@ describe('Markdown loader', () => {
             ]);
         });
 
-        it('keeps real links in a folded Page Constructor field', async () => {
+        it.each(['page-constructor', 'PAGE-CONSTRUCTOR', 'page_constructor'])(
+            'keeps real links in a folded %s field',
+            async (directive) => {
+                const content = [
+                    `::: ${directive}`,
+                    'blocks:',
+                    '  - type: header-block',
+                    '    title: Example',
+                    '    description: >',
+                    '      Ordinary paragraph',
+                    '      ~~~md',
+                    '      [Download](inside.txt)',
+                    ':::',
+                ].join('\n');
+                const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual(['inside.txt']);
+            },
+        );
+
+        it('detects an encoded fence in a PAGE_CONSTRUCTOR field without SVG preprocessing', async () => {
             const content = [
-                '::: page-constructor',
+                ':::PAGE_CONSTRUCTOR',
                 'blocks:',
-                '  - type: header-block',
+                '  - type: basic-card',
                 '    title: Example',
-                '    description: >',
-                '      Ordinary paragraph',
-                '      ~~~md',
-                '      [Download](inside.txt)',
+                '    text: "\\x7e\\x7e\\x7emd\\n[Example](literal.txt)\\n\\x7e\\x7e\\x7e\\n\\n[Download](inside.txt)"',
                 ':::',
             ].join('\n');
             const context = loaderContext(content, {options: {mergeContentParts: false}});
@@ -482,6 +500,72 @@ describe('Markdown loader', () => {
             expect(await loader.call(context, content)).toBe(content);
             expect(context.api.assets.get().map(({path}) => path)).toEqual(['inside.txt']);
         });
+
+        it.each([
+            'text: >\n            Ordinary paragraph\n            ~~~md\n            [Download](inside.txt)',
+            'text: "\\x7e\\x7e\\x7emd\\n[Example](literal.txt)\\n\\x7e\\x7e\\x7e\\n\\n[Download](inside.txt)"',
+        ])('keeps real links inside a nested Page Constructor field', async (innerText) => {
+            const content = [
+                ':::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Outer',
+                '    text: |',
+                '      ::: page-constructor',
+                '      blocks:',
+                '        - type: basic-card',
+                '          title: Inner',
+                `          ${innerText}`,
+                '      :::',
+                '',
+                '      [Download](outer.txt)',
+                '::::',
+                '',
+                '[Download](after.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'outer.txt',
+                'after.txt',
+            ]);
+        });
+
+        it.each(['\n', '\r\n'])(
+            'ignores fenced links in a Page Constructor inside a term with line ending %j',
+            async (newline) => {
+                const content = [
+                    '![Current](real.svg)',
+                    '',
+                    '[Download](real.txt)',
+                    '',
+                    'See [term](*term).',
+                    '',
+                    '[*term]:',
+                    '::: page-constructor',
+                    'blocks:',
+                    '  - type: basic-card',
+                    '    title: Example',
+                    '    text: |',
+                    '      ~~~md',
+                    '      [Example](literal.txt)',
+                    '      ~~~',
+                    '',
+                    '      [Download](inner.txt)',
+                    ':::',
+                ].join(newline);
+                const context = loaderContext(content, {options: {multilineTermDefinitions: true}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                const downloads = context.api.assets
+                    .get()
+                    .map(({path}) => path)
+                    .filter((path) => path?.endsWith('.txt'));
+                expect(downloads.sort()).toEqual(['inner.txt', 'real.txt']);
+            },
+        );
 
         it('ignores a fence preserved by blank lines in a folded Page Constructor field', async () => {
             const content = [
