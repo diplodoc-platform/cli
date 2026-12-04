@@ -283,6 +283,20 @@ describe('Markdown loader', () => {
             },
         );
 
+        it('keeps a table link that shares the last code line', async () => {
+            const content = [
+                '#|',
+                '||',
+                '```md',
+                '[Example](literal.txt)``` | [Download](after.txt) ||',
+                '|#',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['after.txt']);
+        });
+
         it('ignores a link in a fence prompt when merging SVG', async () => {
             const content = [
                 '```bash prompt="[Example](literal.txt)"',
