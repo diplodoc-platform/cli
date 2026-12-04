@@ -42,15 +42,26 @@ export function getAnchorId(tocDir: string, path: string) {
 
 export function replacePdfLink(root: HTMLElement, entries: string[]) {
     for (const node of elements(root, 'a:not(.yfm-anchor):not([target="_blank"])')) {
+        const [path, fragment] = (node.getAttribute('href') || '').split('#', 2);
+        let entry = path.replace(/\.(md|html)$/, '') + '.md';
+
         // Dummy way to fix bug which originally belongs to MD parser
         // TODO: fix transform method packages/cli/src/commands/build/run.ts -> packages/transform/src/transform/md.ts:140
-        const href = (node.getAttribute('href') || '').replace(/(\/[^/]+)\1+/g, '$1');
+        if (!entries.includes(entry)) {
+            const segments = entry.split('/');
+            entry = segments
+                .filter(
+                    (segment, index) =>
+                        index === segments.length - 1 || segment !== segments[index - 1],
+                )
+                .join('/');
 
-        const entryKey = href.replace(/#.*$/, '').replace(/\.(md|html)$/, '') + '.md';
-
-        if (entries.includes(entryKey as NormalizedPath)) {
-            node.setAttribute('href', getPdfUrl('.', href));
+            if (!entries.includes(entry)) {
+                continue;
+            }
         }
+
+        node.setAttribute('href', getPdfUrl('.', fragment ? `${entry}#${fragment}` : entry));
     }
 }
 
