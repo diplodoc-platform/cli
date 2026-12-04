@@ -3,9 +3,12 @@ import type {Location} from '../types';
 
 // @ts-ignore
 import deflist from 'markdown-it-deflist';
+import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
 import imsize from '@diplodoc/transform/plugins/imsize';
 import yfmTable from '@diplodoc/transform/plugins/table';
 import {visibility} from '@diplodoc/transform/plugins/visibility';
+import {sortedLastIndex} from 'lodash';
+import {parseDocument, visit} from 'yaml';
 
 import {cut, notes, tabs} from '../block-containers';
 import {MarkdownItConstructor} from '../parser';
@@ -344,7 +347,55 @@ function processInlineToken(
     return inlineStartPos;
 }
 
-export function findAssetCodeRanges(content: string, mergeContentParts: boolean): Location[] {
+function pageConstructorCodeRanges(
+    token: Token,
+    lineStarts: number[],
+    content: string,
+    mergeContentParts: boolean,
+): Location[] {
+    if (!token.map) {
+        return [];
+    }
+    const [openingLine, endLine] = token.map;
+    const offset = lineToCharPosition(openingLine + 1, lineStarts, content);
+    const source = content.slice(offset, lineToCharPosition(endLine - 1, lineStarts, content));
+    const ranges = collectAssetCodeRanges(source, mergeContentParts, false);
+    if (!ranges.length) {
+        return [];
+    }
+
+    // Page Constructor renders each YAML value separately. Only literal block
+    // scalars preserve the source line breaks that define Markdown fences.
+    const document = parseDocument(source);
+    if (document.errors.length) {
+        return [];
+    }
+    const values: Location[] = [];
+    visit(document, {
+        Scalar(key, node) {
+            if (key !== 'key' && node.type === 'BLOCK_LITERAL' && node.range) {
+                values.push([node.range[0], node.range[1]]);
+            }
+        },
+    });
+    values.sort(([left], [right]) => left - right);
+    const starts = values.map(([start]) => start);
+
+    const result: Location[] = [];
+    for (const [start, end] of ranges) {
+        const value = values[sortedLastIndex(starts, start) - 1];
+        if (value && start < value[1]) {
+            result.push([offset + start, offset + Math.min(end, value[1] - 1)]);
+        }
+    }
+    return result;
+}
+
+function collectAssetCodeRanges(
+    content: string,
+    mergeContentParts: boolean,
+    recognizePageConstructor: boolean,
+): Location[] {
     const resolveImageCode = mergeContentParts && content.includes('![');
     if (!resolveImageCode && !content.includes('```') && !content.includes('~~~')) {
         return [];
@@ -359,6 +410,15 @@ export function findAssetCodeRanges(content: string, mergeContentParts: boolean)
     md.use(imsize, {deprecationWarnings: false});
     md.use(yfmTable, {deprecationWarnings: false});
     if (hasDirectives) {
+        if (recognizePageConstructor && content.includes('page-constructor')) {
+            md.use(directiveParser());
+            registerContainerDirective(md, {
+                name: 'page-constructor',
+                type: 'code_block',
+                match: () => true,
+                container: {tag: 'div', token: 'yfm_page-constructor'},
+            });
+        }
         md.use(visibility({audience: 'preserve'}));
         md.core.ruler.enableOnly(['normalize', 'block', 'inline']);
     }
@@ -383,6 +443,15 @@ export function findAssetCodeRanges(content: string, mergeContentParts: boolean)
 
             if (token.type === 'fence' || (resolveImageCode && token.type === 'code_block')) {
                 processBlockCode(token, lineStarts, lines, content, codes);
+            } else if (token.type === 'yfm_page-constructor') {
+                for (const range of pageConstructorCodeRanges(
+                    token,
+                    lineStarts,
+                    content,
+                    mergeContentParts,
+                )) {
+                    codes.push(range);
+                }
             } else if (resolveImageCode && token.type === 'inline') {
                 currentParentStartPos = processInlineToken(
                     token,
@@ -413,4 +482,8 @@ export function findAssetCodeRanges(content: string, mergeContentParts: boolean)
     extractCodeBlocks(tokens);
 
     return codes;
+}
+
+export function findAssetCodeRanges(content: string, mergeContentParts: boolean): Location[] {
+    return collectAssetCodeRanges(content, mergeContentParts, true);
 }
