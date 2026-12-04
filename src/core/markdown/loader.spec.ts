@@ -345,6 +345,50 @@ describe('Markdown loader', () => {
             expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
         });
 
+        it('keeps resources in different Page Constructor fields and after the directive', async () => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: header-block',
+                '    title: |',
+                '      ~~~md',
+                '      [Example](literal.txt)',
+                '    description: "[Download](inside.txt)"',
+                ':::',
+                '',
+                '[Download](after.txt)',
+                '',
+                '```md',
+                '[Example](later-example.txt)',
+                '```',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'after.txt',
+            ]);
+        });
+
+        it('keeps real links in a folded Page Constructor field', async () => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: header-block',
+                '    title: Example',
+                '    description: >',
+                '      Ordinary paragraph',
+                '      ~~~md',
+                '      [Download](inside.txt)',
+                ':::',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['inside.txt']);
+        });
+
         it('should skip assets in fenced code blocks', async () => {
             const content = dedent`
                 Simple text
