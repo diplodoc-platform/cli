@@ -1,4 +1,5 @@
 import type {Token} from '~/core/markdown/parser';
+import type {Scalar} from 'yaml';
 import type {Location} from '../types';
 
 // @ts-ignore
@@ -8,7 +9,7 @@ import imsize from '@diplodoc/transform/plugins/imsize';
 import yfmTable from '@diplodoc/transform/plugins/table';
 import {visibility} from '@diplodoc/transform/plugins/visibility';
 import {sortedIndex, sortedLastIndex} from 'lodash';
-import {parseDocument, visit} from 'yaml';
+import {parseDocument, parse as parseYaml, visit} from 'yaml';
 
 import {cut, notes, tabs} from '../block-containers';
 import {MarkdownItConstructor} from '../parser';
@@ -366,18 +367,69 @@ function mapIndentedSource(source: string, value: string) {
     };
 }
 
-function mapBlockScalar(source: string, value: string, ranges: Location[]): Location[] {
-    // YAML block scalars can change whitespace (including folding line breaks),
-    // but their authored non-whitespace characters still map in order.
-    const sourceCharacters = source.matchAll(/\S/g);
-    const sourceOffsets: number[] = [];
+function* scalarSourceCharacters(source: string, style: Scalar.Type | undefined) {
+    let quote = '';
+    if (style === 'QUOTE_DOUBLE') {
+        quote = '"';
+    } else if (style === 'QUOTE_SINGLE') {
+        quote = "'";
+    }
+    if (quote && !(source.startsWith(quote) && source.endsWith(quote))) {
+        return;
+    }
+    const hexadecimalWidth: Record<string, number> = {x: 2, u: 4, U: 8};
+    const escapes = new Map<string, string>();
+    const whitespace = /\s/;
+    const end = source.length - quote.length;
+
+    for (let position = quote.length; position < end; ) {
+        const start = position;
+        let text = source[position++];
+        if (quote === "'" && text === quote && source[position] === quote) {
+            position++;
+        } else if (quote === '"' && text === '\\') {
+            const next = source[position];
+            if (next === '\r' || next === '\n') {
+                continue;
+            }
+            position += 1 + (hexadecimalWidth[next] ?? 0);
+            const escape = source.slice(start, position);
+            let decoded = escapes.get(escape);
+            if (decoded === undefined) {
+                try {
+                    decoded = parseYaml('"' + escape + '"') as string;
+                } catch {
+                    return;
+                }
+                escapes.set(escape, decoded);
+            }
+            text = decoded;
+        }
+        for (let index = 0; index < text.length; index++) {
+            if (!whitespace.test(text[index])) {
+                yield {value: text[index], start, end: position - 1};
+            }
+        }
+    }
+}
+
+function mapYamlScalar(
+    source: string,
+    value: string,
+    ranges: Location[],
+    style: Scalar.Type | undefined,
+): Location[] {
+    // YAML can fold whitespace or spell characters with escapes. Verify the
+    // decoded characters before using their original source ranges.
+    const sourceCharacters = scalarSourceCharacters(source, style);
+    const sourceOffsets: Location[] = [];
     const valueOffsets: number[] = [];
     for (const character of value.matchAll(/\S/g)) {
         const {value: original} = sourceCharacters.next();
-        if (!original || original[0] !== character[0]) {
+        if (!original || original.value !== character[0]) {
             return [];
         }
-        sourceOffsets.push(original.index);
+        sourceOffsets.push([original.start, original.end]);
         valueOffsets.push(character.index);
     }
     if (!sourceCharacters.next().done) {
@@ -389,7 +441,7 @@ function mapBlockScalar(source: string, value: string, ranges: Location[]): Loca
         const first = sortedIndex(valueOffsets, start);
         const last = sortedLastIndex(valueOffsets, end) - 1;
         if (first <= last) {
-            mapped.push([sourceOffsets[first], sourceOffsets[last]]);
+            mapped.push([sourceOffsets[first][0], sourceOffsets[last][1]]);
         }
     }
     return mapped;
@@ -399,11 +451,11 @@ function pageConstructorCodeRanges(
     token: Token,
     lineStarts: number[],
     content: string,
-    mergeContentParts: boolean,
+    includeInlineCode: boolean,
 ): Location[] {
     if (
         !token.map ||
-        (!hasFenceMarker(token.content) && !(mergeContentParts && token.content.includes('![')))
+        (!hasScalarCode(token.content, includeInlineCode) && !token.content.includes('\\'))
     ) {
         return [];
     }
@@ -412,8 +464,8 @@ function pageConstructorCodeRanges(
     const source = content.slice(offset, lineToCharPosition(endLine - 1, lineStarts, content));
     const mapBody = mapIndentedSource(source, token.content);
 
-    // Page Constructor renders each YAML value separately. Inspect decoded block
-    // scalars so a fold that joins lines cannot create a fictitious Markdown fence.
+    // Page Constructor renders each YAML value separately. Inspect decoded
+    // scalars so YAML line folding and escape sequences use the rendered grammar.
     const document = parseDocument(token.content);
     if (document.errors.length) {
         return [];
@@ -421,24 +473,32 @@ function pageConstructorCodeRanges(
     const result: Location[] = [];
     visit(document, {
         Scalar(key, node) {
-            const block = node.type === 'BLOCK_LITERAL' || node.type === 'BLOCK_FOLDED';
-            if (key === 'key' || !block || !node.range || typeof node.value !== 'string') {
+            if (
+                key === 'key' ||
+                !node.range ||
+                typeof node.value !== 'string' ||
+                !hasScalarCode(node.value, includeInlineCode)
+            ) {
                 return;
             }
-            const ranges = collectAssetCodeRanges(node.value, mergeContentParts, false);
+            const ranges = collectAssetCodeRanges(node.value, includeInlineCode, false);
             if (!ranges.length) {
                 return;
             }
 
-            const firstLineEnd = token.content.indexOf('\n', node.range[0]);
-            if (firstLineEnd < 0) {
-                return;
+            let valueStart = node.range[0];
+            if (node.type === 'BLOCK_LITERAL' || node.type === 'BLOCK_FOLDED') {
+                const firstLineEnd = token.content.indexOf('\n', valueStart);
+                if (firstLineEnd < 0) {
+                    return;
+                }
+                valueStart = firstLineEnd + 1;
             }
-            const valueStart = firstLineEnd + 1;
-            const mapped = mapBlockScalar(
+            const mapped = mapYamlScalar(
                 token.content.slice(valueStart, node.range[1]),
                 node.value,
                 ranges,
+                node.type,
             );
             for (const [start, end] of mapped) {
                 const sourceStart = mapBody(valueStart + start);
@@ -456,26 +516,35 @@ function hasFenceMarker(content: string): boolean {
     return content.includes('```') || content.includes('~~~');
 }
 
+function hasScalarCode(value: string, includeInlineCode: boolean): boolean {
+    return hasFenceMarker(value) || (includeInlineCode && value.includes('`'));
+}
+
 function collectAssetCodeRanges(
     content: string,
-    mergeContentParts: boolean,
+    includeInlineCode: boolean,
     recognizePageConstructor: boolean,
 ): Location[] {
-    const resolveImageCode = mergeContentParts && content.includes('![');
-    if (!resolveImageCode && !hasFenceMarker(content)) {
+    const hasDirectives = content.includes(':::');
+    const hasPageConstructor =
+        recognizePageConstructor && hasDirectives && content.includes('page-constructor');
+    if (
+        !includeInlineCode &&
+        !hasFenceMarker(content) &&
+        !(hasPageConstructor && content.includes('\\'))
+    ) {
         return [];
     }
     const md = new MarkdownItConstructor({html: true});
     md.use(deflist);
     // A table immediately inside a directive needs its real block boundaries.
-    const hasDirectives = content.includes(':::');
     if (hasDirectives) {
         md.use(cut).use(notes).use(tabs);
     }
     md.use(imsize, {deprecationWarnings: false});
     md.use(yfmTable, {deprecationWarnings: false});
     if (hasDirectives) {
-        if (recognizePageConstructor && content.includes('page-constructor')) {
+        if (hasPageConstructor) {
             md.use(directiveParser());
             registerContainerDirective(md, {
                 name: 'page-constructor',
@@ -487,7 +556,7 @@ function collectAssetCodeRanges(
         md.use(visibility({audience: 'preserve'}));
         md.core.ruler.enableOnly(['normalize', 'block', 'inline']);
     }
-    if (!resolveImageCode) {
+    if (!includeInlineCode) {
         md.disable('inline');
     }
 
@@ -506,25 +575,25 @@ function collectAssetCodeRanges(
         for (const token of tokens) {
             let currentParentStartPos = parentStartPos;
 
-            if (token.type === 'fence' || (resolveImageCode && token.type === 'code_block')) {
+            if (token.type === 'fence' || (includeInlineCode && token.type === 'code_block')) {
                 processBlockCode(token, lineStarts, lines, content, codes);
             } else if (token.type === 'yfm_page-constructor') {
                 for (const range of pageConstructorCodeRanges(
                     token,
                     lineStarts,
                     content,
-                    mergeContentParts,
+                    includeInlineCode,
                 )) {
                     codes.push(range);
                 }
-            } else if (resolveImageCode && token.type === 'inline') {
+            } else if (includeInlineCode && token.type === 'inline') {
                 currentParentStartPos = processInlineToken(
                     token,
                     lineStarts,
                     content,
                     currentParentStartPos,
                 );
-            } else if (resolveImageCode && token.type === 'code_inline') {
+            } else if (includeInlineCode && token.type === 'code_inline') {
                 // Skip code_inline tokens that are children of image tokens
                 if (parentType !== 'image') {
                     currentParentStartPos = processInlineCode(
@@ -550,5 +619,5 @@ function collectAssetCodeRanges(
 }
 
 export function findAssetCodeRanges(content: string, mergeContentParts: boolean): Location[] {
-    return collectAssetCodeRanges(content, mergeContentParts, true);
+    return collectAssetCodeRanges(content, mergeContentParts && content.includes('!['), true);
 }
