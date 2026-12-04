@@ -1,7 +1,8 @@
 import type {LoaderContext} from '../loader';
-import type {AssetInfo} from '../types';
+import type {AssetInfo, Location} from '../types';
 
 import {join} from 'node:path';
+import {sortedIndex, sortedLastIndex} from 'lodash';
 
 import {fs, normalizePath, rebasePath} from '~/core/utils';
 
@@ -14,6 +15,8 @@ import {
     findLinksInfo,
     findPcImages,
 } from '../utils';
+
+import {findAssetCodeRanges} from './resolve-code';
 
 function fixUnreachableLink(path: RelativePath, loaderContext: LoaderContext) {
     let newPath = path;
@@ -68,6 +71,38 @@ function getSize(
     }
 }
 
+function excludeCodeRanges(
+    candidates: AssetInfo[],
+    ranges: Location[],
+    pageConstructorImages: Set<AssetInfo>,
+): AssetInfo[] {
+    if (!ranges.length) {
+        return candidates;
+    }
+
+    const starts: number[] = [];
+    const furthestEnds: number[] = [];
+    let furthestEnd = -1;
+
+    // Keep the furthest end up to each start, including for overlapping ranges.
+    for (const [start, end] of ranges.sort(([left], [right]) => left - right)) {
+        furthestEnd = Math.max(furthestEnd, end);
+        starts.push(start);
+        furthestEnds.push(furthestEnd);
+    }
+
+    return candidates.filter((candidate) => {
+        const [start, end] = candidate.location;
+        // The entire directive is the location of each Page Constructor image. A fence
+        // nested in a card's text is unrelated to the image, so check the directive's start.
+        const limit = pageConstructorImages.has(candidate)
+            ? sortedLastIndex(starts, start)
+            : sortedIndex(starts, end);
+        const index = limit - 1;
+        return index < 0 || furthestEnds[index] < start;
+    });
+}
+
 export function resolveAssets(this: LoaderContext, content: string) {
     const assets: AssetInfo[] = [];
     const assetSizes = new Map<RelativePath, number>();
@@ -75,17 +110,22 @@ export function resolveAssets(this: LoaderContext, content: string) {
     const exclude = [
         ...this.api.deps.get().map(({location}) => location),
         ...this.api.comments.get(),
-        ...this.api.blockCodes.get(),
         ...findIncludedBlockRanges(content),
     ];
 
-    const defs = filterRanges(exclude, findDefs(content));
-    const links = filterRanges(exclude, findLinksInfo(content));
-    const pcImages = filterRanges(exclude, findPcImages(content));
-    const fileBlocks = filterRanges(exclude, findFileBlocks(content));
-    const htmlDownloadLinks = filterRanges(exclude, findHtmlDownloadLinks(content));
+    const pageConstructorImages = new Set(findPcImages(content));
+    const candidates = filterRanges(exclude, [
+        ...findDefs(content),
+        ...findLinksInfo(content),
+        ...pageConstructorImages,
+        ...findFileBlocks(content),
+        ...findHtmlDownloadLinks(content),
+    ]);
+    const codeRanges = candidates.length
+        ? findAssetCodeRanges(content, this.options.mergeContentParts)
+        : [];
 
-    for (const info of [...defs, ...links, ...pcImages, ...fileBlocks, ...htmlDownloadLinks]) {
+    for (const info of excludeCodeRanges(candidates, codeRanges, pageConstructorImages)) {
         try {
             if (info.path !== null && !info.path?.startsWith('*') && !info.path?.includes('%')) {
                 info.path = rebasePath(this.path, decodeURIComponent(info.path) as RelativePath);

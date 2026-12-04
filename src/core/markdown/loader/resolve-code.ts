@@ -1,5 +1,5 @@
 import type {Token} from '~/core/markdown/parser';
-import type {LoaderContext} from '../loader';
+import type {Location} from '../types';
 
 // @ts-ignore
 import deflist from 'markdown-it-deflist';
@@ -46,25 +46,31 @@ function processBlockCode(
     }
 
     const [startLine, endLine] = token.map;
-
-    const start = lineToCharPosition(startLine, lineStarts, content);
-
-    let adjustedEnd: number;
-    if (token.type === 'fence' && endLine <= lines.length) {
-        const endLineContent = lines[endLine - 1] || '';
-        const fenceEndIndex = endLineContent.indexOf(token.markup);
-        if (fenceEndIndex > -1) {
-            const lineStart = lineStarts[endLine - 1] || 0;
-            const fenceEndPos = lineStart + fenceEndIndex + token.markup.length;
-            adjustedEnd = fenceEndPos;
-        } else {
-            adjustedEnd = calculateAdjustedEnd(endLine, lineStarts, lines, content);
+    if (token.type === 'fence') {
+        // The info string can contain literal text such as a fenced language's prompt.
+        // Match it on the opener so a different cell on that line stays outside the range.
+        const opener = token.markup + token.info;
+        const openerColumn = lines[startLine]?.lastIndexOf(opener) ?? -1;
+        if (openerColumn >= 0) {
+            const start = lineStarts[startLine] + openerColumn;
+            codes.push([start, start + opener.length - 1]);
         }
-    } else {
-        adjustedEnd = calculateAdjustedEnd(endLine, lineStarts, lines, content);
+
+        if (token.content) {
+            // In YFM tables, a neighboring cell can share a fence delimiter's line.
+            const bodyLines =
+                token.content.split('\n').length - Number(token.content.endsWith('\n'));
+            const start = lineToCharPosition(startLine + 1, lineStarts, content);
+            const end = lineToCharPosition(startLine + 1 + bodyLines, lineStarts, content);
+            codes.push([start, end - 1]);
+        }
+        return;
     }
 
-    codes.push([start, adjustedEnd]);
+    codes.push([
+        lineToCharPosition(startLine, lineStarts, content),
+        calculateAdjustedEnd(endLine, lineStarts, lines, content),
+    ]);
 }
 
 // Check specific attribute in image part
@@ -325,15 +331,18 @@ function processInlineToken(
     return inlineStartPos;
 }
 
-export function resolveBlockCodes(this: LoaderContext, content: string) {
-    if (!this.options.mergeContentParts || !content.includes('![')) {
-        this.api.blockCodes.set([]);
-        return content;
+export function findAssetCodeRanges(content: string, mergeContentParts: boolean): Location[] {
+    const resolveImageCode = mergeContentParts && content.includes('![');
+    if (!resolveImageCode && !content.includes('```') && !content.includes('~~~')) {
+        return [];
     }
     const md = new MarkdownItConstructor({html: true});
     md.use(deflist);
     md.use(imsize, {deprecationWarnings: false});
     md.use(yfmTable, {deprecationWarnings: false});
+    if (!resolveImageCode) {
+        md.disable('inline');
+    }
 
     const tokens = md.parse(content, {});
 
@@ -350,16 +359,16 @@ export function resolveBlockCodes(this: LoaderContext, content: string) {
         for (const token of tokens) {
             let currentParentStartPos = parentStartPos;
 
-            if (token.type === 'fence' || token.type === 'code_block') {
+            if (token.type === 'fence' || (resolveImageCode && token.type === 'code_block')) {
                 processBlockCode(token, lineStarts, lines, content, codes);
-            } else if (token.type === 'inline') {
+            } else if (resolveImageCode && token.type === 'inline') {
                 currentParentStartPos = processInlineToken(
                     token,
                     lineStarts,
                     content,
                     currentParentStartPos,
                 );
-            } else if (token.type === 'code_inline') {
+            } else if (resolveImageCode && token.type === 'code_inline') {
                 // Skip code_inline tokens that are children of image tokens
                 if (parentType !== 'image') {
                     currentParentStartPos = processInlineCode(
@@ -381,7 +390,5 @@ export function resolveBlockCodes(this: LoaderContext, content: string) {
 
     extractCodeBlocks(tokens);
 
-    this.api.blockCodes.set(codes);
-
-    return content;
+    return codes;
 }
