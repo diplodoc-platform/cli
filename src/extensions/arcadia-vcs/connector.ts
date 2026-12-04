@@ -18,6 +18,8 @@ export class ArcadiaVcsConnector implements VcsConnector {
 
     private mtimeByPath: Record<NormalizedPath, number> = {};
 
+    private mtimeKnownPaths?: Set<NormalizedPath>;
+
     private config: Config;
 
     private arc: ArcClient;
@@ -25,6 +27,8 @@ export class ArcadiaVcsConnector implements VcsConnector {
     private run: Run<Config>;
 
     private base = '.' as NormalizedPath;
+
+    private available = false;
 
     constructor(run: Run<Config>) {
         this.run = run;
@@ -46,13 +50,13 @@ export class ArcadiaVcsConnector implements VcsConnector {
         try {
             await Promise.all(
                 [
-                    mtimes.enabled && this.fillMTimes(),
                     authors.enabled && this.fillAuthors(),
                     contributors.enabled && this.fillContributors(),
                 ].filter(Boolean),
             );
 
             this.base = await this.arc.getBase();
+            this.available = true;
         } catch (error) {
             if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
                 this.run.logger.warn(
@@ -66,10 +70,31 @@ export class ArcadiaVcsConnector implements VcsConnector {
         return this;
     }
 
+    needsMTimePaths() {
+        return this.available && this.config.mtimes.enabled;
+    }
+
+    async prepareMTimes(paths?: ReadonlySet<NormalizedPath>) {
+        if (!this.needsMTimePaths()) {
+            return;
+        }
+
+        const history = await this.arc.getMTimes(paths);
+        this.mtimeByPath = history.mtimes;
+        this.mtimeKnownPaths = history.timedOut ? history.knownPaths : undefined;
+        if (history.timedOut) {
+            // A history timeout is recoverable even in strict builds.
+            process.stderr.write(
+                'Arc history timed out. Pages with unconfirmed modification times will omit the date.\n',
+            );
+        }
+    }
+
     getData() {
         return {
             base: this.base,
             mtimes: this.mtimeByPath,
+            ...(this.mtimeKnownPaths && {mtimeKnownPaths: [...this.mtimeKnownPaths]}),
             authors: this.authorByPath,
             contributors: this.contributorsByPath,
         };
@@ -78,6 +103,7 @@ export class ArcadiaVcsConnector implements VcsConnector {
     setData(data: SyncData) {
         this.base = data.base ?? ('.' as NormalizedPath);
         this.mtimeByPath = data.mtimes;
+        this.mtimeKnownPaths = data.mtimeKnownPaths && new Set(data.mtimeKnownPaths);
         this.authorByPath = data.authors;
         this.contributorsByPath = data.contributors;
     }
@@ -124,6 +150,10 @@ export class ArcadiaVcsConnector implements VcsConnector {
         return this.mtimeByPath[file] ?? null;
     }
 
+    isMTimeKnown(path: RelativePath) {
+        return this.mtimeKnownPaths?.has(normalizePath(path)) ?? true;
+    }
+
     private async fillAuthors() {
         const authors = await this.arc.getAuthors();
         for (const [path, info] of Object.entries(authors)) {
@@ -138,9 +168,5 @@ export class ArcadiaVcsConnector implements VcsConnector {
             const prev = this.contributorsByPath[path as NormalizedPath] || [];
             this.contributorsByPath[path as NormalizedPath] = prev.concat(users);
         }
-    }
-
-    private async fillMTimes() {
-        this.mtimeByPath = await this.arc.getMTimes();
     }
 }

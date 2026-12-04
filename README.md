@@ -87,6 +87,31 @@ are available. Consumers must omit dates for missing entries instead of assignin
 the project revision date. A compatible documentation viewer uses this map to
 populate article `<lastmod>` tags in `sitemap.xml`.
 
+### Arcadia modification dates
+
+With `arcadia-vcs` and `mtimes` enabled, the build uses the latest change across
+the page and its included files. For copied pages and includes with `vcsPath`
+metadata, it looks up the original path. Add directories outside the project to
+`vcs.scopes` when they contain these sources. Use paths relative to the repository
+root.
+
+The history queries for modification dates share a 30-second limit, including
+retries. Set `mtimes.timeoutSeconds` to a positive integer in the project's `.yfm`
+to override the limit for that documentation project.
+
+```yaml
+mtimes:
+  enabled: true
+  timeoutSeconds: 90
+```
+
+`mtimes: true` uses the default limit. `mtimes: false` disables modification dates.
+If the limit is reached, the build continues and omits the date for each page
+whose sources could not all be checked. With `--watch`, the initial lookup reads
+the full configured scopes so dates from that history are also available for files
+added to the project during the watch session. If this lookup times out, the
+build still uses source changes and deletions found in complete history entries.
+
 ## YAML fragments in `.yfm`
 
 Use the local YAML tag `!include` to load a value from another file:

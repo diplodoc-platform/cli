@@ -332,6 +332,44 @@ describe('VcsService', () => {
             expect(result.contributors).toBeUndefined();
             expect(result.updatedAt).toBeUndefined();
         });
+
+        it('omits a date only when a source is unresolved', async () => {
+            const connector = Object.assign(new MockVcsConnector(), {
+                isMTimeKnown: (path: RelativePath) => path !== 'pending.md',
+            });
+            vcsService['connector'] = connector;
+            vi.spyOn(vcsService['connector'], 'getModifiedTimeByPath').mockImplementation(
+                async (path) => (path === 'absent.md' ? null : 1735689600),
+            );
+
+            const incomplete = await vcsService.metadata(asRelativePath('incomplete.md'), [
+                asNormalizedPath('pending.md'),
+            ]);
+            const complete = await vcsService.metadata(asRelativePath('complete.md'), [
+                asNormalizedPath('absent.md'),
+            ]);
+
+            expect(incomplete.updatedAt).toBeUndefined();
+            expect(complete.updatedAt).toBe('2025-01-01T00:00:00.000Z');
+        });
+
+        it('does not retain dates queried before preparing the history', async () => {
+            const page = asNormalizedPath('page.md');
+            const connector = new MockVcsConnector();
+            const getMTime = vi.spyOn<VcsConnector, 'getModifiedTimeByPath'>(
+                connector,
+                'getModifiedTimeByPath',
+            );
+            vcsService['connector'] = Object.assign(connector, {
+                prepareMTimes: async () => {
+                    getMTime.mockResolvedValue(1735689600);
+                },
+            });
+
+            expect((await vcsService.metadata(page)).updatedAt).toBeUndefined();
+            await vcsService.prepareMTimes(new Set([page]));
+            expect((await vcsService.metadata(page)).updatedAt).toBe('2025-01-01T00:00:00.000Z');
+        });
     });
 
     describe('connector type detection', () => {

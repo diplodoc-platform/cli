@@ -4,6 +4,7 @@ import type {WorkerOptions} from 'worker_threads';
 import os from 'node:os';
 import {isMainThread} from 'node:worker_threads';
 import {get, omit} from 'lodash';
+import pmap from 'p-map';
 // @ts-ignore
 import {Pool, Worker, registerSerializer, spawn} from 'threads';
 // @ts-ignore
@@ -19,6 +20,8 @@ let pool: Pool;
 let program: Program;
 let threads: Defer<ThreadAPI>[] = [];
 let argv: string[] = [];
+
+const MAX_TASKS_PER_WORKER = 50;
 
 // Page deprecations are merged by the owning build, across all workers.
 type ThreadLog = LogRecord | {pageDeprecation: string};
@@ -177,7 +180,7 @@ export async function init(_program: Program, runargv: string[]) {
 
                 return thread;
             },
-            {size: jobs, concurrency: 50},
+            {size: jobs, concurrency: MAX_TASKS_PER_WORKER},
         );
     }
 }
@@ -228,7 +231,32 @@ export async function terminate(force = false) {
     await pool.terminate(force);
 }
 
-export function threaded(call: string) {
+/** Keep two passes over the same items on the same workers. */
+export async function concurrentlyWithAffinity<T>(
+    items: T[],
+    concurrency: number,
+    iterator: (item: T, workerIndex?: number) => Promise<void>,
+) {
+    if (!pool || !threads.length || !items.length) {
+        await pmap(items, (item) => iterator(item), {concurrency});
+        return;
+    }
+
+    const count = Math.min(threads.length, items.length, concurrency);
+    const partitions = Array.from({length: count}, () => [] as T[]);
+    items.forEach((item, index) => partitions[index % count].push(item));
+
+    await all(
+        partitions.map((items, workerIndex) =>
+            pmap(items, (item) => iterator(item, workerIndex), {
+                concurrency: Math.min(MAX_TASKS_PER_WORKER, Math.floor(concurrency / count)),
+            }),
+        ),
+    );
+}
+
+/** An optional argument position supplies a worker index assigned by concurrentlyWithAffinity. */
+export function threaded(call: string, affinityArgument?: number) {
     return function (_originalMethod: unknown, context: ClassMethodDecoratorContext) {
         const methodName = context.name;
 
@@ -239,6 +267,13 @@ export function threaded(call: string) {
             if (isMainThread) {
                 this[methodName] = function (...args: unknown[]) {
                     if (pool && threads.length) {
+                        const workerIndex =
+                            affinityArgument === undefined ? undefined : args[affinityArgument];
+                        if (typeof workerIndex === 'number') {
+                            return threads[workerIndex].promise.then((thread) =>
+                                thread.call(call, args),
+                            );
+                        }
                         return pool.queue((thread: ThreadAPI) => {
                             return thread.call(call, args);
                         });

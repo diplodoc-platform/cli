@@ -1,8 +1,11 @@
+import type {VcsServiceConfig} from '@diplodoc/cli/lib/vcs';
+
 export interface LogConfig {
     vcs: {
         scopes?: string[];
         initialCommit?: string;
     };
+    mtimes?: Partial<VcsServiceConfig['mtimes']>;
     authors?: {
         ignore?: string[];
     };
@@ -12,7 +15,7 @@ export interface LogConfig {
 }
 
 export type Config = {
-    mtimes: {enabled: true};
+    mtimes: VcsServiceConfig['mtimes'];
     authors: {
         enabled: true;
         ignore?: string[];

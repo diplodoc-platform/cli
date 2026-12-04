@@ -1292,6 +1292,67 @@ describe('Build command', () => {
 
     // describe('apply', () => {});
     describe('process', () => {
+        it('retries entry metadata before rendering after the first transfer fails', async () => {
+            const run = setupRun({rawAddMeta: true});
+            const build = new Build();
+            Object.assign(build, {run});
+            const file = normalizePath('page.md');
+
+            vi.spyOn(run.meta, 'add').mockImplementationOnce(() => {
+                throw new Error('Metadata transfer failed');
+            });
+            const deps = vi.spyOn(run.markdown, 'deps').mockResolvedValue([]);
+            const dump = vi.spyOn(run.entry, 'dump').mockImplementation(async () => {
+                expect(run.meta.get(file).noIndex).toBe(true);
+                return {
+                    path: file,
+                    info: {},
+                    toString: () => '# Page',
+                } as Awaited<ReturnType<Run['entry']['dump']>>;
+            });
+            run.write.mockResolvedValue(undefined);
+
+            await expect(
+                build.collectMTimePaths(file, {noIndex: true}, 0),
+            ).resolves.toBeUndefined();
+            expect(deps).not.toHaveBeenCalled();
+            await build.process(file, {noIndex: true}, 0);
+
+            expect(dump).toHaveBeenCalledExactlyOnceWith(file);
+        });
+
+        it('uses parsed leading-page metadata after preparing its modification time', async () => {
+            const run = setupRun({rawAddMeta: true});
+            const build = new Build();
+            Object.assign(build, {run});
+            const file = normalizePath('index.yaml');
+            const include = normalizePath('_includes/intro.md');
+            const sourcePath = normalizePath('published/index.yaml');
+            const includeSourcePath = normalizePath('shared/intro.md');
+            const incomingMeta = {title: 'TOC title'};
+
+            vi.spyOn(run.leading, 'load').mockImplementation(async () => {
+                run.meta.add(file, {title: 'Page title', vcsPath: sourcePath}, true);
+                run.meta.add(include, {vcsPath: includeSourcePath}, true);
+                return {title: 'Page title'};
+            });
+            vi.spyOn(run.leading, 'deps').mockResolvedValue([{path: include}, {path: include}]);
+            vi.spyOn(run.entry, 'dump').mockResolvedValue({
+                path: file,
+                info: {},
+                toString: () => 'title: Page title',
+            } as Awaited<ReturnType<Run['entry']['dump']>>);
+            vi.mocked(run.write).mockResolvedValue(undefined);
+
+            await expect(build.collectMTimePaths(file, incomingMeta, 0)).resolves.toEqual([
+                sourcePath,
+                includeSourcePath,
+            ]);
+            await build.process(file, incomingMeta, 0);
+
+            expect(run.meta.get(file)).toMatchObject({title: 'Page title', vcsPath: sourcePath});
+        });
+
         it('preserves cached page resources when receiving main-thread metadata', async () => {
             const run = setupRun({addResourcesMeta: true});
             const build = new Build();

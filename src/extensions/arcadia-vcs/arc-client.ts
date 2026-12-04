@@ -1,23 +1,35 @@
 import type {LogConfig} from './types';
 
-import {relative} from 'node:path';
+import {lstat} from 'node:fs/promises';
+import {isAbsolute, relative, resolve} from 'node:path';
 import {setTimeout} from 'node:timers/promises';
 import {ExecaError, execa} from 'execa';
 import {minimatch} from 'minimatch';
 
 import {memoize, normalizePath} from '@diplodoc/cli/lib/utils';
 
+import {MTimeLog, isUsefulPath, parsePathChange} from './mtime-log';
+
 const RETRY_DELAY_MS = 2000;
+const DEFAULT_MTIME_TIMEOUT_SECONDS = 30;
+// Node timers accept delays up to a signed 32-bit integer in milliseconds.
+const MAX_MTIME_TIMEOUT_SECONDS = Math.floor(0x7fff_ffff / 1000);
 
 export interface AuthorInfo {
     login: string;
     commit: string;
 }
 
+export type MTimeHistory = {
+    mtimes: Record<NormalizedPath, number>;
+} & ({timedOut: false} | {timedOut: true; knownPaths: Set<NormalizedPath>});
+
 export class ArcClient {
     private config: LogConfig;
 
     private root: AbsolutePath;
+
+    private repoRoot?: string;
 
     constructor(config: LogConfig, root: AbsolutePath) {
         this.config = config;
@@ -26,8 +38,7 @@ export class ArcClient {
 
     @memoize()
     async getBase() {
-        const root = await this.run('root');
-        return normalizePath(relative(root, this.root)) || ('.' as NormalizedPath);
+        return this.base(await this.getRoot());
     }
 
     async getContributors() {
@@ -47,9 +58,13 @@ export class ArcClient {
                     commit.paths,
                     result,
                     (prev) => {
-                        if (skip) return prev;
+                        if (skip) {
+                            return prev;
+                        }
                         const existing = prev || [];
-                        if (existing.some((e) => e.login === commit.login)) return existing;
+                        if (existing.some((e) => e.login === commit.login)) {
+                            return existing;
+                        }
                         return existing.concat({login: commit.login, commit: commit.sha});
                     },
                     {
@@ -88,24 +103,149 @@ export class ArcClient {
         return authors;
     }
 
-    async getMTimes() {
-        const base = await this.getBase();
-        const scopes = [base, ...(this.config.vcs.scopes || [])].map(normalizePath);
-
-        const result: Record<string, number> = {};
-
-        for (const scope of scopes) {
-            const commits = await this.parse(await this.log(scope));
-
-            for (const commit of commits) {
-                const unixtime = commit.unixtime;
-                followPaths(commit.paths, result, () => unixtime, {
-                    include: new Set(['A', 'D', 'M', 'R']),
-                });
-            }
+    async getMTimes(paths?: ReadonlySet<NormalizedPath>): Promise<MTimeHistory> {
+        const timeoutMs = mtimeTimeoutMs(this.config.mtimes?.timeoutSeconds);
+        const targets = paths && new Set([...paths].filter(isUsefulPath));
+        if (targets?.size === 0) {
+            return {mtimes: {}, timedOut: false};
         }
 
-        return result;
+        const deadline = performance.now() + timeoutMs;
+        const {initialCommit} = this.config.vcs;
+        try {
+            const cwd = await this.getRoot(remainingTime(deadline));
+            const base = this.base(cwd);
+            const range = initialCommit ? await this.mtimeRange(cwd, initialCommit, deadline) : [];
+            const scopes = [base, ...(this.config.vcs.scopes || []).map(normalizePath)].reverse();
+            const scopeTargets = targets && (await groupPathsByScope(cwd, base, scopes, targets));
+
+            // Historically, later scopes overwrite earlier ones regardless of commit dates.
+            // Process them in reverse so an effective change makes a pathname final.
+            const mtimes: MTimeHistory['mtimes'] = {};
+            const decided = new Set<NormalizedPath>();
+            for (const [index, scope] of scopes.entries()) {
+                const candidates = scopeTargets?.get(scopeKey(scope)) ?? targets;
+                const pending =
+                    candidates && new Set([...candidates].filter((path) => !decided.has(path)));
+                if (pending?.size === 0) {
+                    continue;
+                }
+
+                const {effects, timedOut} = await this.mtimeLog(
+                    cwd,
+                    [...range, scope],
+                    deadline,
+                    pending,
+                );
+                for (const [path, value] of effects) {
+                    if (!decided.has(path)) {
+                        decided.add(path);
+                        if (value !== null) {
+                            mtimes[path] = value;
+                        }
+                    }
+                }
+
+                if (timedOut) {
+                    return {
+                        mtimes,
+                        knownPaths:
+                            paths && targets
+                                ? findKnownPaths(
+                                      scopes.slice(index),
+                                      paths,
+                                      targets,
+                                      decided,
+                                      scopeTargets,
+                                  )
+                                : decided,
+                        timedOut,
+                    };
+                }
+            }
+            return {mtimes, timedOut: false};
+        } catch (error) {
+            if (isMTimeTimeout(error)) {
+                return {
+                    mtimes: {},
+                    knownPaths: new Set(paths && [...paths].filter((path) => !targets?.has(path))),
+                    timedOut: true,
+                };
+            }
+            throw error;
+        }
+    }
+
+    private async mtimeRange(cwd: string, initialCommit: string, deadline: number) {
+        const run = () => arc(cwd, ['log', '-n1', '--oneline'], remainingTime(deadline));
+        let record: string;
+        try {
+            record = await run();
+        } catch (error) {
+            if (!isArcDeadline(error) || deadline - performance.now() <= RETRY_DELAY_MS) {
+                throw error;
+            }
+            await setTimeout(RETRY_DELAY_MS);
+            record = await run();
+        }
+        const [commit] = record.split(' ');
+        return [`${commit}..${initialCommit}`];
+    }
+
+    private async mtimeLog(
+        cwd: string,
+        filters: string[],
+        deadline: number,
+        paths?: ReadonlySet<NormalizedPath>,
+    ) {
+        const read = async () => {
+            const log = new MTimeLog(this.config.vcs.initialCommit, paths);
+            const timeout = Math.ceil(deadline - performance.now());
+            if (timeout <= 0) {
+                return {effects: log.effects, timedOut: true, retry: false};
+            }
+
+            const stop = new AbortController();
+            const subprocess = execa('arc', ['log', '--name-status', ...filters], {
+                cwd,
+                buffer: {stdout: false},
+                cancelSignal: stop.signal,
+                forceKillAfterDelay: 500,
+                timeout,
+                reject: false,
+            });
+            for await (const line of subprocess) {
+                if (log.read(line)) {
+                    stop.abort();
+                    break;
+                }
+            }
+            const result = await subprocess;
+            if (!result.failed || (stop.signal.aborted && result.isCanceled)) {
+                log.finishCommit();
+                return {effects: log.effects, timedOut: false, retry: false};
+            }
+            if (isMTimeTimeout(result)) {
+                // The final record may be truncated. Retain only commits finished by a subsequent header.
+                return {effects: log.effects, timedOut: true, retry: isArcDeadline(result)};
+            }
+            throw result;
+        };
+
+        const first = await read();
+        if (first.retry && deadline - performance.now() > RETRY_DELAY_MS) {
+            await setTimeout(RETRY_DELAY_MS);
+            const retry = await read();
+            if (retry.timedOut) {
+                for (const [path, value] of first.effects) {
+                    if (!retry.effects.has(path)) {
+                        retry.effects.set(path, value);
+                    }
+                }
+            }
+            return retry;
+        }
+        return first;
     }
 
     private async parse(content: string) {
@@ -215,38 +355,137 @@ export class ArcClient {
     }
 
     private async run(...args: string[]) {
-        const cwd = await arc(this.root, 'root');
+        const cwd = await this.getRoot();
 
         try {
-            return await arc(cwd, ...args);
+            return await arc(cwd, args);
         } catch (error) {
-            if (
-                args[0] !== 'log' ||
-                !(error instanceof ExecaError) ||
-                !error.exitCode ||
-                !/DEADLINE_EXCEEDED/.test(error.stderr ?? '')
-            ) {
+            if (args[0] !== 'log' || !isArcDeadline(error)) {
                 throw error;
             }
 
             await setTimeout(RETRY_DELAY_MS);
-            return arc(cwd, ...args);
+            return arc(cwd, args);
         }
+    }
+
+    private async getRoot(timeout?: number) {
+        this.repoRoot ??= await arc(this.root, ['root'], timeout);
+        return this.repoRoot;
+    }
+
+    private base(cwd: string) {
+        return normalizePath(relative(cwd, this.root)) || ('.' as NormalizedPath);
     }
 }
 
 //
 
-async function arc(cwd: string, ...args: string[]) {
+async function arc(cwd: string, args: string[], timeout?: number) {
     // Arc may write diagnostics to stderr even on success (for example, dns:///).
     // Let execa reject failed commands based on their exit code.
     const {stdout} = await execa('arc', args, {
         cwd,
         buffer: true,
         maxBuffer: 1024 * 1024 * 64,
+        ...(timeout === undefined ? {} : {timeout, forceKillAfterDelay: 500}),
     });
 
     return stdout || '';
+}
+
+class MTimeTimeout extends Error {}
+
+function mtimeTimeoutMs(timeoutSeconds = DEFAULT_MTIME_TIMEOUT_SECONDS) {
+    if (
+        !Number.isInteger(timeoutSeconds) ||
+        timeoutSeconds < 1 ||
+        timeoutSeconds > MAX_MTIME_TIMEOUT_SECONDS
+    ) {
+        throw new Error(
+            `mtimes.timeoutSeconds must be an integer between 1 and ${MAX_MTIME_TIMEOUT_SECONDS}.`,
+        );
+    }
+    return timeoutSeconds * 1000;
+}
+
+function remainingTime(deadline: number) {
+    const remaining = Math.ceil(deadline - performance.now());
+    if (remaining <= 0) {
+        throw new MTimeTimeout();
+    }
+    return remaining;
+}
+
+function isMTimeTimeout(error: unknown) {
+    return (
+        error instanceof MTimeTimeout ||
+        (error instanceof ExecaError && error.timedOut) ||
+        isArcDeadline(error)
+    );
+}
+
+function isArcDeadline(error: unknown) {
+    return (
+        error instanceof ExecaError &&
+        Boolean(error.exitCode) &&
+        /\bDEADLINE_EXCEEDED\b/.test(error.stderr ?? '')
+    );
+}
+
+async function groupPathsByScope(
+    cwd: string,
+    base: NormalizedPath,
+    scopes: NormalizedPath[],
+    paths: ReadonlySet<NormalizedPath>,
+) {
+    const groups = new Map<NormalizedPath, NormalizedPath[]>();
+    await Promise.all(
+        [...new Set(scopes.map(scopeKey))].map(async (scope) => {
+            if (isAbsolute(scope) || scope === '..' || scope.startsWith('../')) {
+                return;
+            }
+
+            // Arc can resolve a staged file scope to its copy source. Restrict the target
+            // set only for known directories. Other scopes may return any of the targets.
+            const directory =
+                scope === base ||
+                (await lstat(resolve(cwd, scope)).catch(() => undefined))?.isDirectory();
+            if (directory) {
+                groups.set(scope, []);
+            }
+        }),
+    );
+
+    for (const path of paths) {
+        groups.get('.' as NormalizedPath)?.push(path);
+        for (let end = path.length; end > 0; end = path.lastIndexOf('/', end - 1)) {
+            groups.get(path.slice(0, end) as NormalizedPath)?.push(path);
+        }
+    }
+    return groups;
+}
+
+function scopeKey(scope: NormalizedPath) {
+    return isAbsolute(scope) ? scope : (scope.replace(/\/$/, '') as NormalizedPath);
+}
+
+function findKnownPaths(
+    scopes: NormalizedPath[],
+    paths: ReadonlySet<NormalizedPath>,
+    targets: ReadonlySet<NormalizedPath>,
+    decided: ReadonlySet<NormalizedPath>,
+    scopeTargets?: ReadonlyMap<NormalizedPath, NormalizedPath[]>,
+) {
+    const known = new Set(paths);
+    for (const scope of scopes) {
+        for (const path of scopeTargets?.get(scopeKey(scope)) ?? targets) {
+            if (!decided.has(path)) {
+                known.delete(path);
+            }
+        }
+    }
+    return known;
 }
 
 function followPaths<T>(
@@ -256,22 +495,11 @@ function followPaths<T>(
     opts?: {include?: Set<string>},
 ) {
     for (const rawLine of lines) {
-        const line = rawLine.trim();
-        // support both tabs and spaces between columns
-        // groups: 1) status, 2) from, 3) to (opt.)
-        const match = line.match(/^([ADMRT])\s+([^\s]+)(?:\s+([^\s]+))?$/);
-        if (!match) {
+        const change = parsePathChange(rawLine);
+        if (!change) {
             continue;
         }
-        const status = match[1];
-        const rawFrom = match[2];
-        const rawTo = match[3];
-        const from = normalizePath((rawFrom || '') as string);
-        const to = normalizePath((rawTo || '') as string);
-
-        if (!isUsefullPath(rawFrom) || (rawTo && !isUsefullPath(rawTo))) {
-            continue;
-        }
+        const {status, from, to} = change;
 
         if (opts?.include && !opts.include.has(status)) {
             continue;
@@ -292,10 +520,6 @@ function followPaths<T>(
             }
         }
     }
-}
-
-function isUsefullPath(path: string) {
-    return path && (path.endsWith('.md') || path.endsWith('.yaml'));
 }
 
 type ShouldAuthorBeIgnoredArgs = {

@@ -65,6 +65,8 @@ export {getHooks as getRedirectsHooks} from './services/redirects';
 
 const command = 'Build';
 
+type MTimeSyncData = Pick<VcsSyncData, 'mtimes' | 'mtimeKnownPaths'>;
+
 @withHooks
 @withConfigScope('build')
 @withConfigDefaults(buildConfigDefaults)
@@ -209,6 +211,8 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
      */
     private run!: Run;
 
+    private readonly entryMetaRetries = new Set<NormalizedPath>();
+
     apply(program?: BaseProgram) {
         getBaseHooks(this).RawConfig.tap('Build', validate);
         getBaseHooks(this).Config.tap({name: 'Build', stage: -1}, normalize);
@@ -271,17 +275,58 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
 
         await this.run.toc.init(paths);
 
-        const vcs = this.run.vcs.getData();
+        const {toc, vcs} = this.run;
+        const entries = toc.entries;
+        const needsMTimePaths = !this.config.watch && vcs.needsMTimePaths();
+        const forEachEntry = (
+            process: (entry: NormalizedPath, workerIndex?: number) => Promise<void>,
+        ) =>
+            needsMTimePaths
+                ? threads.concurrentlyWithAffinity(entries, PAGE_PROCESS_CONCURRENCY, process)
+                : this.concurrently(entries, (entry) => process(entry));
+
+        if (!needsMTimePaths) {
+            await vcs.prepareMTimes();
+        }
 
         console.log('Sync project data');
-        await this.sync(this.run.toc.relations, vcs);
+        await this.sync(toc.relations, vcs.getData());
 
-        await this.concurrently(this.run.toc.tocs, this.processToc);
+        if (needsMTimePaths) {
+            const sourcePaths = new Set<NormalizedPath>();
+            let complete = true;
+            await forEachEntry(async (entry, workerIndex) => {
+                if (!this.shouldProcessEntry(entry)) {
+                    return;
+                }
+
+                const paths = await this.collectMTimePaths(
+                    entry,
+                    this.run.meta.get(entry),
+                    workerIndex,
+                );
+                if (!paths) {
+                    complete = false;
+                    return;
+                }
+
+                for (const path of paths) {
+                    sourcePaths.add(path);
+                }
+            });
+            // A page can still render when dependency discovery fails. Search the full
+            // configured history in that case so its sources can still get dates.
+            await vcs.prepareMTimes(complete ? sourcePaths : undefined);
+            const {mtimes, mtimeKnownPaths} = vcs.getData();
+            await this.syncMTimes({mtimes, mtimeKnownPaths});
+        }
+
+        await this.concurrently(toc.tocs, this.processToc);
 
         console.log('Process project files');
-        await this.concurrently(this.run.toc.entries, async (entry) => {
+        await forEachEntry(async (entry, workerIndex) => {
             try {
-                await this.processEntry(entry);
+                await this.processEntry(entry, workerIndex);
             } catch (error) {
                 if (own<string>(error, 'code') && error.code === 'ENOENT') {
                     const path = normalizePath(relative(this.run.input, error.path));
@@ -320,17 +365,22 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
         this.run.toc.relations.consume(tocs);
     }
 
+    @threads.multicast('build.syncMTimes')
+    async syncMTimes(mtimes: MTimeSyncData) {
+        const {vcs} = this.run;
+        vcs.setData({...vcs.getData(), ...mtimes});
+    }
+
     @bounded async processToc(raw: Toc) {
         const toc = await this.run.toc.dump(raw.path, raw);
 
         await this.run.write(join(this.run.output, toc.path), toc.toString(), true);
     }
 
-    @bounded async processEntry(entry: NormalizedPath) {
+    @bounded async processEntry(entry: NormalizedPath, workerIndex?: number) {
         const {outputFormat} = this.config;
 
-        const agentOnly = this.run.toc.audience(entry) === 'agent';
-        if (agentOnly && outputFormat === OutputFormat.html) {
+        if (!this.shouldProcessEntry(entry)) {
             return;
         }
 
@@ -341,7 +391,7 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
 
         const meta = this.run.meta.get(entry);
 
-        const info = await this.process(entry, meta);
+        const info = await this.process(entry, meta, workerIndex);
 
         this.run.vars.relations.consume(info.varsGraph);
         this.run.entry.relations.consume(info.entryGraph);
@@ -352,19 +402,60 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
         this.run.logger.info(`${time}: Processing finished:`, entry);
     }
 
-    @threads.threaded('build.process')
-    async process(file: NormalizedPath, meta: Meta): Promise<EntryInfo> {
-        return this.run.markdown.withContext(file, () => this.processInContext(file, meta));
+    @threads.threaded('build.collectMTimePaths', 2)
+    async collectMTimePaths(file: NormalizedPath, meta: Meta, _workerIndex?: number) {
+        try {
+            this.mergeEntryMeta(file, meta);
+        } catch {
+            // Retry on the same worker during rendering, where page errors are reported.
+            this.entryMetaRetries.add(file);
+            return undefined;
+        }
+
+        try {
+            return await this.run.markdown.withContext(file, async () => {
+                const {leading, markdown, vcs} = this.run;
+                const isLeading = file.endsWith('.yaml');
+                if (isLeading) {
+                    await leading.load(file);
+                }
+                const deps = await (isLeading ? leading : markdown).deps(file);
+                return vcs.resolveMTimePaths([...new Set([file, ...deps.map(({path}) => path)])]);
+            });
+        } catch {
+            // The normal rendering pass still handles and reports any page errors.
+            return undefined;
+        }
     }
 
-    private async processInContext(file: NormalizedPath, meta: Meta): Promise<EntryInfo> {
+    @threads.threaded('build.process', 2)
+    async process(file: NormalizedPath, meta: Meta, workerIndex?: number): Promise<EntryInfo> {
+        return this.run.markdown.withContext(file, () => {
+            // Reuse a successful transfer on the assigned worker to preserve parsed
+            // metadata in rawAddMeta mode.
+            if (workerIndex === undefined || this.entryMetaRetries.has(file)) {
+                this.mergeEntryMeta(file, meta);
+                this.entryMetaRetries.delete(file);
+            }
+            return this.processInContext(file);
+        });
+    }
+
+    private shouldProcessEntry(entry: NormalizedPath) {
+        const agentOnly = this.run.toc.audience(entry) === 'agent';
+        return !agentOnly || this.config.outputFormat !== OutputFormat.html;
+    }
+
+    private mergeEntryMeta(file: NormalizedPath, meta: Meta) {
         if (this.run.meta.get(file) !== meta) {
             // Merge by default; keep the previous replacement behavior in rawAddMeta mode.
             // Without isRaw=true, that mode would ignore the incoming metadata.
             this.run.meta.add(file, meta, true);
             this.run.meta.addResources(file, meta);
         }
+    }
 
+    private async processInContext(file: NormalizedPath): Promise<EntryInfo> {
         const result = await this.run.entry.dump(file);
 
         await this.run.write(join(this.run.output, result.path), result.toString(), true);

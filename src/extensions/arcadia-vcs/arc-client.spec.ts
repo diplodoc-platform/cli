@@ -1,11 +1,14 @@
 import type {LogConfig} from './types';
 import type * as ExecaModule from 'execa';
 
+import {resolve} from 'node:path';
 import {setTimeout} from 'node:timers/promises';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {when} from 'vitest-when';
 import {ExecaError, execa} from 'execa';
 import {dedent} from 'ts-dedent';
+
+import {normalizePath} from '@diplodoc/cli/lib/utils';
 
 import {ArcClient} from './arc-client';
 
@@ -23,9 +26,44 @@ vi.mock('node:timers/promises', () => ({setTimeout: vi.fn().mockResolvedValue(un
 
 // Helper functions for data preparation
 function createClientWithSampleData(sample: string, config: LogConfig = {vcs: {}}) {
-    vi.mocked(execa).mockResolvedValue({stdout: sample} as Result);
+    vi.mocked(execa).mockImplementation(((_command: string, args: string[], options?: object) => {
+        if (args[0] === 'root') {
+            return Promise.resolve({stdout: baseDir});
+        }
+        if (options && 'cancelSignal' in options) {
+            return stream(sample);
+        }
+        return Promise.resolve({stdout: sample});
+    }) as typeof execa);
     return new ArcClient(config, baseDir);
 }
+
+function stream(output: string, result: object = {failed: false}, readLine = vi.fn()) {
+    return Object.assign(Promise.resolve(result), {
+        async *[Symbol.asyncIterator]() {
+            for (const line of output.split('\n')) {
+                readLine(line);
+                yield line;
+            }
+        },
+    });
+}
+
+function fakeLogError(stderr: string) {
+    return Object.assign(new ExecaError(), {exitCode: 1, failed: true, stderr});
+}
+
+function mockMTimeLogs(log: (args: string[], options: ExecaModule.Options) => unknown) {
+    const root = resolve(baseDir, '../../..');
+    vi.mocked(execa).mockImplementation(((
+        _command: string,
+        args: string[],
+        options: ExecaModule.Options,
+    ) =>
+        args[0] === 'root' ? Promise.resolve({stdout: root}) : log(args, options)) as typeof execa);
+}
+
+const knownPaths = (...paths: string[]) => new Set(paths.map(normalizePath));
 
 // Common test data
 const BASIC_COMMIT_SAMPLE = dedent`
@@ -175,21 +213,18 @@ const DELETE_WITH_INITIAL_COMMIT_SAMPLE = dedent`
 
 `;
 
-function arc(args: string[], options?: object) {
+function arc(args: string[], options: object = expect.anything()) {
     const mocked = vi.mocked(execa);
-    if (options) {
-        // @ts-ignore
-        return when(mocked).calledWith('arc', args, options);
-    } else {
-        // @ts-ignore
-        return when(mocked).calledWith('arc', args);
-    }
+    // @ts-ignore
+    return when(mocked).calledWith('arc', args, options);
 }
 
 describe('ArcClient', () => {
     afterEach(() => {
         vi.resetModules();
-        vi.clearAllMocks();
+        vi.resetAllMocks();
+        vi.restoreAllMocks();
+        vi.mocked(setTimeout).mockResolvedValue(undefined);
     });
 
     it('should keep successful output when arc writes to stderr', async () => {
@@ -214,53 +249,206 @@ describe('ArcClient', () => {
     });
 
     it('should retry a timed out log once and discard its partial output', async () => {
-        const error = Object.assign(new ExecaError(), {
-            exitCode: 1,
-            stderr: 'Error in grpc call code = DEADLINE_EXCEEDED',
-            stdout: MULTIPLE_COMMITS_SAMPLE,
-        });
+        const error = fakeLogError('Error in grpc call code = DEADLINE_EXCEEDED');
         const log = vi
             .fn()
-            .mockRejectedValueOnce(error)
-            .mockResolvedValue({stdout: BASIC_COMMIT_SAMPLE});
-        vi.mocked(execa).mockImplementation(((_command: string, args: string[]) =>
-            args[0] === 'root' ? Promise.resolve({stdout: baseDir}) : log()) as typeof execa);
-        const client = new ArcClient({vcs: {}}, baseDir);
+            .mockReturnValueOnce(stream(MULTIPLE_COMMITS_SAMPLE, error))
+            .mockReturnValue(stream(BASIC_COMMIT_SAMPLE));
+        mockMTimeLogs(log);
+        const client = new ArcClient({vcs: {}}, resolve(baseDir, '../../..'));
 
-        expect(await client.getMTimes()).toEqual({'file1.md': 1735689600});
+        expect(await client.getMTimes()).toEqual({
+            mtimes: {'file1.md': 1735689600},
+            timedOut: false,
+        });
         expect(log).toHaveBeenCalledTimes(2);
         expect(setTimeout).toHaveBeenCalledWith(2000);
     });
 
-    it('should propagate the second log timeout without another retry', async () => {
-        const error = Object.assign(new ExecaError(), {
-            exitCode: 1,
-            stderr: 'DEADLINE_EXCEEDED',
+    it('should keep confirmed paths across scopes when a full history search times out', async () => {
+        const completed = 'src/completed.md';
+        const deleted = 'src/deleted.md';
+        const partial = 'tests/partial.md';
+        const interrupted = 'tests/interrupted.md';
+        const timeout = Object.assign(new ExecaError(), {failed: true, timedOut: true});
+        const log = vi.fn((args: string[]) => {
+            if (args.at(-1) === 'src') {
+                return stream(
+                    `commit complete\ndate: 2025-01-01T00:00:00Z\n\nM ${completed}\nD ${deleted}`,
+                );
+            }
+            return stream(
+                `commit complete\ndate: 2025-01-03T00:00:00Z\n\nM ${partial}\ncommit interrupted\ndate: 2025-01-02T00:00:00Z\n\nM ${interrupted}`,
+                timeout,
+            );
         });
-        const log = vi.fn().mockRejectedValue(error);
-        vi.mocked(execa).mockImplementation(((_command: string, args: string[]) =>
-            args[0] === 'root' ? Promise.resolve({stdout: baseDir}) : log()) as typeof execa);
-        const client = new ArcClient({vcs: {}}, baseDir);
+        mockMTimeLogs(log);
+        const client = new ArcClient({vcs: {scopes: ['tests', 'src']}}, baseDir);
 
-        await expect(client.getMTimes()).rejects.toBe(error);
-        expect(log).toHaveBeenCalledTimes(2);
-        expect(setTimeout).toHaveBeenCalledTimes(1);
+        await expect(client.getMTimes()).resolves.toEqual({
+            mtimes: {[completed]: 1735689600, [partial]: 1735862400},
+            knownPaths: knownPaths(completed, deleted, partial),
+            timedOut: true,
+        });
+        expect(log.mock.calls.map(([args]) => args.at(-1))).toEqual(['src', 'tests']);
     });
 
     it('should not retry other log errors', async () => {
-        const error = Object.assign(new ExecaError(), {
-            exitCode: 1,
-            stderr: 'PERMISSION_DENIED',
-        });
-        const log = vi.fn().mockRejectedValue(error);
-        vi.mocked(execa).mockImplementation(((_command: string, args: string[]) =>
-            args[0] === 'root' ? Promise.resolve({stdout: baseDir}) : log()) as typeof execa);
-        const client = new ArcClient({vcs: {}}, baseDir);
+        const error = fakeLogError('PERMISSION_DENIED');
+        const log = vi.fn().mockReturnValue(stream('', error));
+        mockMTimeLogs(log);
+        const client = new ArcClient({vcs: {}}, resolve(baseDir, '../../..'));
 
         await expect(client.getMTimes()).rejects.toBe(error);
         expect(log).toHaveBeenCalledTimes(1);
         expect(setTimeout).not.toHaveBeenCalled();
     });
+
+    it('should stop only after the complete commit that resolves the requested paths', async () => {
+        const log = dedent`
+            commit copy_info_only
+            date: 2025-01-04T00:00:00Z
+
+                Change recorded copy source without changing content
+
+            commit latest_edit
+            date: 2025-01-03T00:00:00Z
+
+            D page.md
+            A page.md
+            R old.yaml new.yaml
+
+            commit older
+            date: 2025-01-02T00:00:00Z
+
+            M unrelated.md
+        `;
+        const readLine = vi.fn();
+        const child = vi.fn().mockReturnValue(stream(log, {failed: false}, readLine));
+        mockMTimeLogs(child);
+        const client = new ArcClient({vcs: {}}, resolve(baseDir, '../../..'));
+
+        await expect(
+            client.getMTimes(knownPaths('page.md', 'old.yaml', 'new.yaml')),
+        ).resolves.toEqual({
+            mtimes: {'page.md': 1735862400, 'new.yaml': 1735862400},
+            timedOut: false,
+        });
+        const [[args, options]] = child.mock.calls;
+        expect(args).toEqual(['log', '--name-status', '.']);
+        expect(options.cancelSignal.aborted).toBe(true);
+        expect(readLine).toHaveBeenLastCalledWith('commit older');
+    });
+
+    it('should honor scope precedence and skip unrelated directories', async () => {
+        const page = 'src/extensions/arcadia-vcs/page.md';
+        const fallback = 'src/extensions/arcadia-vcs/fallback.md';
+        const child = vi.fn((args: string[]) => {
+            if (args.at(-1) === 'src') {
+                return stream(`commit old\ndate: 2025-01-01T00:00:00Z\n\nM ${page}`);
+            }
+            return stream(`commit new\ndate: 2025-01-03T00:00:00Z\n\nM ${page}\nM ${fallback}`);
+        });
+        mockMTimeLogs(child);
+        const client = new ArcClient({vcs: {scopes: ['src', 'tests']}}, baseDir);
+
+        await expect(client.getMTimes(knownPaths(page, fallback))).resolves.toEqual({
+            mtimes: {[page]: 1735689600, [fallback]: 1735862400},
+            timedOut: false,
+        });
+        expect(child.mock.calls.map(([args]) => args.at(-1))).toEqual([
+            'src',
+            'src/extensions/arcadia-vcs',
+        ]);
+    });
+
+    it('should keep committed dates and distinguish an unfinished command from absence', async () => {
+        const log = dedent`
+            commit completed
+            date: 2025-01-03T00:00:00Z
+
+            M src/extensions/arcadia-vcs/page.md
+            D src/extensions/arcadia-vcs/deleted.md
+
+            commit interrupted
+            date: 2025-01-02T00:00:00Z
+
+            M src/extensions/arcadia-vcs/incomplete.md
+        `;
+        const child = vi.fn().mockReturnValue(
+            stream(
+                log,
+                Object.assign(new ExecaError(), {
+                    failed: true,
+                    timedOut: true,
+                }),
+            ),
+        );
+        mockMTimeLogs(child);
+        const client = new ArcClient({vcs: {}}, baseDir);
+
+        await expect(
+            client.getMTimes(
+                knownPaths(
+                    'src/extensions/arcadia-vcs/page.md',
+                    'src/extensions/arcadia-vcs/incomplete.md',
+                    'src/extensions/arcadia-vcs/deleted.md',
+                    'outside/known-absent.md',
+                ),
+            ),
+        ).resolves.toEqual({
+            mtimes: {'src/extensions/arcadia-vcs/page.md': 1735862400},
+            knownPaths: knownPaths(
+                'src/extensions/arcadia-vcs/page.md',
+                'src/extensions/arcadia-vcs/deleted.md',
+                'outside/known-absent.md',
+            ),
+            timedOut: true,
+        });
+        expect(child).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['default', undefined, 30_000],
+        ['configured', {timeoutSeconds: 90}, 90_000],
+    ] as const)(
+        'should share the %s time limit across directory logs',
+        async (_, mtimes, budget) => {
+            let now = 0;
+            vi.spyOn(performance, 'now').mockImplementation(() => now);
+            const child = vi.fn((args: string[]) => {
+                if (args.at(-1) === 'src') {
+                    now = 20_000;
+                }
+                return stream('');
+            });
+            mockMTimeLogs(child);
+            const client = new ArcClient({vcs: {scopes: ['src']}, mtimes}, baseDir);
+
+            await client.getMTimes(knownPaths('src/extensions/arcadia-vcs/page.md'));
+
+            const calls = vi.mocked(execa).mock.calls as unknown as [
+                string,
+                string[],
+                ExecaModule.Options,
+            ][];
+            const options = calls.map(([, , options]) => options);
+            expect(options.map((item) => item?.timeout)).toEqual([budget, budget, budget - 20_000]);
+        },
+    );
+
+    it.each([0, -1, 1.5, '30', null, 2_147_484])(
+        'should reject invalid mtime timeout %s before reading history',
+        async (timeoutSeconds) => {
+            const client = new ArcClient(
+                {vcs: {}, mtimes: {timeoutSeconds: timeoutSeconds as number}},
+                baseDir,
+            );
+
+            await expect(client.getMTimes()).rejects.toThrow('mtimes.timeoutSeconds');
+            expect(execa).not.toHaveBeenCalled();
+        },
+    );
 
     it('should parse authors from arc CLI', async () => {
         const client = createClientWithSampleData(BASIC_COMMIT_SAMPLE);
@@ -291,7 +479,7 @@ describe('ArcClient', () => {
     it('should parse mtimes as unix timestamps', async () => {
         const client = createClientWithSampleData(BASIC_COMMIT_SAMPLE);
 
-        const mtimes = await client.getMTimes();
+        const {mtimes} = await client.getMTimes();
         expect(mtimes).toEqual({
             'file1.md': Math.floor(new Date('2025-01-01T00:00:00Z').getTime() / 1000),
         });
@@ -415,11 +603,11 @@ describe('ArcClient', () => {
             vcs: {initialCommit: 'commit2'},
         });
 
-        const mtimes = await client.getMTimes();
+        const {mtimes} = await client.getMTimes();
 
         // Modification time should be from commit3 (last commit in limited history)
         const expectedTime = Math.floor(new Date('2025-01-03T00:00:00Z').getTime() / 1000);
-        expect(mtimes['file1.md']).toBe(expectedTime);
+        expect(mtimes[normalizePath('file1.md')]).toBe(expectedTime);
     });
 
     it('should handle initialCommit with partial commit hash', async () => {
@@ -490,7 +678,7 @@ describe('ArcClient', () => {
 
         const authors = await client.getAuthors();
         const contributors = await client.getContributors();
-        const mtimes = await client.getMTimes();
+        const {mtimes} = await client.getMTimes();
 
         expect(authors).toEqual({});
         expect(contributors).toEqual({});
