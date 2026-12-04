@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.73.1](https://github.com/diplodoc-platform/cli/compare/v5.73.0...v5.73.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **cli:** skip commit date for manual updatedAt ([90c5296](https://github.com/diplodoc-platform/cli/commit/90c52964bddc38ee0089f8677f90bfacb7f26796))
+* **deps:** Update @diplodoc/client@5.15.1 ([a1783b7](https://github.com/diplodoc-platform/cli/commit/a1783b7133a5de4dbf968cc794938fd40ce3f79d))
+* **deps:** Update @diplodoc/translation@2.0.1 ([#2491](https://github.com/diplodoc-platform/cli/issues/2491)) ([2c8ac6a](https://github.com/diplodoc-platform/cli/commit/2c8ac6a15a640889a0d236ceea16ce140c735979))
+* **vcs:** bound Arc modification history lookup ([9e8e6c8](https://github.com/diplodoc-platform/cli/commit/9e8e6c8576938bb7b1b70c8c1feedec76a4a2da3))
+
 ## [5.73.0](https://github.com/diplodoc-platform/cli/compare/v5.72.0...v5.73.0) (2026-12-03)
 
 
