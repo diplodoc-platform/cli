@@ -257,6 +257,32 @@ describe('Markdown loader', () => {
             ]);
         });
 
+        it.each([':::note {type=info}', ':::cut [Title]', ':::visibility agent'])(
+            'keeps table links inside %s and real links after it',
+            async (directive) => {
+                const content = [
+                    directive,
+                    '#|',
+                    '||',
+                    '[Download](before.txt) |```md',
+                    '[Example](literal.txt)',
+                    '``` | [Download](after.txt) ||',
+                    '|#',
+                    ':::',
+                    '',
+                    '[Download](outside.txt)',
+                ].join('\n');
+                const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                    'before.txt',
+                    'after.txt',
+                    'outside.txt',
+                ]);
+            },
+        );
+
         it('ignores a link in a fence prompt when merging SVG', async () => {
             const content = [
                 '```bash prompt="[Example](literal.txt)"',
