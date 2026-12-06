@@ -20,6 +20,16 @@ describe('literal code protection', () => {
         ).toBe(`Add ${code} to the cell.`);
     });
 
+    it('protects a lone backtick attached to an identifier in extracted prose', () => {
+        const source = 'Use the `itemKey parameter.';
+        const masked = maskLiteralCode(source);
+        expect(masked).not.toContain('itemKey');
+        expect(unmaskLiteralCode(source, masked.replace('parameter', 'field'))).toBe(
+            source.replace('parameter', 'field'),
+        );
+        expect(maskLiteralCode('Keep `two words` as written')).toBe('Keep `two words` as written');
+    });
+
     it('does not guess the content of code crossing unit boundaries', () => {
         const partial = '<x ctype="code_close" equiv-text="`" id="x-2"/> код-цвета';
         expect(maskLiteralCode(partial)).toBe(partial);

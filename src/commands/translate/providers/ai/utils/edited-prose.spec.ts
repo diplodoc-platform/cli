@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 
-import {hasCopiedEdit} from './edited-prose';
+import {hasCopiedEdit, hasResidualSourceProse} from './edited-prose';
 import {untranslatedMarker} from './script';
 
 describe('untranslated source edits', () => {
@@ -68,5 +68,53 @@ describe('untranslated source edits', () => {
                 untranslatedMarker('en', 'fr'),
             ),
         ).toBe(false);
+    });
+});
+
+describe('copied source-language clauses', () => {
+    const source = 'Затем проверьте результат.';
+    const marker = untranslatedMarker('ru', 'zh');
+
+    it('recognizes copied prose alongside text in the target language', () => {
+        expect(
+            hasResidualSourceProse(source, '打开文件。 Затем проверьте результат.', marker, []),
+        ).toBe(true);
+    });
+
+    it('recognizes an ordinary lowercase source word next to a protected literal', () => {
+        expect(
+            hasResidualSourceProse(
+                'для `PLAN` укажите дату',
+                'для `PLAN` enter a date',
+                marker,
+                [],
+            ),
+        ).toBe(true);
+        expect(
+            hasResidualSourceProse(
+                'для `PLAN` укажите дату',
+                'Enter a date for `PLAN`',
+                marker,
+                [],
+            ),
+        ).toBe(false);
+    });
+
+    it('allows number masks and technical abbreviations, and catches inflected words touching target prose', () => {
+        expect(
+            hasResidualSourceProse('Код: ХХХ/ХХ/ХХХ, ЭТрН', '格式: ХХХ/ХХ/ХХХ, ЭТрН', marker, []),
+        ).toBe(false);
+        expect(hasResidualSourceProse('Значение шага', '设置的шаг或数量', marker, [])).toBe(true);
+        expect(hasResidualSourceProse('Ответ при успехе', 'Ответ 200 表示成功', marker, [])).toBe(
+            true,
+        );
+    });
+
+    it('accepts glossary spellings, protected code, and pairs sharing a script', () => {
+        expect(hasResidualSourceProse(source, source, marker, [source])).toBe(false);
+        expect(hasResidualSourceProse(source, '`' + source + '`', marker, [])).toBe(false);
+        expect(hasResidualSourceProse(source, source, untranslatedMarker('ru', 'uk'), [])).toBe(
+            false,
+        );
     });
 });
