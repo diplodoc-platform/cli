@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.73.2](https://github.com/diplodoc-platform/cli/compare/v5.73.1...v5.73.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* fixed pdf links ([#2494](https://github.com/diplodoc-platform/cli/issues/2494)) ([d1810e5](https://github.com/diplodoc-platform/cli/commit/d1810e5e3ef311d62fb84fc46aa28edf4e271db9))
+* **translate:** preserve protected OpenAPI wording and date notation ([#2492](https://github.com/diplodoc-platform/cli/issues/2492)) ([1b7a27a](https://github.com/diplodoc-platform/cli/commit/1b7a27a97568a6f54cad0d16dacff6bf46481a7e))
+* **translate:** recover source wording around protected literals ([#2496](https://github.com/diplodoc-platform/cli/issues/2496)) ([e507f7e](https://github.com/diplodoc-platform/cli/commit/e507f7ecbcaabd571223b3a68af5a4a9add290a9))
+
 ## [5.73.1](https://github.com/diplodoc-platform/cli/compare/v5.73.0...v5.73.1) (2026-12-04)
 
 
