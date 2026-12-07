@@ -293,6 +293,17 @@ describe('PDF Page Utils', () => {
             );
         });
 
+        it.each([
+            ['ru/share/shared-disks', 'ru/share/shared-disks.md', '#ru_share_shared-disks'],
+            ['ru/share/share/disks.html', 'ru/share/disks.md', '#ru_share_disks'],
+        ])('should resolve %s using %s', (href, entry, expected) => {
+            const link = parse(`<a href="${href}">Article</a>`);
+
+            replacePdfLink(link, [entry]);
+
+            expect(link.querySelector('a')?.getAttribute('href')).toBe(expected);
+        });
+
         it('should ignore anchors and external links', () => {
             const entries = ['page1.md', 'page2.md', 'page3.html', 'page4.md'];
 
