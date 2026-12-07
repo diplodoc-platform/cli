@@ -1,7 +1,7 @@
 import type {BuildConfig, Langs} from '.';
 import type {AssetInfo, IncludeInfo} from '~/core/markdown';
 import type {Alternate} from '~/core/meta';
-import type {DocumentEnv, Lang} from '@diplodoc/transform/types';
+import type {DocumentEnv, Lang, ParsedDocument} from '@diplodoc/transform/types';
 
 import {createHash} from 'node:crypto';
 import {basename, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
@@ -9,7 +9,7 @@ import {uniq} from 'lodash';
 import {yfmlint} from '@diplodoc/yfmlint';
 import transformer from '@diplodoc/transform/parser';
 import {getPublicPath} from '@diplodoc/transform/utils/fs';
-import {createIDGeneratorByStrategy} from '@diplodoc/utils';
+import {createIDGeneratorByStrategy, parseHref} from '@diplodoc/utils';
 
 import {configPath} from '~/core/config';
 import {ASSETS_FOLDER, YFM_CONFIG_FILENAME} from '~/constants';
@@ -20,7 +20,18 @@ import {TocService} from '~/core/toc';
 import {VcsService} from '~/core/vcs';
 import {LeadingService} from '~/core/leading';
 import {MarkdownService} from '~/core/markdown';
-import {all, bounded, get, langFromPath, memoize, normalizePath, setExt, zip} from '~/core/utils';
+import {
+    all,
+    bounded,
+    fs,
+    get,
+    isExternalHref,
+    langFromPath,
+    memoize,
+    normalizePath,
+    setExt,
+    zip,
+} from '~/core/utils';
 
 import {highlighter} from '../../core/markdown/highlighter';
 
@@ -33,6 +44,7 @@ import {extractIncludedBlocks} from './extract-included';
 import {getLocalAnchorRuleConfig, lintWithLocalAnchors} from './lint';
 import {findAgentPageLinks} from './page-audience-links';
 import {getPageLinkPlugins} from './features/output-html/utils';
+import imageSources, {getImageSources} from './features/output-html/plugins/image-sources';
 import {HIGHLIGHT_STYLES_ROOT} from './features/themer/constants';
 import {configureTransform} from './transform-configuration';
 import {inspectMergeSourceSyntax} from './footnote-inspection';
@@ -97,6 +109,8 @@ export class Run extends BaseRun<BuildConfig> {
 
     private readonly agentPageLinks = new WeakMap<object, ReadonlySet<NormalizedPath>>();
 
+    private readonly missingImages = new WeakMap<DocumentEnv, ReadonlySet<string>>();
+
     private entriesCache?: {index: ReadonlySet<NormalizedPath>; paths: NormalizedPath[]};
 
     private readonly titlesCache = new Map<NormalizedPath, Promise<Hash<string>>>();
@@ -106,6 +120,8 @@ export class Run extends BaseRun<BuildConfig> {
     private seenPageDeprecations?: Set<string>;
 
     private readonly pageLog: typeof this.logger;
+
+    private readonly mode: 'build' | 'content';
 
     get configPath() {
         return this.config[configPath] || join(this.config.input, YFM_CONFIG_FILENAME);
@@ -123,8 +139,13 @@ export class Run extends BaseRun<BuildConfig> {
         return require(join(__dirname, 'manifest.json')) as Manifest;
     }
 
-    constructor(config: BuildConfig, sendPageDeprecation?: (message: string) => void) {
+    constructor(
+        config: BuildConfig,
+        sendPageDeprecation?: (message: string) => void,
+        mode: 'build' | 'content' = 'build',
+    ) {
         super(config);
+        this.mode = mode;
         this.pageLog = createPageLogger(
             this.logger,
             sendPageDeprecation ?? ((message) => this.reportPageDeprecation(message)),
@@ -340,6 +361,9 @@ export class Run extends BaseRun<BuildConfig> {
             if (reportErrors) {
                 this.reportAgentPageLinks(file, this.agentPageLinks.get(cached[1]));
             }
+            if (options.pageDiagnostics) {
+                this.reportMissingImages(this.missingImages.get(cached[1]));
+            }
             if (anchorIds) {
                 collectAnchorIds(cached[0], anchorIds);
             }
@@ -347,9 +371,20 @@ export class Run extends BaseRun<BuildConfig> {
             return cached;
         }
 
-        const parser = transformer(configureTransform(transformOptions));
-
+        const collectImageSources = forAnchors || Boolean(options.pageDiagnostics);
+        const {plugins} = transformOptions;
+        const parser = transformer(
+            configureTransform({
+                ...transformOptions,
+                plugins: collectImageSources ? [...plugins, imageSources] : plugins,
+            }),
+        );
         const document = parser.parseDocument(source);
+
+        if (collectImageSources) {
+            this.collectMissingImages(document, forAnchors);
+        }
+
         if ((reportErrors || forAnchors) && this.toc.audience(file) !== 'agent') {
             const targets = findAgentPageLinks(document.tokens, (path) => this.toc.audience(path));
             this.agentPageLinks.set(document.env, targets);
@@ -422,7 +457,25 @@ export class Run extends BaseRun<BuildConfig> {
         const titles = uniq([file].concat(assets.filter(needAutotitle).map(get('path'))));
         const assetsRemap = await remap(assets.map(get('path')), async (path) => {
             if (path?.endsWith('.svg')) {
-                return this.read(normalizePath(join(this.input, path)) as AbsolutePath);
+                try {
+                    return await this.read(normalizePath(join(this.input, path)) as AbsolutePath);
+                } catch (error) {
+                    if (
+                        this.config.outputFormat === 'html' &&
+                        this.mode === 'build' &&
+                        error instanceof Error &&
+                        'code' in error &&
+                        (error.code === 'ENOENT' ||
+                            error.code === 'ENOTDIR' ||
+                            error.code === 'EISDIR') &&
+                        !isOnlyLinkedSvg(path, assets)
+                    ) {
+                        // The HTML image plugin reports this at the image's source location.
+                        return null;
+                    }
+
+                    throw error;
+                }
             } else {
                 return true;
             }
@@ -480,6 +533,10 @@ export class Run extends BaseRun<BuildConfig> {
             codeLineWrapping: this.config.codeLineWrapping ?? true,
             rawContent: (path: string): string => {
                 const asset = assets[path];
+                if (asset === null) {
+                    return '';
+                }
+
                 if (typeof asset !== 'string') {
                     throw new Error('Asset not found');
                 }
@@ -489,6 +546,61 @@ export class Run extends BaseRun<BuildConfig> {
             calcPath: (root: string, path: string) => normalizePath(join(dirname(root), path)),
             replaceImageSrc: (_state: unknown, _root: string, file: string) => file,
         };
+    }
+
+    private collectMissingImages(document: ParsedDocument, forAnchors: boolean) {
+        const errors = new Set<string>();
+        for (const {file, line, src} of getImageSources(document.tokens)) {
+            const message = this.missingImageMessage(file, line, src);
+            if (message) {
+                errors.add(message);
+            }
+        }
+
+        if (forAnchors) {
+            if (errors.size) {
+                this.missingImages.set(document.env, errors);
+            }
+        } else {
+            this.reportMissingImages(errors);
+        }
+    }
+
+    private missingImageMessage(file: NormalizedPath, line: number, src: string) {
+        if (isExternalHref(src) || isAbsolute(src)) {
+            return;
+        }
+
+        const {pathname} = parseHref(src);
+        if (!pathname) {
+            return;
+        }
+
+        let imagePath = pathname;
+        try {
+            imagePath = decodeURIComponent(pathname);
+        } catch {
+            // Keep a literal percent sign in a malformed escape.
+        }
+
+        const target = normalizePath(join(dirname(file), imagePath));
+        if (
+            !target.includes('\0') &&
+            target !== '..' &&
+            !target.startsWith('../') &&
+            fs.statSync(join(this.input, target), {throwIfNoEntry: false})?.isFile()
+        ) {
+            return;
+        }
+
+        const sourceLine = this.markdown.remap(file, line);
+        return `${file}:${sourceLine}: Image file not found: ${src}`;
+    }
+
+    private reportMissingImages(errors: Iterable<string> = []) {
+        for (const error of errors) {
+            this.logger.error(error);
+        }
     }
 
     private getEntries() {
@@ -619,6 +731,33 @@ function extractLang(file: NormalizedPath, langs: Langs) {
     }
 
     return [lang, rest.join('/')];
+}
+
+function isOnlyLinkedSvg(path: NormalizedPath, assets: AssetInfo[]) {
+    const referenceLabels = new Set(
+        assets
+            .filter((asset) => asset.type === 'def' && asset.path === path && asset.code)
+            .map((asset) => asset.code?.toLowerCase()),
+    );
+    let linked = false;
+
+    for (const asset of assets) {
+        const matches =
+            asset.subtype === 'reference'
+                ? referenceLabels.has(asset.code?.toLowerCase())
+                : asset.path === path;
+        if (!matches) {
+            continue;
+        }
+        if (asset.type === 'image') {
+            return false;
+        }
+        if (asset.type === 'link') {
+            linked = true;
+        }
+    }
+
+    return linked;
 }
 
 function needAutotitle(asset: AssetInfo) {
