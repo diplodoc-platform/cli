@@ -49,7 +49,8 @@
     "tests",
     "!tests/e2e/translate-eval.spec.ts",
     "!tests/eval",
-    "vitest.integration.config.ts"
+    "vitest.integration.config.ts",
+    "dependency-train"
   ],
   "scripts": {
     "build": "npm run build:clean && node scripts/build.cli.js",
@@ -85,15 +86,15 @@
   },
   "dependencies": {
     "@diplodoc/ajv": "^0.15.0",
-    "@diplodoc/client": "^5.15.1",
+    "@diplodoc/client": "file:dependency-train/payload/client.tgz",
     "@diplodoc/color-extension": "^2.0.0",
-    "@diplodoc/cut-extension": "^2.0.0",
-    "@diplodoc/directive": "^1.0.0",
-    "@diplodoc/liquid": "^1.5.3",
-    "@diplodoc/notes-extension": "^1.0.0",
-    "@diplodoc/tabs-extension": "^4.0.0",
-    "@diplodoc/transform": "^5.0.0",
-    "@diplodoc/translation": "^2.0.1",
+    "@diplodoc/cut-extension": "file:dependency-train/payload/cut-extension.tgz",
+    "@diplodoc/directive": "file:dependency-train/payload/directive.tgz",
+    "@diplodoc/liquid": "file:dependency-train/payload/liquid.tgz",
+    "@diplodoc/notes-extension": "file:dependency-train/payload/notes-extension.tgz",
+    "@diplodoc/tabs-extension": "file:dependency-train/payload/tabs-extension.tgz",
+    "@diplodoc/transform": "file:dependency-train/payload/transform.tgz",
+    "@diplodoc/translation": "file:dependency-train/payload/translation.tgz",
     "@diplodoc/utils": "^3.0.0",
     "@gravity-ui/uikit-themer": "^2.1.0",
     "@inquirer/prompts": "^8.3.2",
@@ -118,7 +119,9 @@
     "tapable": "2.2.1",
     "threads": "1.7.0",
     "ts-dedent": "^2.3.0",
-    "yaml": "^2.8.0"
+    "yaml": "^2.8.0",
+    "@diplodoc/html-extension": "file:dependency-train/payload/html-extension.tgz",
+    "@diplodoc/quote-link-extension": "file:dependency-train/payload/quote-link-extension.tgz"
   },
   "peerDependencies": {
     "strip-ansi": "^7.1.0",
@@ -137,11 +140,11 @@
     "@aws-sdk/lib-storage": "^3.758.0",
     "@diplodoc/infra": "2.5.0",
     "@diplodoc/latex-extension": "^3.0.0",
-    "@diplodoc/mermaid-extension": "^3.0.0",
-    "@diplodoc/openapi-extension": "^7.0.0",
-    "@diplodoc/page-constructor-extension": "^1.0.0",
-    "@diplodoc/search-extension": "^3.1.5",
-    "@diplodoc/yfmlint": "^2.0.0",
+    "@diplodoc/mermaid-extension": "file:dependency-train/payload/mermaid-extension.tgz",
+    "@diplodoc/openapi-extension": "file:dependency-train/payload/openapi-extension.tgz",
+    "@diplodoc/page-constructor-extension": "file:dependency-train/payload/page-constructor-extension.tgz",
+    "@diplodoc/search-extension": "file:dependency-train/payload/search-extension.tgz",
+    "@diplodoc/yfmlint": "file:dependency-train/payload/yfmlint.tgz",
     "@octokit/core": "4.2.4",
     "@types/async": "3.2.15",
     "@types/chalk": "2.2.0",
@@ -191,6 +194,501 @@
     },
     "markdown-it-meta": {
       "js-yaml": "3.15.2"
-    }
+    },
+    "@diplodoc/mermaid-extension": "file:dependency-train/payload/mermaid-extension.tgz",
+    "@diplodoc/liquid": "file:dependency-train/payload/liquid.tgz",
+    "@diplodoc/openapi-extension": "file:dependency-train/payload/openapi-extension.tgz",
+    "@diplodoc/directive": "file:dependency-train/payload/directive.tgz",
+    "@diplodoc/page-constructor-extension": {
+      ".": "file:dependency-train/payload/page-constructor-extension.tgz",
+      "cheerio": {
+        ".": "1.2.0",
+        "cheerio-select": {
+          ".": "2.1.0",
+          "boolbase": "1.0.0",
+          "css-select": {
+            ".": "5.2.2",
+            "boolbase": "1.0.0",
+            "css-what": "6.2.2",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            },
+            "domutils": {
+              ".": "3.2.2",
+              "dom-serializer": {
+                ".": "2.0.0",
+                "domelementtype": "2.3.0",
+                "domhandler": {
+                  ".": "5.0.3",
+                  "domelementtype": "2.3.0"
+                },
+                "entities": "4.5.0"
+              },
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              }
+            },
+            "nth-check": {
+              ".": "2.1.1",
+              "boolbase": "1.0.0"
+            }
+          },
+          "css-what": "6.2.2",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "domutils": {
+            ".": "3.2.2",
+            "dom-serializer": {
+              ".": "2.0.0",
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              },
+              "entities": "4.5.0"
+            },
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            }
+          }
+        },
+        "dom-serializer": {
+          ".": "2.0.0",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "entities": "4.5.0"
+        },
+        "domhandler": {
+          ".": "5.0.3",
+          "domelementtype": "2.3.0"
+        },
+        "domutils": {
+          ".": "3.2.2",
+          "dom-serializer": {
+            ".": "2.0.0",
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            },
+            "entities": "4.5.0"
+          },
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          }
+        },
+        "encoding-sniffer": {
+          ".": "0.2.1",
+          "iconv-lite": {
+            ".": "0.6.3",
+            "safer-buffer": "2.1.2"
+          },
+          "whatwg-encoding": {
+            ".": "3.1.1",
+            "iconv-lite": {
+              ".": "0.6.3",
+              "safer-buffer": "2.1.2"
+            }
+          }
+        },
+        "htmlparser2": {
+          ".": "10.1.0",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "domutils": {
+            ".": "3.2.2",
+            "dom-serializer": {
+              ".": "2.0.0",
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              },
+              "entities": "4.5.0"
+            },
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            }
+          },
+          "entities": "7.0.1"
+        },
+        "parse5": {
+          ".": "7.3.0",
+          "entities": "6.0.1"
+        },
+        "parse5-htmlparser2-tree-adapter": {
+          ".": "7.1.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "parse5": {
+            ".": "7.3.0",
+            "entities": "6.0.1"
+          }
+        },
+        "parse5-parser-stream": {
+          ".": "7.1.2",
+          "parse5": {
+            ".": "7.3.0",
+            "entities": "6.0.1"
+          }
+        },
+        "undici": "7.30.2",
+        "whatwg-mimetype": "4.0.0"
+      }
+    },
+    "@diplodoc/tabs-extension": "file:dependency-train/payload/tabs-extension.tgz",
+    "@diplodoc/cut-extension": "file:dependency-train/payload/cut-extension.tgz",
+    "@diplodoc/file-extension": "file:dependency-train/payload/file-extension.tgz",
+    "@diplodoc/notes-extension": "file:dependency-train/payload/notes-extension.tgz",
+    "@diplodoc/transform": {
+      ".": "file:dependency-train/payload/transform.tgz",
+      "cheerio": {
+        ".": "1.2.0",
+        "cheerio-select": {
+          ".": "2.1.0",
+          "boolbase": "1.0.0",
+          "css-select": {
+            ".": "5.2.2",
+            "boolbase": "1.0.0",
+            "css-what": "6.2.2",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            },
+            "domutils": {
+              ".": "3.2.2",
+              "dom-serializer": {
+                ".": "2.0.0",
+                "domelementtype": "2.3.0",
+                "domhandler": {
+                  ".": "5.0.3",
+                  "domelementtype": "2.3.0"
+                },
+                "entities": "4.5.0"
+              },
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              }
+            },
+            "nth-check": {
+              ".": "2.1.1",
+              "boolbase": "1.0.0"
+            }
+          },
+          "css-what": "6.2.2",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "domutils": {
+            ".": "3.2.2",
+            "dom-serializer": {
+              ".": "2.0.0",
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              },
+              "entities": "4.5.0"
+            },
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            }
+          }
+        },
+        "dom-serializer": {
+          ".": "2.0.0",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "entities": "4.5.0"
+        },
+        "domhandler": {
+          ".": "5.0.3",
+          "domelementtype": "2.3.0"
+        },
+        "domutils": {
+          ".": "3.2.2",
+          "dom-serializer": {
+            ".": "2.0.0",
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            },
+            "entities": "4.5.0"
+          },
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          }
+        },
+        "encoding-sniffer": {
+          ".": "0.2.1",
+          "iconv-lite": {
+            ".": "0.6.3",
+            "safer-buffer": "2.1.2"
+          },
+          "whatwg-encoding": {
+            ".": "3.1.1",
+            "iconv-lite": {
+              ".": "0.6.3",
+              "safer-buffer": "2.1.2"
+            }
+          }
+        },
+        "htmlparser2": {
+          ".": "10.1.0",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "domutils": {
+            ".": "3.2.2",
+            "dom-serializer": {
+              ".": "2.0.0",
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              },
+              "entities": "4.5.0"
+            },
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            }
+          },
+          "entities": "7.0.1"
+        },
+        "parse5": {
+          ".": "7.3.0",
+          "entities": "6.0.1"
+        },
+        "parse5-htmlparser2-tree-adapter": {
+          ".": "7.1.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "parse5": {
+            ".": "7.3.0",
+            "entities": "6.0.1"
+          }
+        },
+        "parse5-parser-stream": {
+          ".": "7.1.2",
+          "parse5": {
+            ".": "7.3.0",
+            "entities": "6.0.1"
+          }
+        },
+        "undici": "7.30.2",
+        "whatwg-mimetype": "4.0.0"
+      }
+    },
+    "@diplodoc/client": "file:dependency-train/payload/client.tgz",
+    "@diplodoc/translation": {
+      ".": "file:dependency-train/payload/translation.tgz",
+      "cheerio": {
+        ".": "1.2.0",
+        "cheerio-select": {
+          ".": "2.1.0",
+          "boolbase": "1.0.0",
+          "css-select": {
+            ".": "5.2.2",
+            "boolbase": "1.0.0",
+            "css-what": "6.2.2",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            },
+            "domutils": {
+              ".": "3.2.2",
+              "dom-serializer": {
+                ".": "2.0.0",
+                "domelementtype": "2.3.0",
+                "domhandler": {
+                  ".": "5.0.3",
+                  "domelementtype": "2.3.0"
+                },
+                "entities": "4.5.0"
+              },
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              }
+            },
+            "nth-check": {
+              ".": "2.1.1",
+              "boolbase": "1.0.0"
+            }
+          },
+          "css-what": "6.2.2",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "domutils": {
+            ".": "3.2.2",
+            "dom-serializer": {
+              ".": "2.0.0",
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              },
+              "entities": "4.5.0"
+            },
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            }
+          }
+        },
+        "dom-serializer": {
+          ".": "2.0.0",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "entities": "4.5.0"
+        },
+        "domhandler": {
+          ".": "5.0.3",
+          "domelementtype": "2.3.0"
+        },
+        "domutils": {
+          ".": "3.2.2",
+          "dom-serializer": {
+            ".": "2.0.0",
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            },
+            "entities": "4.5.0"
+          },
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          }
+        },
+        "encoding-sniffer": {
+          ".": "0.2.1",
+          "iconv-lite": {
+            ".": "0.6.3",
+            "safer-buffer": "2.1.2"
+          },
+          "whatwg-encoding": {
+            ".": "3.1.1",
+            "iconv-lite": {
+              ".": "0.6.3",
+              "safer-buffer": "2.1.2"
+            }
+          }
+        },
+        "htmlparser2": {
+          ".": "10.1.0",
+          "domelementtype": "2.3.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "domutils": {
+            ".": "3.2.2",
+            "dom-serializer": {
+              ".": "2.0.0",
+              "domelementtype": "2.3.0",
+              "domhandler": {
+                ".": "5.0.3",
+                "domelementtype": "2.3.0"
+              },
+              "entities": "4.5.0"
+            },
+            "domelementtype": "2.3.0",
+            "domhandler": {
+              ".": "5.0.3",
+              "domelementtype": "2.3.0"
+            }
+          },
+          "entities": "7.0.1"
+        },
+        "parse5": {
+          ".": "7.3.0",
+          "entities": "6.0.1"
+        },
+        "parse5-htmlparser2-tree-adapter": {
+          ".": "7.1.0",
+          "domhandler": {
+            ".": "5.0.3",
+            "domelementtype": "2.3.0"
+          },
+          "parse5": {
+            ".": "7.3.0",
+            "entities": "6.0.1"
+          }
+        },
+        "parse5-parser-stream": {
+          ".": "7.1.2",
+          "parse5": {
+            ".": "7.3.0",
+            "entities": "6.0.1"
+          }
+        },
+        "undici": "7.30.2",
+        "whatwg-mimetype": "4.0.0"
+      },
+      "markdown-it-meta": {
+        ".": "0.0.1",
+        "js-yaml": {
+          ".": "3.15.2",
+          "argparse": {
+            ".": "1.0.10",
+            "sprintf-js": "1.0.3"
+          },
+          "esprima": "4.0.1"
+        }
+      }
+    },
+    "@diplodoc/search-extension": "file:dependency-train/payload/search-extension.tgz",
+    "@diplodoc/yfmlint": "file:dependency-train/payload/yfmlint.tgz",
+    "@diplodoc/html-extension": "file:dependency-train/payload/html-extension.tgz",
+    "@diplodoc/quote-link-extension": "file:dependency-train/payload/quote-link-extension.tgz"
   }
 }
