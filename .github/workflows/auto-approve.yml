@@ -41,6 +41,7 @@ on:
       - Quality
       - Coverage
       - Security
+      - 'Tests: integration'
       - Update package-lock.json
     types: [completed]
     # Only re-approve on the automated bot PR branches — avoids needless runs

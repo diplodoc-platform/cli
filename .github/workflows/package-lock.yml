@@ -19,14 +19,25 @@ jobs:
       github.event.pull_request.user.login == 'dependabot[bot]' ||
       startsWith(github.event.pull_request.head.ref, 'codex/dependency-candidate-') ||
       ((github.event.pull_request.user.login == 'diplodoc-bot' ||
-        (github.repository == 'diplodoc-platform/algolia-extension' &&
+        (github.repository_owner == 'diplodoc-platform' &&
          github.event.pull_request.user.login == 'diplodoc-app[bot]' &&
          github.event.pull_request.user.id == 238451397 &&
+         github.event.pull_request.base.ref == 'master' &&
          startsWith(github.event.pull_request.head.ref, 'codex/dependency-group-reconcile-'))) &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.event.pull_request.head.ref, 'codex/dependency-group-'))
     runs-on: ubuntu-latest
     steps:
+      - name: Verify the App reconciliation branch
+        if: >-
+          github.event.pull_request.user.login == 'diplodoc-app[bot]' &&
+          startsWith(github.event.pull_request.head.ref, 'codex/dependency-group-reconcile-')
+        shell: bash
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          [[ "$HEAD_REF" =~ ^codex/dependency-group-reconcile-[1-9][0-9]*-[a-f0-9]{40}$ ]]
+
       - name: Checkout dependency update
         uses: actions/checkout@v5
         with:
@@ -113,16 +124,8 @@ jobs:
       - name: Require the applicable lockfile check to succeed
         env:
           LOCK_RESULT: >-
-            ${{ (github.event.pull_request.user.login == 'dependabot[bot]' ||
-            startsWith(github.event.pull_request.head.ref, 'codex/dependency-candidate-') ||
-            ((github.event.pull_request.user.login == 'diplodoc-bot' ||
-              (github.repository == 'diplodoc-platform/algolia-extension' &&
-               github.event.pull_request.user.login == 'diplodoc-app[bot]' &&
-               github.event.pull_request.user.id == 238451397 &&
-               startsWith(github.event.pull_request.head.ref, 'codex/dependency-group-reconcile-'))) &&
-             github.event.pull_request.head.repo.full_name == github.repository &&
-             startsWith(github.event.pull_request.head.ref, 'codex/dependency-group-'))) &&
-            needs.verify-dependabot-lock.result || needs.update-package-lock.result }}
+            ${{ (needs.verify-dependabot-lock.result == 'skipped' && needs.update-package-lock.result) ||
+            (needs.update-package-lock.result == 'skipped' && needs.verify-dependabot-lock.result) || 'invalid' }}
         run: |
           echo "Applicable lockfile check: $LOCK_RESULT" >> "$GITHUB_STEP_SUMMARY"
           test "$LOCK_RESULT" = success
