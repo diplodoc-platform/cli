@@ -85,7 +85,7 @@
   },
   "dependencies": {
     "@diplodoc/ajv": "^0.15.0",
-    "@diplodoc/client": "^5.15.1",
+    "@diplodoc/client": "^5.15.2",
     "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.0",
     "@diplodoc/directive": "^1.0.0",
@@ -138,7 +138,7 @@
     "@diplodoc/infra": "2.5.0",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/mermaid-extension": "^3.0.0",
-    "@diplodoc/openapi-extension": "^7.0.0",
+    "@diplodoc/openapi-extension": "^7.2.0",
     "@diplodoc/page-constructor-extension": "^1.0.0",
     "@diplodoc/search-extension": "^3.1.5",
     "@diplodoc/yfmlint": "^2.0.0",
