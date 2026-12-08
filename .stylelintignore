@@ -12,3 +12,4 @@ node_modules
 /external
 /tests
 /assets
+/extensions/client/build

@@ -52,6 +52,10 @@ page index for diagnostics and agent artifacts. Explicit file links such as
 `guide.md` never select the different document `guide/index.md`. Structured YAML
 `href` fields follow these rules; ordinary prose remains unchanged.
 
+## Opt-in shared client
+
+The [static renderer](extensions/client/README.md) connects the shared Diplodoc client to the existing HTML build. Install the renderer alongside the CLI and select it for an individual build with `--extensions @diplodoc/cli-extension`.
+
 ## Documentation
 
 To export resolved documentation as backend-neutral JSON for external indexing, see
