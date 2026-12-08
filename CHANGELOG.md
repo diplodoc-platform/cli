@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.73.3](https://github.com/diplodoc-platform/cli/compare/v5.73.2...v5.73.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** Update @diplodoc/openapi-extension@7.2.0, @diplodoc/client@5.15.2 ([#2504](https://github.com/diplodoc-platform/cli/issues/2504)) ([c1ef175](https://github.com/diplodoc-platform/cli/commit/c1ef175139747ab5a44f451542f8f7ad7835190d))
+
 ## [5.73.2](https://github.com/diplodoc-platform/cli/compare/v5.73.1...v5.73.2) (2026-12-07)
 
 
