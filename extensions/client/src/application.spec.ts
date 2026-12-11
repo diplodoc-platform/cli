@@ -83,3 +83,25 @@ describe('CLI host content security policy', () => {
         expect(policy).toBeLessThan(html.indexOf('href="main.css"'));
     });
 });
+
+describe('CLI host document metadata', () => {
+    it('renders article metadata in the head of the static document', async () => {
+        const pageData = page('en');
+        const metadata = {
+            title: 'Prepared article',
+            robots: 'noindex',
+            canonical: 'https://docs.example.com/article.html',
+        };
+        const html = await renderCliPage({
+            ...pageData,
+            data: {...pageData.data, article: {...pageData.data.article, metadata}},
+        });
+
+        const head = html.slice(html.indexOf('<head'), html.indexOf('</head>'));
+        expect(head).toContain('<title>Prepared article</title>');
+        expect(head).toContain('<meta name="robots" content="noindex"');
+        expect(head).toContain(
+            '<link rel="canonical" href="https://docs.example.com/article.html"',
+        );
+    });
+});

@@ -66,7 +66,7 @@ export const bootstrap: ApplicationBootstrap = (context) => {
         );
     }
 
-    function Document({Html, Body, children}: ApplicationDocumentProps) {
+    function Document({Html, Body, HeadMetadata, children}: ApplicationDocumentProps) {
         return (
             <Html lang={lang} dir={direction} data-client-renderer="new-cli">
                 <head>
@@ -85,6 +85,7 @@ export const bootstrap: ApplicationBootstrap = (context) => {
                     {manifest.headScripts.map((script, index) => (
                         <script key={index} {...script} />
                     ))}
+                    <HeadMetadata />
                 </head>
                 <Body>{children}</Body>
             </Html>

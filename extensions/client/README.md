@@ -13,7 +13,8 @@ The two directories can be served by an ordinary static web server. The extensio
 
 ## Development
 
-From this package directory run `npm install`, `npm run typecheck`, `npm test` and `npm pack` against a registry containing the selected SDK and compatible UI packages. The development SDK locator is in `package.json`; replace it with the approved registry release when that release is available.
+From this package directory run `npm ci --strict-peer-deps`, `npm run typecheck`, `npm test` and `npm pack`. The npm alias pins the SDK candidate. The renderer and its UI packages use React 18.
+The extension pins Dynamic Forms 6.1 alongside Page Constructor 9.1 so npm resolves the matching React 18 form peers on a fresh install.
 
 Install the generated extension archive together with the packed CLI in an empty npm project. After installing Playwright's Chromium, run the browser contract from this directory:
 

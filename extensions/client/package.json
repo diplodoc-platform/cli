@@ -28,20 +28,22 @@
     "@diplodoc/cli": "^5.73.2"
   },
   "dependencies": {
-    "@diplodoc/client-next": "npm:@diplodoc/client@6.0.0-3429.validation.4",
-    "@diplodoc/components": "7.0.0",
-    "@diplodoc/transform": "5.0.0",
-    "@gravity-ui/page-constructor": "10.0.0",
+    "@diplodoc/client-next": "npm:@diplodoc/client@6.0.0-rc.1",
+    "@diplodoc/components": "6.1.0",
+    "@diplodoc/transform": "5.0.1",
+    "@gravity-ui/dynamic-forms": "6.1.0",
+    "@gravity-ui/page-constructor": "9.1.0",
     "@gravity-ui/uikit": "8.2.0",
     "parse5": "7.3.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-is": "18.3.1"
   },
   "devDependencies": {
     "@diplodoc/cli": "5.73.2",
     "@types/node": "^24.12.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "6.1.1",
     "lodash": "4.18.1",
     "tsdown": "0.23.0",
