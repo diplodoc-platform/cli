@@ -1,6 +1,7 @@
 import {access, mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {parse} from 'node-html-parser';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 
 import {TestAdapter} from '../fixtures';
@@ -77,14 +78,25 @@ describe('Local search publication paths', () => {
             );
 
             const page = await readFile(join(output, 'docs/page.html'), 'utf8');
-            const state = page.match(
-                /<script[^>]+id="diplodoc-state"[^>]*>([\s\S]*?)<\/script>/,
-            )?.[1];
-            expect(state).toBeDefined();
-            const {search} = JSON.parse(state || '{}') as {search: {link: string}};
-            expect(new URL(search.link, root).href).toBe(
-                new URL(`_search/en/${skipHtmlExtension ? '' : 'index.html'}`, root).href,
-            );
+            const document = parse(page);
+            const expected = new URL(searchPath, root);
+            if (document.querySelector('html[data-client-renderer="new-cli"]')) {
+                const form = document.querySelector('form[role="search"]');
+                const base = document.querySelector('base')?.getAttribute('href');
+                const action = form?.getAttribute('action');
+
+                expect(form?.getAttribute('method')).toBe('get');
+                expect(form?.querySelector('input[name="query"]')).toBeTruthy();
+                if (!base || !action) throw new Error('Missing publication base or search action');
+
+                const pageUrl = new URL('docs/page.html', root);
+                expect(new URL(action, new URL(base, pageUrl)).href).toBe(expected.href);
+            } else {
+                const state = document.querySelector('script#diplodoc-state')?.rawText;
+                if (!state) throw new Error('Missing search page state');
+                const {search} = JSON.parse(state) as {search: {link: string}};
+                expect(new URL(search.link, root).href).toBe(expected.href);
+            }
         },
     );
 });

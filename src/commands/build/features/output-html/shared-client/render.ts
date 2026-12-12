@@ -1,6 +1,7 @@
 import type {EntryData, Run} from '~/commands/build';
 import type {Toc} from '~/core/toc';
 import type {PageState} from '../../../services/entry/types';
+import type * as SharedServer from './server';
 import type {CliPage} from './types';
 
 import {join} from 'node:path';
@@ -37,6 +38,9 @@ function requiresLegacy(
     localSearchHref: string | undefined,
 ) {
     return (
+        // This mode promises a single copy of the article recovered from the main element.
+        // The current SDK transfers HTML in its query cache as well as rendering the article.
+        config.staticContent ||
         config.watch ||
         config.singlePage ||
         config.skipHtmlExtension ||
@@ -60,10 +64,8 @@ export function createSharedClientRenderer(run: Run) {
     let hasSharedPages = false;
 
     async function loadRuntime() {
-        const [renderer, chunks] = await Promise.all([
-            import('@diplodoc/cli/shared-client-server'),
-            run.fs.readFile(join(ASSETS_FOLDER, browserManifest), 'utf8'),
-        ]);
+        const renderer = require(join(__dirname, 'shared-client-server.js')) as typeof SharedServer;
+        const chunks = await run.fs.readFile(join(ASSETS_FOLDER, browserManifest), 'utf8');
         const manifest: Parameters<typeof createCliManifest>[0] = JSON.parse(chunks);
 
         return {

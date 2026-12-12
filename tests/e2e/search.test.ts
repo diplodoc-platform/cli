@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 
 import {TestAdapter, compareDirectories, getTestPaths} from '../fixtures';
+import {hasNoIndex} from '../fixtures/article';
 
 describe('Local search', () => {
     it('internal', async () => {
@@ -35,12 +36,12 @@ describe('Local search', () => {
             read('indexed.html'),
         ]);
 
-        expect(index).not.toContain('"noIndex":true');
-        expect(publicPage).not.toContain('"noIndex":true');
-        expect(hidden).toContain('"noIndex":true');
-        expect(section).toContain('"noIndex":true');
-        expect(nested).toContain('"noIndex":true');
-        expect(indexed).not.toContain('"noIndex":true');
+        expect(hasNoIndex(index)).toBe(false);
+        expect(hasNoIndex(publicPage)).toBe(false);
+        expect(hasNoIndex(hidden)).toBe(true);
+        expect(hasNoIndex(section)).toBe(true);
+        expect(hasNoIndex(nested)).toBe(true);
+        expect(hasNoIndex(indexed)).toBe(false);
 
         const searchDir = join(outputPath, '_search', 'en');
         const registry = (await readdir(searchDir)).find((file) => file.includes('registry'));

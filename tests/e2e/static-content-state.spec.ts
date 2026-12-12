@@ -3,6 +3,7 @@ import {resolve} from 'node:path';
 import {describe, expect, it} from 'vitest';
 
 import {TestAdapter, getTestPaths} from '../fixtures';
+import {readArticle} from '../fixtures/article';
 
 function readState(html: string) {
     const source = html.match(
@@ -44,9 +45,7 @@ describe('Static content state', () => {
         });
 
         const html = readFileSync(resolve(dynamicOutputPath, 'index.html'), 'utf8');
-        const state = readState(html);
-
-        expect(state.data).toHaveProperty('html');
+        expect(readArticle(html).html).toContain('<p>Content</p>');
     });
 
     it('keeps structured data for a static leading page', async () => {

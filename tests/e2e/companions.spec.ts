@@ -4,6 +4,7 @@ import {describe, expect, test} from 'vitest';
 import {extractFrontMatter} from '@diplodoc/transform/frontmatter';
 
 import {TestAdapter, cleanupDirectory, getTestPaths} from '../fixtures';
+import {readArticle} from '../fixtures/article';
 
 const PAGE_PATHS = ['index.md', 'nested/article.md', 'landing.yaml'];
 
@@ -48,6 +49,13 @@ describe('static Markdown companions', () => {
         expect(html).toContain(
             '<link rel="alternate" href="https://example.com/docs/index.md" type="text/markdown" title="Markdown version" />',
         );
+
+        const nested = await readFile(join(`${outputPath}-html`, 'nested/article.html'), 'utf8');
+        const article = readArticle(nested);
+        if (article.renderer === 'shared') {
+            expect(article.markdownHref).toBe('nested/article.md');
+            expect(nested).toMatch(/<a\b[^>]*href="nested\/article\.md"/);
+        }
 
         const llms = await readFile(join(`${outputPath}-html`, 'llms.txt'), 'utf8');
         expect(llms).toContain('(https://example.com/docs/index.md)');
@@ -109,6 +117,14 @@ describe('static Markdown companions', () => {
         await expect(access(join(outputPath, 'audience.md'))).rejects.toThrow();
 
         const html = await readFile(join(outputPath, 'index.html'), 'utf8');
-        expect(html).toContain('"markdownActions":"none"');
+        const article = readArticle(html);
+
+        expect(html).not.toContain('type="text/markdown"');
+        if (article.renderer === 'shared') {
+            expect(article).not.toHaveProperty('markdownHref');
+            expect(html).not.toMatch(/<a\b[^>]*href="index\.md"/);
+        } else {
+            expect(html).toContain('"markdownActions":"none"');
+        }
     });
 });

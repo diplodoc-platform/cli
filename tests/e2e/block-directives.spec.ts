@@ -4,16 +4,13 @@ import {join} from 'node:path';
 import {parse} from 'node-html-parser';
 import {expect, test} from 'vitest';
 
+import {readArticle} from '../fixtures/article';
 import runner from '../fixtures/runner';
 
 function renderedPage(html: string) {
     const page = parse(html);
-    const encoded = page.querySelector('script#diplodoc-state')?.rawText;
-    if (!encoded) throw new Error('Expected emitted Diplodoc page state');
-    const state: {data: {html: string; meta: {script?: string[]; style?: string[]}}} = JSON.parse(
-        encoded.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'),
-    );
-    const content = parse(state.data.html);
+    const article = readArticle(html);
+    const content = parse(article.html);
     const refs = content
         .querySelectorAll('.footnote-ref a')
         .map((node) => node.getAttribute('href'));
@@ -21,14 +18,15 @@ function renderedPage(html: string) {
         .querySelectorAll('[id]')
         .map((node) => node.id)
         .filter((id) => id.startsWith('yfm-fn-'));
+    const prefix = article.renderer === 'shared' ? 'index.html#' : '#';
     for (const href of refs) {
-        expect(href).toMatch(/^#/);
-        expect(content.querySelectorAll(`[id="${href?.slice(1)}"]`)).toHaveLength(1);
+        expect(href?.startsWith(prefix)).toBe(true);
+        expect(content.querySelectorAll(`[id="${href?.slice(prefix.length)}"]`)).toHaveLength(1);
     }
     expect(new Set(footnoteIds).size).toBe(footnoteIds.length);
     expect(content.querySelector('pre')?.textContent).toContain(':::cut [Code literal]');
-    expect(state.data.meta.script ?? []).toEqual([]);
-    expect(state.data.meta.style ?? []).toEqual([]);
+    expect(article.meta.script ?? []).toEqual([]);
+    expect(article.meta.style ?? []).toEqual([]);
     return {
         cuts: content.querySelectorAll('details.yfm-cut').length,
         nestedCuts: content.querySelectorAll('details.yfm-cut details.yfm-cut').length,

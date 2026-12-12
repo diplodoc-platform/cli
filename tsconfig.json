@@ -12,9 +12,6 @@
     "types": ["node", "vite/client"],
     "paths": {
       "~/*": ["./src/*"],
-      "@diplodoc/cli/shared-client-server": [
-        "./src/commands/build/features/output-html/shared-client/server.tsx"
-      ],
       "@diplodoc/cli/lib/*": ["./src/core/*"],
       "@diplodoc/cli": ["./src"]
     }

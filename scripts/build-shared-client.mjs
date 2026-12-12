@@ -1,3 +1,4 @@
+import {build as bundle} from 'esbuild';
 import {build} from 'vite';
 
 const source = 'src/commands/build/features/output-html/shared-client';
@@ -50,4 +51,17 @@ await build({
             },
         },
     },
+});
+
+// Keep one lazy SSR entry for both CLI formats. A standalone executable packages
+// build/*.js, so the renderer and its deferred chunks must be reachable there.
+await bundle({
+    entryPoints: [`${buildDirectory}/server/server.cjs`],
+    outfile: 'build/shared-client-server.js',
+    bundle: true,
+    platform: 'node',
+    target: 'node24',
+    external: ['react', 'react-dom', '@gravity-ui/date-utils'],
+    loader: {'.css': 'empty'},
+    minify: true,
 });

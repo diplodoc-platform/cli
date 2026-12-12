@@ -59,7 +59,7 @@ describe('CLI prepared article adapter', () => {
         expect(page.article).toMatchObject({
             id: 'ru/navigation/child.html',
             title: 'Child & title',
-            html: '<h1>Child &amp; title</h1>\n<p>Already transformed &amp; sanitized.</p>',
+            html: '<h1><strong>Child &amp; title</strong></h1>\n<p>Already transformed &amp; sanitized.</p>',
             headings: [{id: 'раздел', text: 'Section', level: 2}],
             metadata: {title: 'SEO & child | Docs', keywords: 'one, two', robots: 'index, follow'},
         });
@@ -172,6 +172,15 @@ describe('CLI prepared article adapter', () => {
 
         expect(page.article.html).toBe(html);
         expect(page.article.metadata?.title).toBe('Generated operation | Docs');
+    });
+
+    it('sanitizes extracted inline headings and keeps metadata titles as text', () => {
+        const title = '<samp onclick="bad()">command</samp> with x<sup>2</sup>';
+        const page = adaptCliArticle(entry({info: {title}}), {});
+        expect(page.article.html).toContain('<h1><samp>command</samp> with x<sup>2</sup></h1>');
+        expect(page.article.html).not.toContain('onclick');
+        const fromMeta = adaptCliArticle(entry({info: {}, meta: {title: 'A &amp; B'}}), {});
+        expect(fromMeta.article.html).toContain('<h1>A &amp; B</h1>');
     });
 
     it('does not inject source title markup or decoded entities into HTML', () => {

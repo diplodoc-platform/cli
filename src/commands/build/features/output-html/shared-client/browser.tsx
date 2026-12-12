@@ -16,4 +16,6 @@ bootstrap({
             },
         }),
     ],
-}).then(({element}) => hydrateRoot(document, element));
+})
+    .then(({element}) => hydrateRoot(document, element))
+    .catch((error: unknown) => window.reportError(error));

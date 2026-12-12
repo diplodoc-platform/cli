@@ -3,6 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {expect, test} from 'vitest';
 
+import {readArticle} from '../fixtures/article';
 import runner from '../fixtures/runner';
 
 async function build(input: string, output: string, ...flags: string[]) {
@@ -27,8 +28,8 @@ test('preserves each included footnote scope through default Markdown and HTML b
         await build(input, direct);
         await build(input, md, '-f', 'md');
         await build(md, rebuilt);
-        const directHtml = await readFile(join(direct, 'index.html'), 'utf8');
-        const rebuiltHtml = await readFile(join(rebuilt, 'index.html'), 'utf8');
+        const directHtml = readArticle(await readFile(join(direct, 'index.html'), 'utf8')).html;
+        const rebuiltHtml = readArticle(await readFile(join(rebuilt, 'index.html'), 'utf8')).html;
         expect(directHtml.match(/Child body\./g)).toHaveLength(2);
         expect(rebuiltHtml.match(/Child body\./g)).toHaveLength(2);
         expect(rebuiltHtml.match(/footnote-backref/g)).toHaveLength(2);
@@ -110,8 +111,10 @@ test.each(cases)(
             await build(input, md, '-f', 'md');
             await build(md, rebuilt);
             const output = await readFile(join(md, 'index.md'), 'utf8');
-            const directHtml = await readFile(join(direct, 'index.html'), 'utf8');
-            const rebuiltHtml = await readFile(join(rebuilt, 'index.html'), 'utf8');
+            const directHtml = readArticle(await readFile(join(direct, 'index.html'), 'utf8')).html;
+            const rebuiltHtml = readArticle(
+                await readFile(join(rebuilt, 'index.html'), 'utf8'),
+            ).html;
             expect(output.includes('{% include ')).toBe(retainInclude);
             for (const body of new Set(bodies)) {
                 const count = bodies.filter((item) => item === body).length;

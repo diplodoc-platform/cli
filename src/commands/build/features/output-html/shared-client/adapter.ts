@@ -8,6 +8,7 @@ import type {
 
 import {posix} from 'node:path';
 import {type DefaultTreeAdapterMap, parseFragment} from 'parse5';
+import {sanitize} from '@diplodoc/transform/sanitize';
 import {readArticleOpenGraph} from '@diplodoc/client-next/article-metadata';
 
 import {getPublicMeta} from '~/core/meta';
@@ -279,7 +280,10 @@ export function adaptCliArticle(
         : stringValue(entry.meta.keywords);
     const tags = getPublicMeta(entry.meta).tags;
 
-    const articleHeading = title ? `<h1>${escapeText(title)}</h1>\n` : '';
+    // Transform extracts inline YFM from the first heading separately from the article body.
+    // Frontmatter titles, by contrast, are plain text.
+    const heading = entry.info.title ? sanitize(entry.info.title) : escapeText(title);
+    const articleHeading = heading ? `<h1>${heading}</h1>\n` : '';
 
     return {
         ...(structuredPage && {structuredPage}),
@@ -288,7 +292,7 @@ export function adaptCliArticle(
             title,
             html: structuredPage
                 ? ''
-                : articleHeading + qualifyFragmentLinks(entry.content.toString(), outputPath),
+                : qualifyFragmentLinks(articleHeading + entry.content.toString(), outputPath),
             headings,
             galleryEnabled,
             metadata: definedProps({

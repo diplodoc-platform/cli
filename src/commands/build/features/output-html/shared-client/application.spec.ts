@@ -85,6 +85,11 @@ describe('CLI host content security policy', () => {
 });
 
 describe('CLI host document metadata', () => {
+    it('drops title formatting without decoding literal tags a second time', () => {
+        const html = '<!DOCTYPE html><title><samp>x</samp> &lt;T&gt; &amp;copy; | Docs</title>';
+        expect(readCliDocumentHead(html).documentTitle).toBe('x <T> &copy; | Docs');
+    });
+
     it('renders article metadata in the head of the static document', async () => {
         const pageData = page('en');
         const metadata = {

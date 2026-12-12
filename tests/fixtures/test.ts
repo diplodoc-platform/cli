@@ -1,10 +1,18 @@
 import assets from '@diplodoc/cli/manifest';
 
+// Query timestamps describe this build, not a difference in the generated content.
+export function normalizeQueryTimes(html: string): string {
+    return html.replace(/<script[^>]+id="diplodoc-app-state"[^>]*>[^<]*<\/script>/g, (state) =>
+        state.replace(/("(?:dataUpdatedAt|dehydratedAt)":)\d{13}\b/g, (_, key) => key + '0'),
+    );
+}
+
 export function platformless(text: string): string {
     let index = 1;
 
     return (
-        hashless(text)
+        hashless(normalizeQueryTimes(text))
+            .replace(/id="inline-code-id-[a-zA-Z0-9]{8}"/g, () => `id="inline-code-id-${index++}"`)
             .replace(/\r\n/g, '\n')
             // Fix for XML equiv-text attributes in Windows - handle various patterns
             .replace(/equiv-text="[\r\n]+&#10;"/g, 'equiv-text="&#10;"')
@@ -30,6 +38,7 @@ export function platformless(text: string): string {
 
 export function hashless(text: string): string {
     return text
+        .replace(/(_bundle\/new-client\/shared-client-[\w.-]+)-[\w-]{8}\./g, '$1-hash.')
         .replace(/-[a-z0-9]{12,16}\./g, '-hash.')
         .replace(/(rnd|svg)-[a-z0-9]{3,8}__/g, 'rnd-hash__')
         .replace(/(\/|\\)[a-z0-9]{12,16}-(index|registry|resources)\./g, '/hash-$2.');

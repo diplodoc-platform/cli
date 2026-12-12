@@ -1,5 +1,7 @@
 import {type DefaultTreeAdapterMap, parse} from 'parse5';
 
+import {plainText} from './adapter';
+
 const managedNames = new Set(['description', 'keywords', 'robots', 'viewport']);
 const managedProperties = new Set(['og:description', 'og:image', 'og:title']);
 
@@ -8,7 +10,7 @@ function isElement(node: DefaultTreeAdapterMap['node']): node is DefaultTreeAdap
 }
 
 export function readCliDocumentHead(html: string) {
-    const {childNodes} = parse(html);
+    const {childNodes} = parse(html, {sourceCodeLocationInfo: true});
     const root = childNodes.filter(isElement).find((node) => node.tagName === 'html');
     const head = root?.childNodes.filter(isElement).find((node) => node.tagName === 'head');
 
@@ -17,10 +19,14 @@ export function readCliDocumentHead(html: string) {
     }
 
     const elements = head.childNodes.filter(isElement);
-    const title = elements.find((node) => node.tagName === 'title');
-    const documentTitle = title?.childNodes
-        .map((node) => ('value' in node ? node.value : ''))
-        .join('');
+    const title = elements.find((node) => node.tagName === 'title')?.sourceCodeLocation;
+    // A title element is raw text. Read its source once so literal escaped tags
+    // survive while inline YFM formatting stays out of the browser tab.
+    const documentTitle =
+        title?.startTag && title.endTag
+            ? plainText(html.slice(title.startTag.endOffset, title.endTag.startOffset))
+            : undefined;
+
     const contentSecurityPolicies = elements.flatMap((node) => {
         if (node.tagName !== 'meta') {
             return [];

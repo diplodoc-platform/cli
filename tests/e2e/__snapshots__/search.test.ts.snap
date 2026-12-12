@@ -24,33 +24,9 @@ search:
 `;
 
 exports[`Local search > internal 2`] = `
-"<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="./" />
-        <title>Header</title>
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="worker-src 'self';">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-        <link rel="icon" type="image/x-icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico">
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;Content&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"vcsPath":"index.md"},"headings":[],"title":"Header"},"router":{"pathname":"index","depth":1,"base":"./"},"lang":"en","langs":["en","ru"],"viewerInterface":{"toc-header":false,"favicon-src":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","toc":false,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"},"search":{"provider":"local","tolerance":2,"confidense":"phrased","enabled":true,"hiddenPolicy":false,"api":"_search/api.js","link":"_search/en/index.html","tags":[]}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="toc.js"></script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="en" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta http-equiv="Content-Security-Policy" content="worker-src &#x27;self&#x27;;"/><base href="./"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><link rel="icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico" type="image/x-icon"/><title>Header</title></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><form action="_search/en/index.html" method="get" class="_form_399nc_1" role="search" aria-label="Search documentation"><span class="g-text-input g-text-input_view_normal g-text-input_size_m g-text-input_pin_round-round _input_399nc_11"><span class="g-text-input__content"><input aria-label="Search documentation" required="" class="g-text-input__control g-text-input__control_type_input" type="search" name="query" placeholder="Search documentation"/></span></span><button type="submit" class="g-button g-button_view_normal g-button_size_m g-button_pin_round-round" tabindex="0"><span class="g-button__text">Search</span></button></form><div class="_page_yc09y_1 _withNavigation_yc09y_14"><div class="_navigation_yc09y_40"></div><main class="_content_yc09y_45" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Reading settings</summary><fieldset><legend>Theme</legend><label><input type="radio" name=":Rj8p:-theme" checked="" value="light"/>Light</label><label><input type="radio" name=":Rj8p:-theme" value="dark"/>Dark</label></fieldset><fieldset><legend>Text size</legend><label><input type="radio" name=":Rj8p:" value="s"/>Small</label><label><input type="radio" name=":Rj8p:" checked="" value="m"/>Default</label><label><input type="radio" name=":Rj8p:" value="l"/>Large</label></fieldset><label><input type="checkbox"/>Wide article</label></details><article class="_article_659gh_1 text-size_m" aria-label="Header"><div class="yfm" data-article-content="" data-article-id="index.html"><h1>Header</h1>
+<p>Content</p>
+</div></article></main></div></div><script>window.__staticRouterHydrationData = JSON.parse("{\\"loaderData\\":{\\"cli-article\\":null},\\"actionData\\":null,\\"errors\\":null}");</script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-cn-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Modal-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"localSearchHref":"_search/en/index.html","lang":"en","direction":"ltr","baseHref":"./","contentSecurityPolicies":["worker-src 'self';"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[{"rel":"icon","href":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","type":"image/x-icon"}],"manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-cn-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Modal-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]}},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"index.html","title":"Header","html":"/u003ch1/u003eHeader/u003c/h1/u003e/n/u003cp/u003eContent/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Header","alternates":[]}},"navigation":{"items":[]}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Local search > internal 3`] = `"window.__DATA__.data.toc = {"href":"index.html","path":"toc.yaml","id":"UUID"};"`;
