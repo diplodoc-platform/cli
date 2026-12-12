@@ -1,11 +1,8 @@
 import type {ReadingTheme} from '@diplodoc/client-next/ui';
 
-import {useEffect, useState} from 'react';
-
 type StaticTheme = Extract<ReadingTheme, 'light' | 'dark'>;
 type StorageArea = 'localStorage' | 'sessionStorage';
 
-const OPTIONS: readonly StaticTheme[] = ['light', 'dark'];
 const PREFERENCE = 'diplodoc:reading-theme';
 const LEGACY_THEME = 'theme';
 // The legacy CLI writes only sessionStorage.theme. Remember what this host last mirrored
@@ -39,14 +36,18 @@ function write(area: StorageArea, key: string, value: string) {
     }
 }
 
-function rememberTheme(value: StaticTheme) {
+function saveTheme(value: ReadingTheme) {
+    if (!isStaticTheme(value)) {
+        return;
+    }
+
     const persisted = write('localStorage', PREFERENCE, value);
     if (write('sessionStorage', LEGACY_THEME, value)) {
         write('sessionStorage', LAST_MIRRORED, persisted ? value : '');
     }
 }
 
-export function restoreTheme(): StaticTheme {
+function restoreTheme(): StaticTheme {
     const saved = read('localStorage', PREFERENCE);
     const legacy = read('sessionStorage', LEGACY_THEME);
     const mirrored = read('sessionStorage', LAST_MIRRORED);
@@ -65,23 +66,10 @@ export function restoreTheme(): StaticTheme {
     return saved ?? legacy ?? 'light';
 }
 
-export function useStaticReadingTheme() {
-    const [theme, setTheme] = useState<StaticTheme>('light');
-
-    useEffect(() => {
-        setTheme(restoreTheme());
-    }, []);
-
-    return {
-        value: theme,
-        options: OPTIONS,
-        onChange(value: ReadingTheme) {
-            if (!isStaticTheme(value)) {
-                return;
-            }
-
-            rememberTheme(value);
-            setTheme(value);
-        },
-    };
-}
+/** Static publications share the reader's preference with pages rendered by the legacy client. */
+export const staticReadingTheme = {
+    initial: 'light',
+    available: ['light', 'dark'],
+    restore: restoreTheme,
+    save: saveTheme,
+} as const;

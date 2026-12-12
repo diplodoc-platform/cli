@@ -1,9 +1,8 @@
-import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import {restoreTheme, useStaticReadingTheme} from './reading-theme';
+import {staticReadingTheme} from './reading-theme';
 
+const {restore: restoreTheme, save: saveTheme} = staticReadingTheme;
 const preference = 'diplodoc:reading-theme';
 const mirrored = 'diplodoc:mirrored-reading-theme';
 
@@ -22,24 +21,6 @@ function unavailable(): never {
     throw new Error('Storage access denied');
 }
 
-type ThemeControl = ReturnType<typeof useStaticReadingTheme>;
-
-function renderThemeControl(): ThemeControl {
-    let control: ThemeControl | undefined;
-
-    function Probe() {
-        control = useStaticReadingTheme();
-        return null;
-    }
-
-    renderToStaticMarkup(createElement(Probe));
-    if (!control) {
-        throw new Error('Reading theme control did not render');
-    }
-
-    return control;
-}
-
 afterEach(() => vi.unstubAllGlobals());
 
 describe('static reading theme', () => {
@@ -47,7 +28,7 @@ describe('static reading theme', () => {
         const sessionStorage = storage();
         vi.stubGlobal('window', {localStorage: storage({[preference]: 'dark'}), sessionStorage});
 
-        expect(renderThemeControl().value).toBe('light');
+        expect(staticReadingTheme.initial).toBe('light');
         expect(sessionStorage.getItem('theme')).toBeNull();
 
         expect(restoreTheme()).toBe('dark');
@@ -76,11 +57,10 @@ describe('static reading theme', () => {
         const sessionStorage = storage();
         vi.stubGlobal('window', {localStorage, sessionStorage});
 
-        const control = renderThemeControl();
-        expect(control.options).toEqual(['light', 'dark']);
+        expect(staticReadingTheme.available).toEqual(['light', 'dark']);
 
-        control.onChange('dark');
-        control.onChange('system');
+        saveTheme('dark');
+        saveTheme('system');
 
         expect(localStorage.getItem(preference)).toBe('dark');
         expect(sessionStorage.getItem('theme')).toBe('dark');
@@ -93,7 +73,7 @@ describe('static reading theme', () => {
         vi.stubGlobal('window', {localStorage, sessionStorage});
 
         const blocked = vi.spyOn(localStorage, 'setItem').mockImplementation(unavailable);
-        renderThemeControl().onChange('dark');
+        saveTheme('dark');
 
         expect(restoreTheme()).toBe('dark');
         expect(localStorage.getItem(preference)).toBe('light');
@@ -116,7 +96,7 @@ describe('static reading theme', () => {
         });
 
         expect(restoreTheme()).toBe('dark');
-        renderThemeControl().onChange('light');
+        saveTheme('light');
         expect(localStorage.getItem(preference)).toBe('light');
     });
 
@@ -142,7 +122,7 @@ describe('static reading theme', () => {
         });
 
         expect(restoreTheme()).toBe('light');
-        expect(() => renderThemeControl().onChange('dark')).not.toThrow();
+        expect(() => saveTheme('dark')).not.toThrow();
     });
 
     it('ignores unsupported values in both stores', () => {

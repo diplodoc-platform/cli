@@ -2,6 +2,7 @@ import type {CliPage} from './types';
 
 import {describe, expect, it} from 'vitest';
 import {parse} from 'parse5';
+import {parse as parseHtml} from 'node-html-parser';
 
 import {readCliDocumentHead} from './legacy-csp';
 import {renderCliPage} from './server';
@@ -85,6 +86,20 @@ describe('CLI host content security policy', () => {
 });
 
 describe('CLI host document metadata', () => {
+    it('transfers browser assets only through the SDK manifest', async () => {
+        const pageData = page('en');
+        pageData.document.manifest.bodyScripts.push({type: 'module', src: 'article.js'});
+        const html = await renderCliPage(pageData);
+
+        const payload = parseHtml(html).querySelector('script#diplodoc-app-state')?.rawText;
+        if (!payload) throw new Error('Missing transferred application state');
+
+        const state = JSON.parse(payload);
+        expect(state['application.manifest']).toEqual(pageData.document.manifest);
+        expect(state['cli.document']).toMatchObject({baseHref: './', lang: 'en'});
+        expect(state['cli.document']).not.toHaveProperty('manifest');
+    });
+
     it('drops title formatting without decoding literal tags a second time', () => {
         const html = '<!DOCTYPE html><title><samp>x</samp> &lt;T&gt; &amp;copy; | Docs</title>';
         expect(readCliDocumentHead(html).documentTitle).toBe('x <T> &copy; | Docs');

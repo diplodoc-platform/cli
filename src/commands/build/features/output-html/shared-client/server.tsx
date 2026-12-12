@@ -8,11 +8,12 @@ import {bootstrap, cliDocumentKey, cliRouting} from './application';
 export {prepareStructuredPage} from '@diplodoc/client-next/ui';
 
 export async function renderCliPage(page: CliPage): Promise<string> {
+    const {manifest, ...document} = page.document;
     const runtime = createServerRuntime({
-        manifest: page.document.manifest,
+        manifest,
         request: new Request('https://static.invalid/article.html'),
     });
-    runtime.transferredState.set(cliDocumentKey, page.document);
+    runtime.transferredState.set(cliDocumentKey, document);
 
     const response = await renderToStreamApplication(bootstrap, {
         runtime,
