@@ -1,0 +1,55 @@
+{
+  "name": "@diplodoc/cli-extension",
+  "version": "0.0.0-development",
+  "description": "Opt-in static documentation renderer for the Diplodoc CLI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/diplodoc-platform/cli.git",
+    "directory": "extensions/client"
+  },
+  "type": "module",
+  "files": [
+    "build"
+  ],
+  "main": "./build/extension.cjs",
+  "exports": "./build/extension.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "vite build && vite build --ssr src/server.tsx --outDir build/server && tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
+    "test:package": "node tests/package.mjs"
+  },
+  "peerDependencies": {
+    "@diplodoc/cli": "^5.73.2"
+  },
+  "dependencies": {
+    "@diplodoc/client-next": "npm:@diplodoc/client@6.0.0-rc.1",
+    "@diplodoc/components": "6.1.0",
+    "@diplodoc/transform": "5.0.1",
+    "@gravity-ui/dynamic-forms": "6.1.0",
+    "@gravity-ui/page-constructor": "9.1.0",
+    "@gravity-ui/uikit": "8.2.0",
+    "parse5": "7.3.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-is": "18.3.1"
+  },
+  "devDependencies": {
+    "@diplodoc/cli": "5.73.2",
+    "@types/node": "^24.12.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "lodash": "4.18.1",
+    "tsdown": "0.23.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.0",
+    "vitest": "3.2.4",
+    "@playwright/test": "1.60.0"
+  }
+}

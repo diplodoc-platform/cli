@@ -22,3 +22,4 @@ vitest.integration.config.ts
 .prettierrc.js
 .stylelintrc.js
 esbuild/**/*.mjs
+/extensions/client/build
