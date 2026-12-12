@@ -9,6 +9,7 @@ import {Template} from '~/core/template';
 import {BUNDLE_FOLDER, THEME_ASSETS_PATH} from '~/constants';
 
 import {getHooks, withHooks} from './hooks';
+import {resolveSearchPageMeta} from './page-meta';
 import {DefaultSearchProvider} from './provider';
 
 // Template's <base> already resolves relative resources from the documentation root.
@@ -110,11 +111,15 @@ export class SearchService implements SearchProvider<RelativePath> {
             ...this.config(lang),
         };
 
-        const title = lang === 'ru' ? 'Поиск' : 'Search';
+        const {title, description} = resolveSearchPageMeta(this.run.config.search, lang);
 
         template.setTitle(title);
         template.setFaviconSrc(faviconSrc);
         template.addMeta({robots: 'noindex'});
+
+        if (description) {
+            template.addMeta({description});
+        }
 
         this.run.manifest.search.css
             .filter((file: string) => template.isRTL === file.includes('.rtl.css'))
