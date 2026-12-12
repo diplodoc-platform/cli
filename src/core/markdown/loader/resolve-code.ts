@@ -1,12 +1,55 @@
-import type {Token} from '~/core/markdown/parser';
-import type {LoaderContext} from '../loader';
+import type {MarkdownIt, Token} from '~/core/markdown/parser';
+import type {Scalar} from 'yaml';
+import type {Location, Plugin} from '../types';
 
 // @ts-ignore
 import deflist from 'markdown-it-deflist';
+import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
+import file from '@diplodoc/transform/plugins/file';
+import footnotes from '@diplodoc/transform/plugins/footnotes';
 import imsize from '@diplodoc/transform/plugins/imsize';
+import inlineSvgMarker from '@diplodoc/transform/plugins/inline-svg-marker';
+import linkifyStrikethrough from '@diplodoc/transform/plugins/linkify-strikethrough';
+import monospace from '@diplodoc/transform/plugins/monospace';
+import subscript from '@diplodoc/transform/plugins/subscript';
+import sup from '@diplodoc/transform/plugins/sup';
 import yfmTable from '@diplodoc/transform/plugins/table';
+import term from '@diplodoc/transform/plugins/term';
+import underline from '@diplodoc/transform/plugins/underline';
+import video from '@diplodoc/transform/plugins/video';
+import {visibility} from '@diplodoc/transform/plugins/visibility';
+import {sortedIndex, sortedLastIndex} from 'lodash';
+import {parseDocument, parse as parseYaml, visit} from 'yaml';
 
-import {MarkdownItConstructor} from '../parser';
+import {createColorPlugin, createNoTranslatePlugin, cut, notes, tabs} from '../render-plugins';
+import {MarkdownItConstructor, observeInlineBackticks} from '../parser';
+
+export type AssetCodeSyntax = {
+    allowHtml?: boolean;
+    linkify?: boolean;
+    linkifyTlds?: string | string[];
+    multilineTermDefinitions?: boolean;
+    mathPlugin?: Plugin;
+};
+
+// Directive names are case-insensitive and normalize an underscore to a hyphen.
+const PAGE_CONSTRUCTOR_MARKER = /:::[ \t]*page[-_]constructor/i;
+
+type InlineSource = {
+    source: string;
+    start: number;
+    end: number;
+    toDocumentOffset: (offset: number) => number;
+};
+
+type BlockState = InstanceType<MarkdownIt['block']['State']>;
+
+type BlockDirectiveMatch = {
+    state: BlockState;
+    content?: string;
+    inlineContent?: string;
+    inlineContentStart?: number;
+};
 
 function computeLineStarts(lines: string[]): number[] {
     const lineStarts: number[] = [0];
@@ -20,51 +63,234 @@ function computeLineStarts(lines: string[]): number[] {
 const lineToCharPosition = (line: number, lineStarts: number[], content: string): number =>
     line >= lineStarts.length ? content.length : lineStarts[line];
 
-function calculateAdjustedEnd(
-    endLine: number,
-    lineStarts: number[],
-    lines: string[],
+function captureBlockSource(
+    md: MarkdownIt,
     content: string,
-): number {
-    let end = content.length;
-    if (endLine <= lineStarts.length) {
-        end = endLine === 0 ? 0 : lineStarts[endLine - 1] + lines[endLine - 1].length;
+    codes: Location[],
+    includeIndentedCode: boolean,
+    inlineSources: WeakMap<Token, InlineSource> | undefined,
+) {
+    const carriageReturns: number[] = [];
+    for (const {index} of content.matchAll(/\r\n/g)) {
+        carriageReturns.push(index - carriageReturns.length);
     }
-    return endLine <= lines.length && endLine > 0 ? end + 1 : end;
+    const originalOffset = (offset: number) => offset + sortedLastIndex(carriageReturns, offset);
+    const origins = new WeakMap<BlockState, number>();
+    const tokenize = md.block.tokenize.bind(md.block);
+    let activeState: BlockState | undefined;
+    let nestedSource: {parent: BlockState; source: string; start: number} | undefined;
+
+    md.block.tokenize = (state, start, end) => {
+        const previous = activeState;
+        activeState = state;
+        try {
+            tokenize(state, start, end);
+        } finally {
+            activeState = previous;
+        }
+    };
+
+    md.block.State = class extends md.block.State {
+        constructor(...args: ConstructorParameters<typeof md.block.State>) {
+            super(...args);
+            if (!activeState) {
+                origins.set(this, 0);
+                return;
+            }
+
+            const parentOrigin = origins.get(activeState);
+            if (parentOrigin === undefined) {
+                return;
+            }
+            if (nestedSource?.parent === activeState && nestedSource.source === this.src) {
+                origins.set(this, parentOrigin + nestedSource.start);
+                return;
+            }
+
+            // Glossary terms parse a trimmed fragment ending on the last line the
+            // definition consumed. Verify the fragment before using its parent offsets.
+            const parentSource = activeState.src;
+            let end = activeState.eMarks[activeState.line];
+            while (end > 0 && /\s/.test(parentSource[end - 1])) {
+                end--;
+            }
+            const start = end - this.src.length;
+            if (start >= 0 && parentSource.startsWith(this.src, start)) {
+                origins.set(this, parentOrigin + start);
+            }
+        }
+
+        override push(type: string, tag: string, nesting: -1 | 0 | 1) {
+            const token = super.push(type, tag, nesting);
+            if (type !== 'inline' || !inlineSources) {
+                return token;
+            }
+
+            // Capture line bounds when the rule provides its map. Tables restore
+            // their cell bounds afterward, and glossary terms rebase child maps.
+            Object.defineProperty(token, 'map', {
+                configurable: true,
+                enumerable: true,
+                get: () => null,
+                set: (map: Token['map']) => {
+                    Object.defineProperty(token, 'map', {
+                        value: map,
+                        writable: true,
+                        configurable: true,
+                        enumerable: true,
+                    });
+                    const origin = origins.get(this);
+                    if (origin !== undefined && map && map[0] < map[1]) {
+                        const start = this.bMarks[map[0]];
+                        const end = this.eMarks[map[1] - 1];
+                        inlineSources.set(token, {
+                            source: this.src,
+                            start,
+                            end,
+                            toDocumentOffset: (offset) => originalOffset(origin + start + offset),
+                        });
+                    }
+                },
+            });
+            return token;
+        }
+
+        override getLines(begin: number, end: number, indent: number, keepLastLF: boolean) {
+            const token = this.tokens.at(-1);
+            const origin = origins.get(this);
+            if (
+                origin !== undefined &&
+                token?.map === null &&
+                (token.type === 'fence' || (includeIndentedCode && token.type === 'code_block'))
+            ) {
+                // Code rules read their body before setting token.map. Table
+                // cells temporarily limit the line bounds during that read.
+                if (token.type === 'fence') {
+                    const opener = begin - 1;
+                    codes.push([
+                        originalOffset(origin + this.bMarks[opener] + this.tShift[opener]),
+                        originalOffset(origin + this.eMarks[opener] - 1),
+                    ]);
+                }
+                if (begin < end && this.bMarks[begin] < this.eMarks[end - 1]) {
+                    codes.push([
+                        originalOffset(origin + this.bMarks[begin]),
+                        originalOffset(origin + this.eMarks[end - 1] - 1),
+                    ]);
+                }
+            }
+            return super.getLines(begin, end, indent, keepLastLF);
+        }
+    };
+
+    return {
+        getSourceOffset(state: BlockState) {
+            const origin = origins.get(state);
+            return origin === undefined
+                ? undefined
+                : (offset: number) => originalOffset(origin + offset);
+        },
+        withNestedSource(parent: BlockState, source: string, start: number, parse: () => boolean) {
+            const previous = nestedSource;
+            nestedSource = {parent, source, start};
+            try {
+                return parse();
+            } finally {
+                nestedSource = previous;
+            }
+        },
+    };
 }
 
-// Process block code tokens (fence and code_block)
-function processBlockCode(
-    token: Token,
-    lineStarts: number[],
-    lines: string[],
-    content: string,
-    codes: Array<[number, number]>,
-) {
-    if (!token.map || token.map.length !== 2) {
-        return;
-    }
-
-    const [startLine, endLine] = token.map;
-
-    const start = lineToCharPosition(startLine, lineStarts, content);
-
-    let adjustedEnd: number;
-    if (token.type === 'fence' && endLine <= lines.length) {
-        const endLineContent = lines[endLine - 1] || '';
-        const fenceEndIndex = endLineContent.indexOf(token.markup);
-        if (fenceEndIndex > -1) {
-            const lineStart = lineStarts[endLine - 1] || 0;
-            const fenceEndPos = lineStart + fenceEndIndex + token.markup.length;
-            adjustedEnd = fenceEndPos;
-        } else {
-            adjustedEnd = calculateAdjustedEnd(endLine, lineStarts, lines, content);
+function inlineCodeTokens(tokens: Token[]): Token[] {
+    return tokens.flatMap((token) => {
+        if (token.type === 'code_inline') {
+            return [token];
         }
-    } else {
-        adjustedEnd = calculateAdjustedEnd(endLine, lineStarts, lines, content);
+        return token.children && token.type !== 'image' ? inlineCodeTokens(token.children) : [];
+    });
+}
+
+function captureInlineCode(
+    md: MarkdownIt,
+    content: string,
+    sources: WeakMap<Token, InlineSource>,
+    codes: Location[],
+) {
+    const observed = new WeakMap<Token, {source: string; location: Location}>();
+    const handled = new WeakSet<Token>();
+    const lines = content.split('\n');
+    const lineStarts = computeLineStarts(lines);
+
+    observeInlineBackticks(md, (state, start, end, token) => {
+        if (token?.type === 'code_inline') {
+            observed.set(token, {source: state.src, location: [start, end - 1]});
+        }
+    });
+
+    function addRanges(ranges: Location[]) {
+        for (const [start, end] of ranges) {
+            if (!isInsideImageAttributes(content, start, end + 1, lines, lineStarts)) {
+                codes.push([start, end]);
+            }
+        }
     }
 
-    codes.push([start, adjustedEnd]);
+    md.core.ruler.after('inline', 'asset_inline_code', ({tokens}) => {
+        for (const token of tokens) {
+            const bounds = sources.get(token);
+            if (!bounds || !token.children || handled.has(token) || !token.content.includes('`')) {
+                continue;
+            }
+
+            const children = inlineCodeTokens(token.children);
+            const source = bounds.source.slice(bounds.start, bounds.end);
+            const startInSource = source.indexOf(token.content);
+            const position =
+                startInSource >= 0 && source.indexOf(token.content, startInSource + 1) === -1
+                    ? (offset: number) => startInSource + offset
+                    : mapIndentedSource(source, token.content);
+            const mapped: Location[] = [];
+            for (const child of children) {
+                const code = observed.get(child);
+                if (!code || code.source !== token.content) {
+                    break;
+                }
+                const start = position(code.location[0]);
+                const end = position(code.location[1]);
+                if (start === undefined || end === undefined) {
+                    break;
+                }
+                mapped.push([bounds.toDocumentOffset(start), bounds.toDocumentOffset(end)]);
+            }
+            if (mapped.length === children.length) {
+                handled.add(token);
+                addRanges(mapped);
+            }
+        }
+    });
+
+    return {
+        handled,
+        addTitle(
+            source: string,
+            start: number,
+            sourceOffset: (offset: number) => number,
+            env: BlockState['env'],
+        ) {
+            const ranges: Location[] = [];
+            for (const token of inlineCodeTokens(md.parseInline(source, env)[0]?.children ?? [])) {
+                const code = observed.get(token);
+                if (code?.source === source) {
+                    ranges.push([
+                        sourceOffset(start + code.location[0]),
+                        sourceOffset(start + code.location[1]),
+                    ]);
+                }
+            }
+            addRanges(ranges);
+        },
+    };
 }
 
 // Check specific attribute in image part
@@ -137,9 +363,10 @@ function addCodeAndUpdatePosition(
     codes: Array<[number, number]>,
     parentStartPos: number,
     lines: string[],
+    lineStarts: number[],
 ): number {
     // Check if this code is inside image attributes
-    const insideAttrs = isInsideImageAttributes(content, startIndex, endIndex, lines);
+    const insideAttrs = isInsideImageAttributes(content, startIndex, endIndex, lines, lineStarts);
     if (!insideAttrs) {
         codes.push([startIndex, endIndex]);
     }
@@ -182,6 +409,7 @@ function processInlineCode(
                 codes,
                 parentStartPos,
                 lines,
+                lineStarts,
             );
         }
     } else {
@@ -198,6 +426,7 @@ function processInlineCode(
                 codes,
                 parentStartPos,
                 lines,
+                lineStarts,
             );
         }
     }
@@ -211,6 +440,7 @@ function isInsideImageAttributes(
     start: number,
     end: number,
     lines: string[],
+    lineStarts: number[],
 ): boolean {
     // Limit regex search to a smaller window around the code for better performance
     const windowSize = 200; // Reduced window size for better performance
@@ -271,17 +501,7 @@ function isInsideImageAttributes(
     // Additional check for YFM tables: if code is in one table cell,
     // and image in another cell of the same row, then code should not be marked as code block
     // Check if code is in YFM table context
-    let lineIndex = 0;
-    let charCount = 0;
-
-    // Find the line where the code is located
-    for (let i = 0; i < lines.length; i++) {
-        if (charCount <= start && start < charCount + lines[i].length + 1) {
-            lineIndex = i;
-            break;
-        }
-        charCount += lines[i].length + 1;
-    }
+    const lineIndex = sortedLastIndex(lineStarts, start) - 1;
 
     // Check if line is in YFM table context
     if (lineIndex > 0 && lineIndex < lines.length - 1) {
@@ -325,19 +545,351 @@ function processInlineToken(
     return inlineStartPos;
 }
 
-export function resolveBlockCodes(this: LoaderContext, content: string) {
-    if (!this.options.mergeContentParts || !content.includes('![')) {
-        this.api.blockCodes.set([]);
-        return content;
+function mapIndentedSource(source: string, value: string) {
+    const sourceLines = source.split('\n');
+    const valueLines = value.split('\n');
+    const sourceStarts = computeLineStarts(sourceLines);
+    const valueStarts = computeLineStarts(valueLines);
+    const offsets = valueLines.map((valueLine, line) => {
+        const sourceLine = sourceLines[line]?.trimEnd();
+        const suffix = valueLine.trimEnd();
+        if (sourceLine !== undefined && sourceLine.endsWith(suffix)) {
+            return sourceStarts[line] + sourceLine.length - suffix.length - valueStarts[line];
+        }
+        return undefined;
+    });
+
+    return (offset: number): number | undefined => {
+        const line = sortedLastIndex(valueStarts, offset) - 1;
+        const sourceOffset = offsets[line];
+        return sourceOffset === undefined ? undefined : offset + sourceOffset;
+    };
+}
+
+function* scalarSourceCharacters(source: string, style: Scalar.Type | undefined) {
+    let quote = '';
+    if (style === 'QUOTE_DOUBLE') {
+        quote = '"';
+    } else if (style === 'QUOTE_SINGLE') {
+        quote = "'";
     }
-    const md = new MarkdownItConstructor({html: true});
-    md.use(deflist);
+    if (quote && !(source.startsWith(quote) && source.endsWith(quote))) {
+        return;
+    }
+    const hexadecimalWidth: Record<string, number> = {x: 2, u: 4, U: 8};
+    const escapes = new Map<string, string>();
+    const whitespace = /\s/;
+    const end = source.length - quote.length;
+
+    for (let position = quote.length; position < end; ) {
+        const start = position;
+        let text = source[position++];
+        if (quote === "'" && text === quote && source[position] === quote) {
+            position++;
+        } else if (quote === '"' && text === '\\') {
+            const next = source[position];
+            if (next === '\r' || next === '\n') {
+                continue;
+            }
+            position += 1 + (hexadecimalWidth[next] ?? 0);
+            const escape = source.slice(start, position);
+            let decoded = escapes.get(escape);
+            if (decoded === undefined) {
+                try {
+                    decoded = parseYaml('"' + escape + '"') as string;
+                } catch {
+                    return;
+                }
+                escapes.set(escape, decoded);
+            }
+            text = decoded;
+        }
+        for (let index = 0; index < text.length; index++) {
+            if (!whitespace.test(text[index])) {
+                yield {value: text[index], start, end: position - 1};
+            }
+        }
+    }
+}
+
+function mapYamlScalar(
+    source: string,
+    value: string,
+    ranges: Location[],
+    style: Scalar.Type | undefined,
+): Location[] {
+    // YAML can fold whitespace or spell characters with escapes. Verify the
+    // decoded characters before using their original source ranges.
+    const sourceCharacters = scalarSourceCharacters(source, style);
+    const sourceOffsets: Location[] = [];
+    const valueOffsets: number[] = [];
+    for (const character of value.matchAll(/\S/g)) {
+        const {value: original} = sourceCharacters.next();
+        if (!original || original.value !== character[0]) {
+            return [];
+        }
+        sourceOffsets.push([original.start, original.end]);
+        valueOffsets.push(character.index);
+    }
+    if (!sourceCharacters.next().done) {
+        return [];
+    }
+
+    const mapped: Location[] = [];
+    for (const [start, end] of ranges) {
+        const first = sortedIndex(valueOffsets, start);
+        const last = sortedLastIndex(valueOffsets, end) - 1;
+        if (first <= last) {
+            mapped.push([sourceOffsets[first][0], sourceOffsets[last][1]]);
+        }
+    }
+    return mapped;
+}
+
+function pageConstructorCodeRanges(
+    yaml: string,
+    source: string,
+    includeInlineCode: boolean,
+    syntax: AssetCodeSyntax,
+): Location[] {
+    if (!hasScalarCode(yaml, includeInlineCode) && !yaml.includes('\\')) {
+        return [];
+    }
+    const mapBody = mapIndentedSource(source, yaml);
+
+    // Page Constructor renders each YAML value separately. Inspect decoded
+    // scalars so YAML line folding and escape sequences use the rendered grammar.
+    const document = parseDocument(yaml);
+    if (document.errors.length) {
+        return [];
+    }
+    const result: Location[] = [];
+    visit(document, {
+        Scalar(key, node) {
+            if (
+                key === 'key' ||
+                !node.range ||
+                typeof node.value !== 'string' ||
+                !hasScalarCode(node.value, includeInlineCode)
+            ) {
+                return;
+            }
+            const ranges = collectAssetCodeRanges(node.value, includeInlineCode, syntax);
+            if (!ranges.length) {
+                return;
+            }
+
+            let valueStart = node.range[0];
+            if (node.type === 'BLOCK_LITERAL' || node.type === 'BLOCK_FOLDED') {
+                const firstLineEnd = yaml.indexOf('\n', valueStart);
+                if (firstLineEnd < 0) {
+                    return;
+                }
+                valueStart = firstLineEnd + 1;
+            }
+            const mapped = mapYamlScalar(
+                yaml.slice(valueStart, node.range[1]),
+                node.value,
+                ranges,
+                node.type,
+            );
+            for (const [start, end] of mapped) {
+                const sourceStart = mapBody(valueStart + start);
+                const sourceEnd = mapBody(valueStart + end);
+                if (sourceStart !== undefined && sourceEnd !== undefined) {
+                    result.push([sourceStart, sourceEnd]);
+                }
+            }
+        },
+    });
+    return result;
+}
+
+function hasFenceMarker(content: string): boolean {
+    return content.includes('```') || content.includes('~~~');
+}
+
+function hasScalarCode(value: string, includeInlineCode: boolean): boolean {
+    return (
+        hasFenceMarker(value) ||
+        (includeInlineCode && (value.includes('`') || /^(?: {4}| {0,3}\t)/m.test(value))) ||
+        (value.includes('\\') && PAGE_CONSTRUCTOR_MARKER.test(value))
+    );
+}
+
+function registerAssetSyntax(
+    md: MarkdownIt,
+    content: string,
+    includeInlineCode: boolean,
+    hasDirectives: boolean,
+    syntax: AssetCodeSyntax,
+) {
+    // Match Transform's options for linkify-it, including links containing URL authentication.
+    md.linkify.set({fuzzyLink: true, fuzzyEmail: true, urlAuth: true});
+    if (syntax.linkify && syntax.linkifyTlds) {
+        md.linkify.tlds(syntax.linkifyTlds, true);
+    }
+    md.use(inlineSvgMarker as Plugin, {})
+        .use(linkifyStrikethrough)
+        .use(deflist);
+    // A table immediately inside a directive needs its real block boundaries.
+    if (hasDirectives) {
+        md.use(cut).use(notes).use(tabs);
+    }
     md.use(imsize, {deprecationWarnings: false});
+    if (includeInlineCode) {
+        md.use(sup)
+            .use(video as Plugin, {deprecationWarnings: false})
+            .use(monospace);
+    }
     md.use(yfmTable, {deprecationWarnings: false});
+    if (content.includes('[*')) {
+        md.use(term as Plugin, {multilineTermDefinitions: syntax.multilineTermDefinitions});
+    }
+    if (syntax.mathPlugin && content.includes('$')) {
+        md.use(syntax.mathPlugin, {});
+    }
+    if (includeInlineCode) {
+        md.use(file as Plugin, {deprecationWarnings: false}).use(createColorPlugin());
+    }
+}
+
+function captureDirectiveCode(
+    md: MarkdownIt,
+    block: ReturnType<typeof captureBlockSource>,
+    inline: ReturnType<typeof captureInlineCode>,
+) {
+    // Observe the registered directive callbacks after the extensions have installed their
+    // validators. Detached labels are absent from the outer parser's inline token list.
+    type Handler = (match: BlockDirectiveMatch) => boolean;
+    const rules = Reflect.get(md, 'blockDirectives') as Record<string, Handler>;
+    const noTranslate = rules['no-translate'];
+    rules['no-translate'] = (match) => {
+        const {state, content, inlineContent, inlineContentStart} = match;
+        if (
+            content === undefined &&
+            inlineContent !== undefined &&
+            inlineContentStart !== undefined
+        ) {
+            return block.withNestedSource(state, inlineContent, inlineContentStart, () =>
+                noTranslate(match),
+            );
+        }
+        return noTranslate(match);
+    };
+
+    const titles: Parameters<typeof inline.addTitle>[] = [];
+    const note = rules.note;
+    if (note) {
+        rules.note = (match) => {
+            const parsed = note(match);
+            const {state, inlineContent, inlineContentStart} = match;
+            if (parsed && inlineContent?.includes('`') && inlineContentStart !== undefined) {
+                const sourceOffset = block.getSourceOffset(state);
+                if (sourceOffset) {
+                    titles.push([inlineContent, inlineContentStart, sourceOffset, state.env]);
+                }
+            }
+            return parsed;
+        };
+    }
+
+    return () => {
+        // The renderer parses titles after the block pass has collected reference definitions.
+        for (const title of titles) {
+            inline.addTitle(...title);
+        }
+    };
+}
+
+function registerPageConstructorCode(
+    md: MarkdownIt,
+    block: ReturnType<typeof captureBlockSource>,
+    codes: Location[],
+    includeInlineCode: boolean,
+    syntax: AssetCodeSyntax,
+) {
+    md.use(directiveParser());
+    registerContainerDirective(md, {
+        name: 'page-constructor',
+        type: 'code_block',
+        match({content: body}, state) {
+            const sourceOffset = block.getSourceOffset(state);
+            if (sourceOffset && body.startLine < body.endLine) {
+                // A surrounding glossary term can trim leading lines and rebase
+                // the token's map after this handler runs.
+                const start = state.bMarks[body.startLine];
+                const source = state.src.slice(start, state.bMarks[body.endLine]);
+                for (const [first, last] of pageConstructorCodeRanges(
+                    body.raw,
+                    source,
+                    includeInlineCode,
+                    syntax,
+                )) {
+                    codes.push([sourceOffset(start + first), sourceOffset(start + last)]);
+                }
+            }
+            return true;
+        },
+        container: {tag: 'div', token: 'yfm_page-constructor'},
+    });
+}
+
+function collectAssetCodeRanges(
+    content: string,
+    includeInlineCode: boolean,
+    syntax: AssetCodeSyntax,
+): Location[] {
+    const hasDirectives = content.includes(':::');
+    const hasPageConstructor = PAGE_CONSTRUCTOR_MARKER.test(content);
+    if (
+        !includeInlineCode &&
+        !hasFenceMarker(content) &&
+        !(hasPageConstructor && content.includes('\\'))
+    ) {
+        return [];
+    }
+    const md = new MarkdownItConstructor({
+        html: syntax.allowHtml ?? true,
+        linkify: syntax.linkify ?? false,
+    });
+    const codes: Location[] = [];
+    const inlineSources =
+        includeInlineCode && content.includes('`') ? new WeakMap<Token, InlineSource>() : undefined;
+    const block = captureBlockSource(md, content, codes, includeInlineCode, inlineSources);
+    registerAssetSyntax(md, content, includeInlineCode, hasDirectives, syntax);
+    if (hasPageConstructor) {
+        registerPageConstructorCode(md, block, codes, includeInlineCode, syntax);
+    }
+    if (hasDirectives || includeInlineCode) {
+        md.use(createNoTranslatePlugin());
+    }
+    if (hasDirectives) {
+        md.use(visibility({audience: 'preserve'}));
+    }
+    if (includeInlineCode) {
+        md.use(underline).use(subscript);
+    }
+    if (content.includes('[^')) {
+        md.use(footnotes);
+    }
+    const inline = inlineSources && captureInlineCode(md, content, inlineSources, codes);
+    const addDirectiveTitles = inline && captureDirectiveCode(md, block, inline);
+    md.core.ruler.enableOnly([
+        'normalize',
+        'block',
+        'inline',
+        ...(inline ? ['asset_inline_code'] : []),
+    ]);
+    if (!includeInlineCode) {
+        md.disable('inline');
+    }
 
     const tokens = md.parse(content, {});
-
-    const codes: Array<[number, number]> = [];
+    addDirectiveTitles?.();
+    if (!includeInlineCode) {
+        return codes;
+    }
 
     const lines = content.split('\n');
     const lineStarts = computeLineStarts(lines);
@@ -350,9 +902,10 @@ export function resolveBlockCodes(this: LoaderContext, content: string) {
         for (const token of tokens) {
             let currentParentStartPos = parentStartPos;
 
-            if (token.type === 'fence' || token.type === 'code_block') {
-                processBlockCode(token, lineStarts, lines, content, codes);
-            } else if (token.type === 'inline') {
+            if (token.type === 'inline') {
+                if (inline?.handled.has(token)) {
+                    continue;
+                }
                 currentParentStartPos = processInlineToken(
                     token,
                     lineStarts,
@@ -381,7 +934,13 @@ export function resolveBlockCodes(this: LoaderContext, content: string) {
 
     extractCodeBlocks(tokens);
 
-    this.api.blockCodes.set(codes);
+    return codes;
+}
 
-    return content;
+export function findAssetCodeRanges(
+    content: string,
+    mergeContentParts: boolean,
+    syntax: AssetCodeSyntax,
+): Location[] {
+    return collectAssetCodeRanges(content, mergeContentParts && content.includes('!['), syntax);
 }

@@ -10,6 +10,7 @@ import {SourceMap} from '@diplodoc/liquid';
 import {Logger} from '~/core/logger';
 
 import {inspectMarkdown, loader} from './loader';
+import {createLatexPlugin} from './extension-plugins';
 import {extractIncludedBlocks} from './included';
 import {resolveNoTranslate} from './loader/resolve-no-translate';
 
@@ -54,7 +55,6 @@ function loaderContext(
         fullPath: (path: RelativePath) => path,
         input: '/' as AbsolutePath,
         api: {
-            blockCodes: bucket(),
             deps: bucket(),
             codeSources: bucket(),
             assets: bucket(),
@@ -216,6 +216,598 @@ describe('Markdown loader', () => {
     });
 
     describe('resolveBlockCodes', () => {
+        it.each([false, true])(
+            'ignores links in fenced examples with mergeContentParts=%s',
+            async (mergeContentParts) => {
+                const content = [
+                    '```markdown',
+                    '[llms-full.txt](llms-full.txt)',
+                    '```',
+                    '[Download](guide.txt)',
+                    '',
+                    '> ~~~md',
+                    '> [Example](quoted.txt)',
+                    '> ~~~',
+                    '',
+                    '[Another download](another.txt)',
+                ].join('\n');
+                const context = loaderContext(content, {options: {mergeContentParts}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                const assets = context.api.assets.get();
+                expect(assets.map(({path}) => path)).toEqual(['guide.txt', 'another.txt']);
+                expect(inspectMarkdown.call(context, content).assets).toEqual(assets);
+            },
+        );
+
+        it('keeps links in table cells next to a fenced example', async () => {
+            const content = [
+                '#|',
+                '||',
+                '[Download](before.txt) |```md',
+                '[Example](literal.txt)',
+                '``` | [Download](after.txt) ||',
+                '|#',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'before.txt',
+                'after.txt',
+            ]);
+        });
+
+        it.each(['\n', '\r\n'])(
+            'keeps a table link that repeats the fence opener with line ending %j',
+            async (newline) => {
+                const content = ['#|', '||~~~md|[Download](real~~~md.txt)||', '|#'].join(newline);
+                const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual(['real~~~md.txt']);
+            },
+        );
+
+        it.each([
+            ['\n', false],
+            ['\n', true],
+            ['\r\n', true],
+        ])(
+            'ignores fenced downloads in terms and footnotes with line ending %j, multiline=%s',
+            async (newline, multilineTermDefinitions) => {
+                const content = [
+                    'See [term](*demo) and the footnote.[^example]',
+                    '',
+                    '[Download](before.txt)',
+                    '',
+                    '[*demo]: ~~~md',
+                    '[Example](literal-term.txt)',
+                    '~~~',
+                    '',
+                    '[^example]: ~~~md',
+                    '    [Example](literal-footnote.txt)',
+                    '    ~~~',
+                    '',
+                    '[Download](after.txt)',
+                ].join(newline);
+                const context = loaderContext(content, {
+                    options: {mergeContentParts: false, multilineTermDefinitions},
+                });
+
+                expect(await loader.call(context, content)).toBe(content);
+                const downloads = context.api.assets
+                    .get()
+                    .map(({path}) => path)
+                    .filter((path) => path?.endsWith('.txt'));
+                expect(downloads).toEqual(['before.txt', 'after.txt']);
+            },
+        );
+
+        it('keeps downloads after a formula containing a tilde sequence', async () => {
+            const content = [
+                '[Download](before.txt)',
+                '',
+                '$$',
+                '\\text{a',
+                '~~~ text',
+                'b}',
+                '$$',
+                '',
+                '[Download](after.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {
+                options: {mergeContentParts: false, mathPlugin: createLatexPlugin()},
+            });
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'before.txt',
+                'after.txt',
+            ]);
+        });
+
+        it('keeps a download near a backtick in an inline formula', async () => {
+            const content = ['$`$', '[Download](inside.txt)', '`', '', '![Image](real.svg)'].join(
+                '\n',
+            );
+            const context = loaderContext(content, {options: {mathPlugin: createLatexPlugin()}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'real.svg',
+            ]);
+        });
+
+        it.each([
+            ['colored text', '{red}(` )', {}],
+            ['video', '@[url](https://example.test/a` foo)', {}],
+            ['file', '{% file src="source.txt" name="Ex` ample" %}', {}],
+            ['no-translate', ':NO_TRANSLATE[Test]{label="a` b"}', {}],
+            ['automatic link', 'https://example.test/a`', {linkify: true}],
+            [
+                'automatic link with URL authentication',
+                'https://reader@example.test/a`',
+                {linkify: true},
+            ],
+            [
+                'inline SVG marker',
+                '<!-- diplodoc:svg ![Visible ` label](real.svg) --><svg xmlns="http://www.w3.org/2000/svg"></svg>',
+                {allowHtml: false},
+            ],
+        ])('keeps a download after a backtick in %s', async (_title, prefix, options) => {
+            const content = [`${prefix} [Download](inside.txt) \``, '', '![Image](real.svg)'].join(
+                '\n',
+            );
+            const context = loaderContext(content, {options});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toContain('inside.txt');
+        });
+
+        it.each([
+            ['note title', ':::note [`![Example](literal.svg)`] {type=info}', ['', 'Body', ':::']],
+            ['no-translate leaf', '::NO_TRANSLATE[`![Example](literal.svg)`]', []],
+        ] as const)('ignores a literal image in a %s', async (_title, opener, body) => {
+            const content = [
+                '> ' + opener,
+                ...body.map((line) => '> ' + line),
+                '',
+                '![Image](real.svg)',
+            ].join('\r\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
+        it('keeps a download after a fenced example when HTML is disabled', async () => {
+            const content = [
+                '<!--',
+                '~~~md',
+                '[Example](literal.txt)',
+                '-->',
+                '~~~',
+                '',
+                '[Download](after.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {
+                options: {allowHtml: false, mergeContentParts: false},
+            });
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['after.txt']);
+        });
+
+        it.each([
+            ':::note {type=info}',
+            ':::cut [Title]',
+            ':::visibility agent',
+            ':::NO_TRANSLATE',
+            '::: no_translate',
+        ])('keeps table links inside %s and real links after it', async (directive) => {
+            const content = [
+                directive,
+                '#|',
+                '||',
+                '[Download](before.txt) |```md',
+                '[Example](literal.txt)',
+                '``` | [Download](after.txt) ||',
+                '|#',
+                ':::',
+                '',
+                '[Download](outside.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'before.txt',
+                'after.txt',
+                'outside.txt',
+            ]);
+        });
+
+        it('keeps a table link that shares the last code line', async () => {
+            const content = [
+                '#|',
+                '||',
+                '```md',
+                '[Example](literal.txt)``` | [Download](after.txt) ||',
+                '|#',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['after.txt']);
+        });
+
+        it.each([':::note {type=warning}', ':::NO_TRANSLATE'])(
+            'keeps a table link next to indented code inside %s',
+            async (directive) => {
+                const content = [
+                    directive,
+                    '#|',
+                    '|| [Download](early.txt) | ',
+                    '    [Download](inside.txt) | [Example](literal.txt) ||',
+                    '|#',
+                    ':::',
+                    '',
+                    '![Image](real.svg)',
+                ].join('\n');
+                const context = loaderContext(content);
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                    'early.txt',
+                    'inside.txt',
+                    'real.svg',
+                ]);
+            },
+        );
+
+        it('ignores a link in a fence prompt when merging SVG', async () => {
+            const content = [
+                '```bash prompt="[Example](literal.txt)"',
+                'sample',
+                '```',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
+        it('ignores a link on the last line of an unclosed fence', async () => {
+            const content = ['```md', '` ``` ` [Example](literal.txt)'].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get()).toEqual([]);
+        });
+
+        it('keeps Page Constructor images when a card contains a fenced example', async () => {
+            const card = (icon: string) => [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: |',
+                '      ~~~md',
+                '      [Example](literal.txt)',
+                '      ~~~',
+                `    icon: ${icon}`,
+                ':::',
+            ];
+            const content = [
+                ...card('real.svg'),
+                '',
+                '```markdown',
+                ...card('example.svg'),
+                '```',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
+        it('keeps resources in different Page Constructor fields and after the directive', async () => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: header-block',
+                '    title: |',
+                '          ~~~md',
+                '          [Example](literal.txt)',
+                '    description: "[Download](inside.txt)"',
+                '  - type: header-block',
+                '    title: Example',
+                '    description: |',
+                '      ```md',
+                '      [Example](second-field-literal.txt)',
+                '      ```',
+                ':::',
+                '',
+                '[Download](after.txt)',
+                '',
+                '```md',
+                '[Example](later-example.txt)',
+                '```',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'after.txt',
+            ]);
+        });
+
+        it.each(['page-constructor', 'PAGE-CONSTRUCTOR', 'page_constructor'])(
+            'keeps real links in a folded %s field',
+            async (directive) => {
+                const content = [
+                    `::: ${directive}`,
+                    'blocks:',
+                    '  - type: header-block',
+                    '    title: Example',
+                    '    description: >',
+                    '      Ordinary paragraph',
+                    '      ~~~md',
+                    '      [Download](inside.txt)',
+                    ':::',
+                ].join('\n');
+                const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual(['inside.txt']);
+            },
+        );
+
+        it('detects an encoded fence in a PAGE_CONSTRUCTOR field without SVG preprocessing', async () => {
+            const content = [
+                ':::PAGE_CONSTRUCTOR',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: "\\x7e\\x7e\\x7emd\\n[Example](literal.txt)\\n\\x7e\\x7e\\x7e\\n\\n[Download](inside.txt)"',
+                ':::',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['inside.txt']);
+        });
+
+        it.each([
+            'text: >\n            Ordinary paragraph\n            ~~~md\n            [Download](inside.txt)',
+            'text: "\\x7e\\x7e\\x7emd\\n[Example](literal.txt)\\n\\x7e\\x7e\\x7e\\n\\n[Download](inside.txt)"',
+        ])('keeps real links inside a nested Page Constructor field', async (innerText) => {
+            const content = [
+                ':::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Outer',
+                '    text: |',
+                '      ::: page-constructor',
+                '      blocks:',
+                '        - type: basic-card',
+                '          title: Inner',
+                `          ${innerText}`,
+                '      :::',
+                '',
+                '      [Download](outer.txt)',
+                '::::',
+                '',
+                '[Download](after.txt)',
+            ].join('\n');
+            const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'outer.txt',
+                'after.txt',
+            ]);
+        });
+
+        it.each(['\n', '\r\n'])(
+            'ignores fenced links in a Page Constructor inside a term with line ending %j',
+            async (newline) => {
+                const content = [
+                    '![Current](real.svg)',
+                    '',
+                    '[Download](real.txt)',
+                    '',
+                    'See [term](*term).',
+                    '',
+                    '[*term]:',
+                    '::: page-constructor',
+                    'blocks:',
+                    '  - type: basic-card',
+                    '    title: Example',
+                    '    text: |',
+                    '      ~~~md',
+                    '      [Example](literal.txt)',
+                    '      ~~~',
+                    '',
+                    '      [Download](inner.txt)',
+                    ':::',
+                ].join(newline);
+                const context = loaderContext(content, {options: {multilineTermDefinitions: true}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                const downloads = context.api.assets
+                    .get()
+                    .map(({path}) => path)
+                    .filter((path) => path?.endsWith('.txt'));
+                expect(downloads.sort()).toEqual(['inner.txt', 'real.txt']);
+            },
+        );
+
+        it('ignores indented Page Constructor image fields inside a fenced example', async () => {
+            const content = [
+                ':::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: |',
+                '      ~~~md',
+                '      ::: page-constructor',
+                '      blocks:',
+                '        - type: basic-card',
+                '          title: Example',
+                '          icon: literal.svg',
+                '      :::',
+                '      ~~~',
+                '',
+                '      [Download](inside.txt)',
+                '::::',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'inside.txt',
+                'real.svg',
+            ]);
+        });
+
+        it.each([
+            [
+                'indented code',
+                [
+                    '    text: |',
+                    '      Normal text',
+                    '',
+                    '          [Example](literal.txt)',
+                    '',
+                    '      [Download](inside.txt)',
+                ],
+                'inside.txt',
+            ],
+            [
+                'inline code that repeats the real URL',
+                ['    text: "[Download](download`variant`.txt) \\x60variant\\x60"'],
+                'download`variant`.txt',
+            ],
+            [
+                'inline code in a heading with closing hashes',
+                ['    text: "# [Download](download`variant`.txt) \\x60variant\\x60 ##"'],
+                'download`variant`.txt',
+            ],
+        ])('keeps a download near %s in a Page Constructor field', async (_title, field, file) => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                ...field,
+                ':::',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([file, 'real.svg']);
+        });
+
+        it('ignores code in a trimmed glossary term while preserving its download', async () => {
+            const content = [
+                'See [term](*demo).',
+                '',
+                '[*demo]:',
+                '',
+                '<a href="adjacent.txt" data-example="`[Example](literal.txt)`" download>After</a>',
+                '',
+                '`[Example](literal.txt)`',
+                '',
+                '    [Example](indented.txt)',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content, {options: {multilineTermDefinitions: true}});
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toContain('adjacent.txt');
+            expect(context.api.assets.get().map(({path}) => path)).not.toContain('indented.txt');
+        });
+
+        it('ignores inline examples followed by an unmatched backtick run', async () => {
+            const content = [
+                '`![Example](literal.svg)` ``',
+                '',
+                '![Image](real.svg)',
+                '',
+                '[Download](inside.txt)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'real.svg',
+                'inside.txt',
+            ]);
+        });
+
+        it('ignores a fence preserved by blank lines in a folded Page Constructor field', async () => {
+            const content = [
+                '::: page-constructor',
+                'blocks:',
+                '  - type: basic-card',
+                '    title: Example',
+                '    text: >',
+                '      ~~~md',
+                '',
+                '      [Example](literal.txt)',
+                '',
+                '      ~~~',
+                ':::',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
+        it.each([
+            ['a fence', '~~~md\\n[Example](literal.txt)\\n~~~'],
+            ['an escaped fence', '\\x7e\\x7e\\x7emd\\n[Example](literal.txt)\\n\\x7e\\x7e\\x7e'],
+            ['inline code', '`[Example](literal.txt)`'],
+        ])(
+            'ignores %s while keeping a real link in a quoted Page Constructor field',
+            async (_title, example) => {
+                const content = [
+                    '::: page-constructor',
+                    'blocks:',
+                    '  - type: basic-card',
+                    '    title: Example',
+                    '    text:',
+                    '',
+                    `          "${example}\\n\\n[Download](inside.txt)"`,
+                    ':::',
+                    '',
+                    '![Image](real.svg)',
+                ].join('\n');
+                const context = loaderContext(content);
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                    'inside.txt',
+                    'real.svg',
+                ]);
+            },
+        );
+
         it('should skip assets in fenced code blocks', async () => {
             const content = dedent`
                 Simple text
