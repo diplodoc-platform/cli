@@ -14,6 +14,7 @@ import {
     fallbackLang,
     isExternalHref,
     isMediaLink,
+    langFromPath,
     normalizePath,
     own,
     resolveAbsoluteHref,
@@ -300,7 +301,29 @@ export class OutputHtml {
                     },
                     {concurrency: 30},
                 );
+
             });
+    // Generate a styled 404 page for static hosts
+        // that serve 404.html for unknown paths.
+        getBuildHooks(program)
+            .AfterRun.for('html')
+        .tapPromise('Html.404', async (run) => {
+            const toc = getDefaultToc(run);
+            if (!toc) {
+                return;
+            }
+
+                        const lang = langFromPath(NOT_FOUND_PATH, run.config);
+            const state = await run.entry.state(NOT_FOUND_PATH, getNotFoundData(lang));
+            const template = new Template(NOT_FOUND_PATH, state.lang);
+            template.setCspDisabled(Boolean(run.config.disableCsp));
+            template.addScript(tocJS(toc.path), {position: 'state'});
+
+                        const html = await run.entry.page(template, state, toc, undefined);
+
+                        await run.write(join(run.output, NOT_FOUND_PATH), html, true);
+        });
+    
     }
 }
 
@@ -392,5 +415,30 @@ function getHref(run: Run, path: NormalizedPath) {
         }
 
         return href;
+    };
+}
+
+const NOT_FOUND_PATH = normalizePath('404.html');
+
+function getDefaultToc(run: Run): Toc | undefined {
+    const tocs = run.toc.tocs;
+
+    return (
+        tocs.find((toc) => langFromPath(toc.path, run.config) === run.config.lang) ??
+        tocs[0]
+    );
+}
+
+function getNotFoundData(lang: string): PageData {
+    return {
+        leading: false,
+        html: [
+            '<h1>404 - Page not found</h1>',
+            "<p>The page you are looking for doesn't exist or has been moved.</p>",
+            `<p><a href="./${lang}/index.html">Go to the home page</a></p>`,
+        ].join('\n'),
+        meta: {},
+        headings: [],
+        title: 'Page not found',
     };
 }
