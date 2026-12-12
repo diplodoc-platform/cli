@@ -248,6 +248,8 @@ export type EntryInfo<Extras extends LeadingData | MarkdownData = LeadingData | 
     PageData<Extras> & {
         /** Per-entry LLMS data transferred from the processing worker. */
         llms?: {h1?: string; title: string; description: string};
+        /** The main worker publishes Client assets for entries rendered by the shared client. */
+        sharedClient?: true;
         entryGraph: EntryService['relations'];
         varsGraph: VarsService['relations'];
     };

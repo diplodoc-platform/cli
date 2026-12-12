@@ -1,0 +1,15 @@
+.form {
+    box-sizing: border-box;
+    display: flex;
+    gap: 8px;
+    inline-size: 100%;
+    max-inline-size: 1440px;
+    margin-inline: auto;
+    padding: 16px 24px 0;
+}
+
+.input {
+    min-inline-size: 0;
+    max-inline-size: 400px;
+    flex: 1;
+}

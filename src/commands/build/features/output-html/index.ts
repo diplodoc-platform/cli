@@ -34,6 +34,7 @@ import {findAgentPageTargets} from '../../page-audience-links';
 import {getLeadingMarkdown} from '../../leading-markdown';
 import {buildLlmsAlternate} from '../output-md/utils';
 
+import {createSharedClientRenderer} from './shared-client/render';
 import {filterBundledExtensionAssets, getBaseMdItPlugins, getCustomMdItPlugins} from './utils';
 
 const tocJS = (path: NormalizedPath) => setExt(path, '.js');
@@ -42,9 +43,13 @@ const __Entry__ = Symbol('isEntry');
 
 export class OutputHtml {
     apply(program: Build) {
+        const renderers = new WeakMap<Run, ReturnType<typeof createSharedClientRenderer>>();
+
         getBuildHooks(program)
             .BeforeRun.for('html')
             .tap('Html', async (run) => {
+                const renderer = createSharedClientRenderer(run);
+                renderers.set(run, renderer);
                 const setBaseHref = (template: Template) => {
                     template.setBaseHref(run.config.baseHref);
                 };
@@ -150,12 +155,24 @@ export class OutputHtml {
                     const template = new Template(vfile.path, state.lang, [__Entry__]);
                     template.setCspDisabled(Boolean(run.config.disableCsp));
 
+                    const outputPath = setExt(vfile.path, '.html');
+                    const legacyHtml = await run.entry.page(template, state, toc.data, tocItemName);
+                    const sharedHtml = await renderer.render(
+                        vfile.data,
+                        state,
+                        toc.data,
+                        outputPath,
+                        legacyHtml,
+                    );
+                    if (sharedHtml !== undefined) {
+                        Object.assign(vfile.info, {sharedClient: true});
+                    }
                     const html = injectOpenapiCompanionComment(
                         run,
                         vfile.path,
-                        await run.entry.page(template, state, toc.data, tocItemName),
+                        sharedHtml ?? legacyHtml,
                     );
-                    vfile.path = setExt(vfile.path, '.html');
+                    vfile.path = outputPath;
                     vfile.format(() => html);
                     Object.assign(vfile.info, data);
                 });
@@ -255,6 +272,14 @@ export class OutputHtml {
                 });
             });
 
+        getBuildHooks(program)
+            .Entry.for('html')
+            .tap('Html.SharedClient', (run, _entry, info) => {
+                if (info.sharedClient) {
+                    renderers.get(run)?.markSharedPage();
+                }
+            });
+
         // Copy project assets to output
         getBuildHooks(program)
             .AfterRun.for('html')
@@ -268,12 +293,14 @@ export class OutputHtml {
                     'search-extension/**',
                     'external-search/**',
                     'highlight-styles/**',
+                    'shared-client-*',
                 ]);
 
                 const assetsPath = join(run.input, '_assets');
                 if (run.exists(assetsPath)) {
                     await run.copy(assetsPath, join(run.output, '_assets'));
                 }
+                await renderers.get(run)?.copyAssets();
             });
 
         // Generate redirects

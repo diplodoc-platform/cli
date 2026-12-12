@@ -1,9 +1,10 @@
 const {join, resolve, dirname} = require('node:path');
-const {rmSync, mkdirSync, copyFileSync} = require('node:fs');
+const {rmSync, mkdirSync, copyFileSync, readdirSync} = require('node:fs');
 const {sync: glob} = require('glob');
 const clientManifest = require('@diplodoc/client/manifest');
 
 const ASSETS_PATH = resolve(__dirname, '..', 'assets');
+const SHARED_CLIENT_PATH = resolve(__dirname, '../cache/shared-client/browser');
 const CLIENT_PATH = dirname(require.resolve('@diplodoc/client/manifest'));
 const HIGHLIGHT_STYLES_PATH = dirname(require.resolve('highlight.js/styles/github.css'));
 const MERMAID_PATH = dirname(require.resolve('@diplodoc/mermaid-extension/runtime'));
@@ -48,6 +49,10 @@ for (const lang of langs) {
 
 for (const file of assets) {
     copyFileSync(join(CLIENT_PATH, file), join(ASSETS_PATH, file));
+}
+
+for (const file of readdirSync(SHARED_CLIENT_PATH)) {
+    copyFileSync(join(SHARED_CLIENT_PATH, file), join(ASSETS_PATH, file));
 }
 
 // Bundle highlight.js theme styles so the CLI ships them itself (see themer/constants.ts).

@@ -64,6 +64,13 @@ const build = async (entry, outfile, format) => {
     const config = {
         ...baseConfig,
         format,
+        alias: {
+            ...baseConfig.alias,
+            '@diplodoc/cli/shared-client-server': join(
+                __dirname,
+                '../cache/shared-client/server/server.cjs',
+            ),
+        },
         plugins: [
             alias({
                 '~/core': ['@diplodoc/cli/lib', true],
