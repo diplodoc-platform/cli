@@ -1,16 +1,20 @@
 {
   "extends": "@diplodoc/infra/tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2019"],
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
     "target": "ES2019",
     "rootDir": ".",
     "outDir": "build",
     "module": "es2022",
     "moduleResolution": "bundler",
     "experimentalDecorators": false,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "paths": {
       "~/*": ["./src/*"],
+      "@diplodoc/cli/shared-client-server": [
+        "./src/commands/build/features/output-html/shared-client/server.tsx"
+      ],
       "@diplodoc/cli/lib/*": ["./src/core/*"],
       "@diplodoc/cli": ["./src"]
     }

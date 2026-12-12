@@ -1,0 +1,8 @@
+@import '@gravity-ui/uikit/styles/styles.css';
+@import '@diplodoc/transform/dist/css/yfm.css';
+
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}

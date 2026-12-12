@@ -12,6 +12,14 @@ export default defineConfig({
         environment: 'node',
         include: ['src/**/*.{test,spec}.ts'],
         exclude: ['node_modules'],
+        server: {
+            deps: {
+                inline: [
+                    /@diplodoc\/(?:client-next|components)(?:$|\/)/,
+                    /@gravity-ui\/(?!date-utils(?:$|\/))/,
+                ],
+            },
+        },
         coverage: {
             all: true,
             provider: 'v8',
