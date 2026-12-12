@@ -102,7 +102,7 @@ export class Content extends BaseProgram<ContentConfig, ContentArgs> {
     }
 
     private async prepareRun() {
-        this.run = new Run(this.config);
+        this.run = new Run(this.config, undefined, 'content');
         this.run.logger.pipe(this.logger);
         this.run.logger.setup({quiet: true});
 

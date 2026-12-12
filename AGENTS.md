@@ -34,6 +34,10 @@ If a module contains a `MODULE.md` file, it is considered part of the module's c
 1. **build** — main command for building documentation
    - Location: `src/commands/build/`
    - Subcommands and features are located in `src/commands/build/features/`
+   - Asset collection records Markdown references. Check file availability against the staged
+     input. The HTML image plugin records source locations before image rewriting. Report from the
+     final token stream after include fragments have been selected. Anchor pre-renders can supply
+     cached HTML, so preserve the diagnostics for that path.
 
 2. **publish** — publishing documentation
    - Location: `src/commands/publish/`

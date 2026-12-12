@@ -37,6 +37,18 @@ describe('Errors', () => {
         ]);
     });
 
+    it('reports missing local images in the HTML build', async () => {
+        const {inputPath, outputPath} = getTestPaths('mocks/errors/missing-images');
+        const html = await TestAdapter.build.run(inputPath, outputPath, ['-f', 'html']);
+
+        expect(html.code).toBe(1);
+        expect(html.errors.sort()).toEqual([
+            'ERR _includes/images.md:4: Image file not found: ../_images/test.png',
+            'ERR pages/test.md:3: Image file not found: ../_images/test.jpg',
+            'ERR pages/test.md:5: Image file not found: ../_images/test.svg',
+        ]);
+    });
+
     test('mocks/errors/object-validation', ({html}: TestResult) => {
         expectErrors(html, [
             'ERR Invalid toc structure in toc.yaml -> toc.yaml at items[1].name: found [object Object] value',
