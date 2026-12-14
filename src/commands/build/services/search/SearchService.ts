@@ -92,7 +92,9 @@ export class SearchService implements SearchProvider<RelativePath> {
     }
 
     getResourcesLink(lang: string) {
-        return this.provider.resourcesLink?.(lang);
+        const link = this.provider.resourcesLink?.(lang);
+
+        return link ? normalizePath(link) : link;
     }
 
     @bounded async page(lang: string) {

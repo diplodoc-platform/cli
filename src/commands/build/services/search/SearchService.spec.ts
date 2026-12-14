@@ -1,4 +1,4 @@
-import {join} from 'node:path';
+import {win32} from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
 
 import {resolvePageResources} from '../../../../../tests/fixtures/html';
@@ -31,7 +31,7 @@ async function renderPage(lang: string, baseHref?: string, withResources = true)
                 endpoint: 'https://example.com/search',
             }),
             ...(withResources && {
-                resourcesLink: (locale: string) => join('_search', locale, 'resources.js'),
+                resourcesLink: (locale: string) => win32.join('_search', locale, 'resources.js'),
             }),
         }));
     getHooks(service).Page.tap('Test.BaseHref', (template) => {
@@ -60,6 +60,7 @@ describe('SearchService page resources', () => {
             const pageUrl = new URL(`_search/${lang}/index.html`, root);
             const {scripts, links} = resolvePageResources(html, pageUrl);
 
+            expect(html).toContain(`src="_search/${lang}/resources.js"`);
             expect(scripts.map((url) => url.href)).toEqual([
                 new URL(`_search/${lang}/resources.js`, root).href,
                 new URL('_bundle/new-client/shared-client-browser.js', root).href,
