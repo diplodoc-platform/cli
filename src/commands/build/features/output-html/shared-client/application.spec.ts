@@ -4,11 +4,14 @@ import {describe, expect, it} from 'vitest';
 import {parse} from 'parse5';
 import {parse as parseHtml} from 'node-html-parser';
 
-import {readCliDocumentHead} from './legacy-csp';
+import {Template} from '~/core/template';
+
+import {readCliDocumentHead} from './document-head';
 import {renderCliPage} from './server';
 
-function page(lang: string): CliPage {
+function page(lang: string): Required<Omit<CliPage, 'nonce'>> {
     return {
+        staticContent: false,
         document: {
             baseHref: './',
             lang,
@@ -77,7 +80,11 @@ describe('CLI host content security policy', () => {
             },
         });
 
-        expect(readCliDocumentHead(html).contentSecurityPolicies).toEqual(policies);
+        expect(
+            parseHtml(html)
+                .querySelectorAll('meta[http-equiv="Content-Security-Policy"]')
+                .map((tag) => tag.getAttribute('content')),
+        ).toEqual(policies);
         const policy = html.lastIndexOf('http-equiv="Content-Security-Policy"');
         expect(policy).toBeGreaterThan(0);
         expect(policy).toBeLessThan(html.indexOf('<base'));
@@ -86,6 +93,20 @@ describe('CLI host content security policy', () => {
 });
 
 describe('CLI host document metadata', () => {
+    it('transfers router data without executable inline hydration and preserves a host nonce', async () => {
+        const html = await renderCliPage({...page('en'), nonce: 'source-nonce'});
+        const inline = parseHtml(html)
+            .querySelectorAll('script')
+            .filter((script) => !script.hasAttribute('src'));
+        expect(inline).toHaveLength(1);
+        expect(inline[0].getAttribute('type')).toBe('application/json');
+        expect(inline[0].getAttribute('nonce')).toBe('source-nonce');
+        expect(JSON.parse(inline[0].rawText)['application.router'].loaderData).toEqual({
+            'cli-article': null,
+        });
+        expect(inline[0].rawText).not.toContain('source-nonce');
+    });
+
     it('transfers browser assets only through the SDK manifest', async () => {
         const pageData = page('en');
         pageData.document.manifest.bodyScripts.push({type: 'module', src: 'article.js'});
@@ -101,8 +122,9 @@ describe('CLI host document metadata', () => {
     });
 
     it('drops title formatting without decoding literal tags a second time', () => {
-        const html = '<!DOCTYPE html><title><samp>x</samp> &lt;T&gt; &amp;copy; | Docs</title>';
-        expect(readCliDocumentHead(html).documentTitle).toBe('x <T> &copy; | Docs');
+        const template = new Template('page.md' as NormalizedPath, 'en');
+        template.setTitle('<samp>x</samp> &lt;T&gt; &amp;copy; | Docs');
+        expect(readCliDocumentHead(template).documentTitle).toBe('x <T> &copy; | Docs');
     });
 
     it('renders article metadata in the head of the static document', async () => {

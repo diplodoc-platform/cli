@@ -1,12 +1,13 @@
-import type {ArticlePageData} from '@diplodoc/client-next/ui';
+import type {ArticlePageData} from '@diplodoc/client/ui';
 import type {CliDocumentOptions} from './types';
 
 import {
     type ApplicationBootstrap,
     createPageRouting,
     createTransferredStateKey,
-} from '@diplodoc/client-next';
-import {bootstrapStandardPage} from '@diplodoc/client-next/standard';
+} from '@diplodoc/client';
+import {bootstrapStandardPage, bootstrapStandardSearchPage} from '@diplodoc/client/standard';
+import {PageConstructorRuntime} from '@diplodoc/page-constructor-extension/react';
 
 import {refreshFragmentLinks} from './browser-fragment-links';
 import {staticReadingTheme} from './reading-theme';
@@ -27,22 +28,44 @@ export const bootstrap: ApplicationBootstrap = (context) => {
         throw new Error('Static CLI document configuration was not transferred');
     }
 
-    const {localSearchHref, ...document} = options;
+    const {
+        search,
+        searchPage,
+        navigation,
+        pageConstructor,
+        features,
+        watchPath: _watchPath,
+        pdfPage,
+        ...head
+    } = options;
+    const document = {
+        ...head,
+        scrollRestoration: 'browser' as const,
+        htmlAttributes: {
+            'data-client-renderer': 'new-cli',
+            ...(pdfPage && {'data-pdf-page': 'true'}),
+        },
+    };
+
+    if (searchPage && search) {
+        return bootstrapStandardSearchPage({document, search, theme: staticReadingTheme}, context);
+    }
 
     return bootstrapStandardPage(
         {
             routing: cliRouting,
+            contentRuntime: pageConstructor ? PageConstructorRuntime : undefined,
             onContentMount: refreshFragmentLinks,
             shouldHandleLink: (url) =>
                 url.pathname === window.location.pathname &&
                 url.search === window.location.search &&
                 Boolean(url.hash),
-            searchHref: localSearchHref,
+            features,
+            navigation,
+            search,
+            searchHref: search?.link,
             theme: staticReadingTheme,
-            document: {
-                ...document,
-                htmlAttributes: {'data-client-renderer': 'new-cli'},
-            },
+            document,
         },
         context,
     );

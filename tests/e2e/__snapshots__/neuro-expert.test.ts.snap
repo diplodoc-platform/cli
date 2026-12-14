@@ -38,158 +38,37 @@ neuroExpert:
 `;
 
 exports[`Neuro-expert > Neuro-expert 2`] = `
-"<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../../" />
-        <title>Page 3 | Neuroexpert</title>
-        <link rel="canonical" href="en/folder/index.html">
-        <link rel="alternate" href="en/folder/index.html" hreflang="en" />
-        <link rel="alternate" href="ru/folder/index.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/folder/index.html","hreflang":"en"},{"href":"ru/folder/index.html","hreflang":"ru"}],"canonical":"en/folder/index.html","vcsPath":"en/folder/index.md"},"headings":[],"title":"Page 3"},"router":{"pathname":"en/folder/index","depth":3,"base":"../../"},"lang":"en","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="en/toc.js"></script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="en" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><base href="../../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Page 3 | Neuroexpert</title><link rel="canonical" href="en/folder/index.html"/><link rel="alternate" href="en/folder/index.html" hrefLang="en"/><link rel="alternate" href="ru/folder/index.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Documentation" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page1.html" class="_link_1wccu_23">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page2.html" class="_link_1wccu_23">Title 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="en/folder/index.html" class="_link_1wccu_23" aria-current="page">Title 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/index-test-html/index.html" class="_link_1wccu_23">Title 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Reading settings</summary><fieldset><legend>Theme</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Light</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Dark</label></fieldset><fieldset><legend>Text size</legend><label><input type="radio" name=":R9i4p:" value="s"/>Small</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Default</label><label><input type="radio" name=":R9i4p:" value="l"/>Large</label></fieldset><label><input type="checkbox"/>Wide article</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Page 3"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="en/folder/index.html"><h1 class="dc-doc-page__title">Page 3</h1>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Adjacent articles"><a class="_previous_tpkac_10" href="en/page2.html" data-adjacent-article="prev" rel="prev"><span class="_direction_tpkac_23">Previous</span><span>Title 2</span></a><a class="_next_tpkac_11" href="en/index-test-html/index.html" data-adjacent-article="next" rel="next"><span class="_direction_tpkac_23">Next</span><span>Title 4</span></a></nav></main></div></div><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"en","baseHref":"../../","contentSecurityPolicies":[],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"en/folder/index.html","title":"Page 3","headingHtml":"Page 3","html":"","headings":[],"galleryEnabled":true,"metadata":{"title":"Page 3 | Neuroexpert","canonical":"en/folder/index.html","alternates":[{"href":"en/folder/index.html","hrefLang":"en"},{"href":"ru/folder/index.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"en/page1.html"},{"id":"UUID","text":"Title 2","href":"en/page2.html"},{"id":"UUID","text":"Title 3","href":"en/folder/index.html"},{"id":"UUID","text":"Title 4","href":"en/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 3`] = `
-"<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../../" />
-        <title>Folder | Neuroexpert</title>
-        <link rel="canonical" href="en/index-test-html/index.html">
-        <link rel="alternate" href="en/index-test-html/index.html" hreflang="en" />
-        <link rel="alternate" href="ru/index-test-html/index.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;&lt;a href=\\"en/page1.html\\"&gt;Link 1&lt;/a&gt;&lt;br /&gt;/n&lt;a href=\\"en/page2.html\\"&gt;Link 2&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/index-test-html/index.html","hreflang":"en"},{"href":"ru/index-test-html/index.html","hreflang":"ru"}],"canonical":"en/index-test-html/index.html","vcsPath":"en/index-test-html/index.md"},"headings":[],"title":"Folder"},"router":{"pathname":"en/index-test-html/index","depth":3,"base":"../../"},"lang":"en","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="en/toc.js"></script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="en" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><base href="../../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Folder | Neuroexpert</title><link rel="canonical" href="en/index-test-html/index.html"/><link rel="alternate" href="en/index-test-html/index.html" hrefLang="en"/><link rel="alternate" href="ru/index-test-html/index.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Documentation" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page1.html" class="_link_1wccu_23">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page2.html" class="_link_1wccu_23">Title 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/folder/index.html" class="_link_1wccu_23">Title 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="en/index-test-html/index.html" class="_link_1wccu_23" aria-current="page">Title 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Reading settings</summary><fieldset><legend>Theme</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Light</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Dark</label></fieldset><fieldset><legend>Text size</legend><label><input type="radio" name=":R9i4p:" value="s"/>Small</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Default</label><label><input type="radio" name=":R9i4p:" value="l"/>Large</label></fieldset><label><input type="checkbox"/>Wide article</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Folder"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="en/index-test-html/index.html"><h1 class="dc-doc-page__title">Folder</h1>
+<p><a href="en/page1.html">Link 1</a><br />
+<a href="en/page2.html">Link 2</a></p>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Adjacent articles"><a class="_previous_tpkac_10" href="en/folder/index.html" data-adjacent-article="prev" rel="prev"><span class="_direction_tpkac_23">Previous</span><span>Title 3</span></a></nav></main></div></div><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"en","baseHref":"../../","contentSecurityPolicies":[],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"en/index-test-html/index.html","title":"Folder","headingHtml":"Folder","html":"/u003cp/u003e/u003ca href=\\"en/page1.html\\"/u003eLink 1/u003c/a/u003e/u003cbr //u003e/n/u003ca href=\\"en/page2.html\\"/u003eLink 2/u003c/a/u003e/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Folder | Neuroexpert","canonical":"en/index-test-html/index.html","alternates":[{"href":"en/index-test-html/index.html","hrefLang":"en"},{"href":"ru/index-test-html/index.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"en/page1.html"},{"id":"UUID","text":"Title 2","href":"en/page2.html"},{"id":"UUID","text":"Title 3","href":"en/folder/index.html"},{"id":"UUID","text":"Title 4","href":"en/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 4`] = `
-"<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../" />
-        <title>Header | Neuroexpert</title>
-        <link rel="canonical" href="en/index.html">
-        <link rel="alternate" href="en/index.html" hreflang="en" />
-        <link rel="alternate" href="ru/index.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;Content&lt;/p&gt;/n&lt;p&gt;&lt;a href=\\"en/page1.html\\"&gt;Link 1&lt;/a&gt;&lt;br /&gt;/n&lt;a href=\\"en/page2.html\\"&gt;Link 2&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/index.html","hreflang":"en"},{"href":"ru/index.html","hreflang":"ru"}],"canonical":"en/index.html","neuroExpert":{"disabled":true},"vcsPath":"en/index.md"},"headings":[],"title":"Header"},"router":{"pathname":"en/index","depth":2,"base":"../"},"lang":"en","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="en/toc.js"></script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="en" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><base href="../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Header | Neuroexpert</title><link rel="canonical" href="en/index.html"/><link rel="alternate" href="en/index.html" hrefLang="en"/><link rel="alternate" href="ru/index.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Documentation" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page1.html" class="_link_1wccu_23">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page2.html" class="_link_1wccu_23">Title 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/folder/index.html" class="_link_1wccu_23">Title 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/index-test-html/index.html" class="_link_1wccu_23">Title 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Reading settings</summary><fieldset><legend>Theme</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Light</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Dark</label></fieldset><fieldset><legend>Text size</legend><label><input type="radio" name=":R9i4p:" value="s"/>Small</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Default</label><label><input type="radio" name=":R9i4p:" value="l"/>Large</label></fieldset><label><input type="checkbox"/>Wide article</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Header"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="en/index.html"><h1 class="dc-doc-page__title">Header</h1>
+<p>Content</p>
+<p><a href="en/page1.html">Link 1</a><br />
+<a href="en/page2.html">Link 2</a></p>
+</div></article></main></div></div><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"en","baseHref":"../","contentSecurityPolicies":[],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"en/index.html","title":"Header","headingHtml":"Header","html":"/u003cp/u003eContent/u003c/p/u003e/n/u003cp/u003e/u003ca href=\\"en/page1.html\\"/u003eLink 1/u003c/a/u003e/u003cbr //u003e/n/u003ca href=\\"en/page2.html\\"/u003eLink 2/u003c/a/u003e/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Header | Neuroexpert","canonical":"en/index.html","alternates":[{"href":"en/index.html","hrefLang":"en"},{"href":"ru/index.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"en/page1.html"},{"id":"UUID","text":"Title 2","href":"en/page2.html"},{"id":"UUID","text":"Title 3","href":"en/folder/index.html"},{"id":"UUID","text":"Title 4","href":"en/index-test-html/index.html"}]}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 5`] = `
-"<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../" />
-        <title>Page 1 | Neuroexpert</title>
-        <link rel="canonical" href="en/page1.html">
-        <link rel="alternate" href="en/page1.html" hreflang="en" />
-        <link rel="alternate" href="ru/page1.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;&lt;a href=\\"en/page2.html#hash\\"&gt;Link&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/page1.html","hreflang":"en"},{"href":"ru/page1.html","hreflang":"ru"}],"canonical":"en/page1.html","neuroExpert":{"parentId":"neuro-expert-div"},"vcsPath":"en/page1.md"},"headings":[],"title":"Page 1"},"router":{"pathname":"en/page1","depth":2,"base":"../"},"lang":"en","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="en/toc.js"></script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="en" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><base href="../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Page 1 | Neuroexpert</title><link rel="canonical" href="en/page1.html"/><link rel="alternate" href="en/page1.html" hrefLang="en"/><link rel="alternate" href="ru/page1.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Documentation" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="en/page1.html" class="_link_1wccu_23" aria-current="page">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page2.html" class="_link_1wccu_23">Title 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/folder/index.html" class="_link_1wccu_23">Title 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/index-test-html/index.html" class="_link_1wccu_23">Title 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Reading settings</summary><fieldset><legend>Theme</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Light</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Dark</label></fieldset><fieldset><legend>Text size</legend><label><input type="radio" name=":R9i4p:" value="s"/>Small</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Default</label><label><input type="radio" name=":R9i4p:" value="l"/>Large</label></fieldset><label><input type="checkbox"/>Wide article</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Page 1"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="en/page1.html"><h1 class="dc-doc-page__title">Page 1</h1>
+<p><a href="en/page2.html#hash">Link</a></p>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Adjacent articles"><a class="_next_tpkac_11" href="en/page2.html" data-adjacent-article="next" rel="next"><span class="_direction_tpkac_23">Next</span><span>Title 2</span></a></nav></main></div></div><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"en","baseHref":"../","contentSecurityPolicies":[],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"en/page1.html","title":"Page 1","headingHtml":"Page 1","html":"/u003cp/u003e/u003ca href=\\"en/page2.html#hash\\"/u003eLink/u003c/a/u003e/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Page 1 | Neuroexpert","canonical":"en/page1.html","alternates":[{"href":"en/page1.html","hrefLang":"en"},{"href":"ru/page1.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"en/page1.html"},{"id":"UUID","text":"Title 2","href":"en/page2.html"},{"id":"UUID","text":"Title 3","href":"en/folder/index.html"},{"id":"UUID","text":"Title 4","href":"en/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 6`] = `
-"<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../" />
-        <title>Page 2 | Neuroexpert</title>
-        <link rel="canonical" href="en/page2.html">
-        <link rel="alternate" href="en/page2.html" hreflang="en" />
-        <link rel="alternate" href="ru/page2.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;h2 id=\\"hash\\"&gt;&lt;a href=\\"en/page2.html#hash\\" class=\\"yfm-anchor yfm-clipboard-anchor\\" aria-hidden=\\"true\\"&gt;&lt;span class=\\"visually-hidden\\" data-no-index=\\"true\\"&gt;hash&lt;/span&gt;&lt;/a&gt;hash&lt;/h2&gt;/n&lt;p&gt;&lt;a href=\\"en/folder/index.html\\"&gt;Link&lt;/a&gt;&lt;br /&gt;/n&lt;a href=\\"https://example.com\\" target=\\"_blank\\" rel=\\"noreferrer noopener\\"&gt;External link&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/page2.html","hreflang":"en"},{"href":"ru/page2.html","hreflang":"ru"}],"canonical":"en/page2.html","vcsPath":"en/page2.md"},"headings":[{"title":"hash","href":"en/page2.html#hash","level":2}],"title":"Page 2"},"router":{"pathname":"en/page2","depth":2,"base":"../"},"lang":"en","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="en/toc.js"></script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="en" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><base href="../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Page 2 | Neuroexpert</title><link rel="canonical" href="en/page2.html"/><link rel="alternate" href="en/page2.html" hrefLang="en"/><link rel="alternate" href="ru/page2.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18 _withAside_aqd3k_24"><div class="_navigation_aqd3k_41"><nav aria-label="Documentation" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/page1.html" class="_link_1wccu_23">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="en/page2.html" class="_link_1wccu_23" aria-current="page">Title 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/folder/index.html" class="_link_1wccu_23">Title 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="en/index-test-html/index.html" class="_link_1wccu_23">Title 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Reading settings</summary><fieldset><legend>Theme</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Light</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Dark</label></fieldset><fieldset><legend>Text size</legend><label><input type="radio" name=":R9i4p:" value="s"/>Small</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Default</label><label><input type="radio" name=":R9i4p:" value="l"/>Large</label></fieldset><label><input type="checkbox"/>Wide article</label><label><input type="checkbox" checked=""/>Article outline</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Page 2"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="en/page2.html"><h1 class="dc-doc-page__title">Page 2</h1>
+<h2 id="hash"><a href="en/page2.html#hash" class="yfm-anchor yfm-clipboard-anchor" aria-hidden="true"><span class="visually-hidden" data-no-index="true">hash</span></a>hash</h2>
+<p><a href="en/folder/index.html">Link</a><br />
+<a href="https://example.com" target="_blank" rel="noreferrer noopener">External link</a></p>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Adjacent articles"><a class="_previous_tpkac_10" href="en/page1.html" data-adjacent-article="prev" rel="prev"><span class="_direction_tpkac_23">Previous</span><span>Title 1</span></a><a class="_next_tpkac_11" href="en/folder/index.html" data-adjacent-article="next" rel="next"><span class="_direction_tpkac_23">Next</span><span>Title 3</span></a></nav></main><aside class="_aside_aqd3k_52 dc-doc-page__aside"><nav aria-label="Article navigation" class="_miniToc_1hk9c_1 dc-mini-toc dc-doc-page__content-mini-toc"><div class="_title_1hk9c_6 dc-mini-toc__title">Article navigation</div><ul class="_list_1hk9c_11 dc-mini-toc__bottom"><li data-hash="hash" class="dc-mini-toc__section" style="padding-inline-start:calc(0 * var(--g-spacing-3, 12px))"><a href="en/page2.html#hash" data-router-shallow="" class="_link_1hk9c_17 dc-mini-toc__section-link">hash</a></li></ul></nav></aside></div></div><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"en","baseHref":"../","contentSecurityPolicies":[],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"en/page2.html","title":"Page 2","headingHtml":"Page 2","html":"/u003ch2 id=\\"hash\\"/u003e/u003ca href=\\"en/page2.html#hash\\" class=\\"yfm-anchor yfm-clipboard-anchor\\" aria-hidden=\\"true\\"/u003e/u003cspan class=\\"visually-hidden\\" data-no-index=\\"true\\"/u003ehash/u003c/span/u003e/u003c/a/u003ehash/u003c/h2/u003e/n/u003cp/u003e/u003ca href=\\"en/folder/index.html\\"/u003eLink/u003c/a/u003e/u003cbr //u003e/n/u003ca href=\\"https://example.com\\" target=\\"_blank\\" rel=\\"noreferrer noopener\\"/u003eExternal link/u003c/a/u003e/u003c/p/u003e/n","headings":[{"id":"hash","text":"hash","href":"en/page2.html#hash","level":2}],"galleryEnabled":true,"metadata":{"title":"Page 2 | Neuroexpert","canonical":"en/page2.html","alternates":[{"href":"en/page2.html","hrefLang":"en"},{"href":"ru/page2.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"en/page1.html"},{"id":"UUID","text":"Title 2","href":"en/page2.html"},{"id":"UUID","text":"Title 3","href":"en/folder/index.html"},{"id":"UUID","text":"Title 4","href":"en/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 7`] = `"window.__DATA__.data.toc = {"title":"Neuroexpert","href":"en/index.html","items":[{"name":"Title 1","href":"en/page1.html","id":"UUID"},{"name":"Title 2","href":"en/page2.html","id":"UUID"},{"name":"Title 3","href":"en/folder/index.html","id":"UUID"},{"name":"Title 4","href":"en/index-test-html/index.html","id":"UUID"}],"path":"en/toc.yaml","id":"UUID"};"`;
@@ -215,411 +94,255 @@ exports[`Neuro-expert > Neuro-expert 8`] = `
 `;
 
 exports[`Neuro-expert > Neuro-expert 9`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../../" />
-        <title>Страница 3 | Нейроэксперт</title>
-        <link rel="canonical" href="ru/folder/index.html">
-        <link rel="alternate" href="en/folder/index.html" hreflang="en" />
-        <link rel="alternate" href="ru/folder/index.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="script-src https://yastatic.net; connect-src https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src https://yastatic.net;">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/folder/index.html","hreflang":"en"},{"href":"ru/folder/index.html","hreflang":"ru"}],"canonical":"ru/folder/index.html","vcsPath":"ru/folder/index.md"},"headings":[],"title":"Страница 3"},"router":{"pathname":"ru/folder/index","depth":3,"base":"../../"},"lang":"ru","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="ru/toc.js"></script>
-        <script type="application/javascript">
-            const neuroExpertScript = document.createElement('script');
-            neuroExpertScript.type = "module";
-            neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
-            const neuroExpertDiv = document.createElement("div");
-            neuroExpertDiv.id = "neuro-expert-widget";
-            neuroExpertDiv.className = "dc-neuro-expert-widget";
-            neuroExpertScript.onload = () => {
-                function tryAppend() {
-                    const widgetsDiv = document.getElementById("dc-widgets");
-                    if (widgetsDiv) {
-                        widgetsDiv.appendChild(neuroExpertDiv);
-                        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
-                    } else {
-                        setTimeout(tryAppend, 50);
-                    }
-                }
-                tryAppend();
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="script-src &#x27;self&#x27; https://yastatic.net &#x27;sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ=&#x27;; connect-src &#x27;self&#x27; https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src &#x27;self&#x27; https://yastatic.net data:;"/><base href="../../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Страница 3 | Нейроэксперт</title><link rel="canonical" href="ru/folder/index.html"/><link rel="alternate" href="en/folder/index.html" hrefLang="en"/><link rel="alternate" href="ru/folder/index.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Документация" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page1.html" class="_link_1wccu_23">Заголовок 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page2.html" class="_link_1wccu_23">Заголовок 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="ru/folder/index.html" class="_link_1wccu_23" aria-current="page">Заголовок 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/index-test-html/index.html" class="_link_1wccu_23">Заголовок 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Настройки чтения</summary><fieldset><legend>Тема</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":R9i4p:" value="s"/>Мелкий</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":R9i4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox"/>Широкая статья</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Страница 3"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="ru/folder/index.html"><h1 class="dc-doc-page__title">Страница 3</h1>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Соседние статьи"><a class="_previous_tpkac_10" href="ru/page2.html" data-adjacent-article="prev" rel="prev"><span class="_direction_tpkac_23">Предыдущая</span><span>Заголовок 2</span></a><a class="_next_tpkac_11" href="ru/index-test-html/index.html" data-adjacent-article="next" rel="next"><span class="_direction_tpkac_23">Следующая</span><span>Заголовок 4</span></a></nav></main></div></div><script>document.addEventListener("diplodoc:neuroexpert-ready", () => {
+    const neuroExpertScript = document.createElement('script');
+    neuroExpertScript.type = "module";
+    neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
+    const widgets = document.getElementById("dc-widgets");
+    if (!widgets) return;
+    const neuroExpertDiv = document.createElement("div");
+    neuroExpertDiv.id = "neuro-expert-widget";
+    neuroExpertDiv.className = "dc-neuro-expert-widget";
+    neuroExpertScript.onload = () => {
+        widgets.appendChild(neuroExpertDiv);
+        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
+    };
+    (function() {
+        var neuroExpertMetrikaIds = [];
+        var neuroExpertInitType = "widget";
+        var iframeActionMap = {
+            "message-sent": "message"
+        };
+        function sendNeuroExpertGoal(action) {
+            if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
+                return;
+            }
+            var params = {
+                action: action,
+                initType: neuroExpertInitType
             };
-            document.body.appendChild(neuroExpertScript);
-            (function() {
-                var neuroExpertMetrikaIds = [];
-                var neuroExpertInitType = "widget";
-                var iframeActionMap = {
-                    "message-sent": "message"
-                };
-                function sendNeuroExpertGoal(action) {
-                    if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
-                        return;
-                    }
-                    var params = {
-                        action: action,
-                        initType: neuroExpertInitType
-                    };
-                    for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
-                        ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
-                    }
-                }
-                neuroExpertDiv.addEventListener("click", function(e) {
-                    if (e.target.closest(".toggle-button")) {
-                        requestAnimationFrame(function() {
-                            var widgetPanel = neuroExpertDiv.querySelector(".widget");
-                            if (widgetPanel && widgetPanel.classList.contains("visible")) {
-                                sendNeuroExpertGoal("open");
-                            }
-                        });
+            for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
+                ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
+            }
+        }
+        neuroExpertDiv.addEventListener("click", function(e) {
+            if (e.target.closest(".toggle-button")) {
+                requestAnimationFrame(function() {
+                    var widgetPanel = neuroExpertDiv.querySelector(".widget");
+                    if (widgetPanel && widgetPanel.classList.contains("visible")) {
+                        sendNeuroExpertGoal("open");
                     }
                 });
-                window.addEventListener("message", function(event) {
-                    if (event.origin !== "https://expert.yandex.ru") {
-                        return;
-                    }
-                    var action = iframeActionMap[event.data && event.data.type];
-                    if (action) {
-                        sendNeuroExpertGoal(action);
-                    }
-                });
-            })();
-        </script>
-    </body>
-</html>"
+            }
+        });
+        window.addEventListener("message", function(event) {
+            if (event.origin !== "https://expert.yandex.ru") {
+                return;
+            }
+            var action = iframeActionMap[event.data && event.data.type];
+            if (action) {
+                sendNeuroExpertGoal(action);
+            }
+        });
+    })();
+    document.body.appendChild(neuroExpertScript);
+}, {once: true});</script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"dangerouslySetInnerHTML":{"__html":"document.addEventListener(\\"diplodoc:neuroexpert-ready\\", () =/u003e {/n    const neuroExpertScript = document.createElement('script');/n    neuroExpertScript.type = \\"module\\";/n    neuroExpertScript.src = \\"https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js\\";/n/n    const widgets = document.getElementById(\\"dc-widgets\\");/n    if (!widgets) return;/n    /n    const neuroExpertDiv = document.createElement(\\"div\\");/n    neuroExpertDiv.id = \\"neuro-expert-widget\\";/n    neuroExpertDiv.className = \\"dc-neuro-expert-widget\\";/n    /n    neuroExpertScript.onload = () =/u003e {/n        widgets.appendChild(neuroExpertDiv);/n        window.initNeuroexpert({\\"projectId\\":\\"77fac9c9ad9811f0997f4641db830dfd\\",\\"hasOutsideClick\\":true,\\"parentId\\":\\"neuro-expert-widget\\",\\"customLabel\\":\\"new label\\"});/n    };/n    /n    (function() {/n        var neuroExpertMetrikaIds = [];/n        var neuroExpertInitType = \\"widget\\";/n        var iframeActionMap = {/n            \\"message-sent\\": \\"message\\"/n        };/n    /n        function sendNeuroExpertGoal(action) {/n            if (typeof ym === \\"undefined\\" || !neuroExpertMetrikaIds.length) {/n                return;/n            }/n    /n            var params = {/n                action: action,/n                initType: neuroExpertInitType/n            };/n    /n            for (var i = 0; i /u003c neuroExpertMetrikaIds.length; i++) {/n                ym(neuroExpertMetrikaIds[i], \\"reachGoal\\", \\"DOCS_NEUROEXPERT_ACTION\\", params);/n            }/n        }/n    /n        neuroExpertDiv.addEventListener(\\"click\\", function(e) {/n            if (e.target.closest(\\".toggle-button\\")) {/n                requestAnimationFrame(function() {/n                    var widgetPanel = neuroExpertDiv.querySelector(\\".widget\\");/n                    if (widgetPanel /u0026/u0026 widgetPanel.classList.contains(\\"visible\\")) {/n                        sendNeuroExpertGoal(\\"open\\");/n                    }/n                });/n            }/n        });/n    /n        window.addEventListener(\\"message\\", function(event) {/n            if (event.origin !== \\"https://expert.yandex.ru\\") {/n                return;/n            }/n    /n            var action = iframeActionMap[event.data /u0026/u0026 event.data.type];/n    /n            if (action) {/n                sendNeuroExpertGoal(action);/n            }/n        });/n    })();/n/n    document.body.appendChild(neuroExpertScript);/n}, {once: true});"}},{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"ru","baseHref":"../../","contentSecurityPolicies":["script-src 'self' https://yastatic.net 'sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ='; connect-src 'self' https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src 'self' https://yastatic.net data:;"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","features":{"neuroExpert":{"type":"widget"}},"pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"ru/folder/index.html","title":"Страница 3","headingHtml":"Страница 3","html":"","headings":[],"galleryEnabled":true,"metadata":{"title":"Страница 3 | Нейроэксперт","canonical":"ru/folder/index.html","alternates":[{"href":"en/folder/index.html","hrefLang":"en"},{"href":"ru/folder/index.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Заголовок 1","href":"ru/page1.html"},{"id":"UUID","text":"Заголовок 2","href":"ru/page2.html"},{"id":"UUID","text":"Заголовок 3","href":"ru/folder/index.html"},{"id":"UUID","text":"Заголовок 4","href":"ru/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 10`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../../" />
-        <title>Папка | Нейроэксперт</title>
-        <link rel="canonical" href="ru/index-test-html/index.html">
-        <link rel="alternate" href="en/index-test-html/index.html" hreflang="en" />
-        <link rel="alternate" href="ru/index-test-html/index.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="script-src https://yastatic.net; connect-src https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src https://yastatic.net;">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;&lt;a href=\\"ru/page1.html\\"&gt;Ссылка 1&lt;/a&gt;&lt;br /&gt;/n&lt;a href=\\"ru/page2.html\\"&gt;Ссылка 2&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/index-test-html/index.html","hreflang":"en"},{"href":"ru/index-test-html/index.html","hreflang":"ru"}],"canonical":"ru/index-test-html/index.html","vcsPath":"ru/index-test-html/index.md"},"headings":[],"title":"Папка"},"router":{"pathname":"ru/index-test-html/index","depth":3,"base":"../../"},"lang":"ru","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="ru/toc.js"></script>
-        <script type="application/javascript">
-            const neuroExpertScript = document.createElement('script');
-            neuroExpertScript.type = "module";
-            neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
-            const neuroExpertDiv = document.createElement("div");
-            neuroExpertDiv.id = "neuro-expert-widget";
-            neuroExpertDiv.className = "dc-neuro-expert-widget";
-            neuroExpertScript.onload = () => {
-                function tryAppend() {
-                    const widgetsDiv = document.getElementById("dc-widgets");
-                    if (widgetsDiv) {
-                        widgetsDiv.appendChild(neuroExpertDiv);
-                        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
-                    } else {
-                        setTimeout(tryAppend, 50);
-                    }
-                }
-                tryAppend();
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="script-src &#x27;self&#x27; https://yastatic.net &#x27;sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ=&#x27;; connect-src &#x27;self&#x27; https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src &#x27;self&#x27; https://yastatic.net data:;"/><base href="../../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Папка | Нейроэксперт</title><link rel="canonical" href="ru/index-test-html/index.html"/><link rel="alternate" href="en/index-test-html/index.html" hrefLang="en"/><link rel="alternate" href="ru/index-test-html/index.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Документация" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page1.html" class="_link_1wccu_23">Заголовок 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page2.html" class="_link_1wccu_23">Заголовок 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/folder/index.html" class="_link_1wccu_23">Заголовок 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="ru/index-test-html/index.html" class="_link_1wccu_23" aria-current="page">Заголовок 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Настройки чтения</summary><fieldset><legend>Тема</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":R9i4p:" value="s"/>Мелкий</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":R9i4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox"/>Широкая статья</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Папка"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="ru/index-test-html/index.html"><h1 class="dc-doc-page__title">Папка</h1>
+<p><a href="ru/page1.html">Ссылка 1</a><br />
+<a href="ru/page2.html">Ссылка 2</a></p>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Соседние статьи"><a class="_previous_tpkac_10" href="ru/folder/index.html" data-adjacent-article="prev" rel="prev"><span class="_direction_tpkac_23">Предыдущая</span><span>Заголовок 3</span></a></nav></main></div></div><script>document.addEventListener("diplodoc:neuroexpert-ready", () => {
+    const neuroExpertScript = document.createElement('script');
+    neuroExpertScript.type = "module";
+    neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
+    const widgets = document.getElementById("dc-widgets");
+    if (!widgets) return;
+    const neuroExpertDiv = document.createElement("div");
+    neuroExpertDiv.id = "neuro-expert-widget";
+    neuroExpertDiv.className = "dc-neuro-expert-widget";
+    neuroExpertScript.onload = () => {
+        widgets.appendChild(neuroExpertDiv);
+        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
+    };
+    (function() {
+        var neuroExpertMetrikaIds = [];
+        var neuroExpertInitType = "widget";
+        var iframeActionMap = {
+            "message-sent": "message"
+        };
+        function sendNeuroExpertGoal(action) {
+            if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
+                return;
+            }
+            var params = {
+                action: action,
+                initType: neuroExpertInitType
             };
-            document.body.appendChild(neuroExpertScript);
-            (function() {
-                var neuroExpertMetrikaIds = [];
-                var neuroExpertInitType = "widget";
-                var iframeActionMap = {
-                    "message-sent": "message"
-                };
-                function sendNeuroExpertGoal(action) {
-                    if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
-                        return;
-                    }
-                    var params = {
-                        action: action,
-                        initType: neuroExpertInitType
-                    };
-                    for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
-                        ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
-                    }
-                }
-                neuroExpertDiv.addEventListener("click", function(e) {
-                    if (e.target.closest(".toggle-button")) {
-                        requestAnimationFrame(function() {
-                            var widgetPanel = neuroExpertDiv.querySelector(".widget");
-                            if (widgetPanel && widgetPanel.classList.contains("visible")) {
-                                sendNeuroExpertGoal("open");
-                            }
-                        });
+            for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
+                ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
+            }
+        }
+        neuroExpertDiv.addEventListener("click", function(e) {
+            if (e.target.closest(".toggle-button")) {
+                requestAnimationFrame(function() {
+                    var widgetPanel = neuroExpertDiv.querySelector(".widget");
+                    if (widgetPanel && widgetPanel.classList.contains("visible")) {
+                        sendNeuroExpertGoal("open");
                     }
                 });
-                window.addEventListener("message", function(event) {
-                    if (event.origin !== "https://expert.yandex.ru") {
-                        return;
-                    }
-                    var action = iframeActionMap[event.data && event.data.type];
-                    if (action) {
-                        sendNeuroExpertGoal(action);
-                    }
-                });
-            })();
-        </script>
-    </body>
-</html>"
+            }
+        });
+        window.addEventListener("message", function(event) {
+            if (event.origin !== "https://expert.yandex.ru") {
+                return;
+            }
+            var action = iframeActionMap[event.data && event.data.type];
+            if (action) {
+                sendNeuroExpertGoal(action);
+            }
+        });
+    })();
+    document.body.appendChild(neuroExpertScript);
+}, {once: true});</script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"dangerouslySetInnerHTML":{"__html":"document.addEventListener(\\"diplodoc:neuroexpert-ready\\", () =/u003e {/n    const neuroExpertScript = document.createElement('script');/n    neuroExpertScript.type = \\"module\\";/n    neuroExpertScript.src = \\"https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js\\";/n/n    const widgets = document.getElementById(\\"dc-widgets\\");/n    if (!widgets) return;/n    /n    const neuroExpertDiv = document.createElement(\\"div\\");/n    neuroExpertDiv.id = \\"neuro-expert-widget\\";/n    neuroExpertDiv.className = \\"dc-neuro-expert-widget\\";/n    /n    neuroExpertScript.onload = () =/u003e {/n        widgets.appendChild(neuroExpertDiv);/n        window.initNeuroexpert({\\"projectId\\":\\"77fac9c9ad9811f0997f4641db830dfd\\",\\"hasOutsideClick\\":true,\\"parentId\\":\\"neuro-expert-widget\\",\\"customLabel\\":\\"new label\\"});/n    };/n    /n    (function() {/n        var neuroExpertMetrikaIds = [];/n        var neuroExpertInitType = \\"widget\\";/n        var iframeActionMap = {/n            \\"message-sent\\": \\"message\\"/n        };/n    /n        function sendNeuroExpertGoal(action) {/n            if (typeof ym === \\"undefined\\" || !neuroExpertMetrikaIds.length) {/n                return;/n            }/n    /n            var params = {/n                action: action,/n                initType: neuroExpertInitType/n            };/n    /n            for (var i = 0; i /u003c neuroExpertMetrikaIds.length; i++) {/n                ym(neuroExpertMetrikaIds[i], \\"reachGoal\\", \\"DOCS_NEUROEXPERT_ACTION\\", params);/n            }/n        }/n    /n        neuroExpertDiv.addEventListener(\\"click\\", function(e) {/n            if (e.target.closest(\\".toggle-button\\")) {/n                requestAnimationFrame(function() {/n                    var widgetPanel = neuroExpertDiv.querySelector(\\".widget\\");/n                    if (widgetPanel /u0026/u0026 widgetPanel.classList.contains(\\"visible\\")) {/n                        sendNeuroExpertGoal(\\"open\\");/n                    }/n                });/n            }/n        });/n    /n        window.addEventListener(\\"message\\", function(event) {/n            if (event.origin !== \\"https://expert.yandex.ru\\") {/n                return;/n            }/n    /n            var action = iframeActionMap[event.data /u0026/u0026 event.data.type];/n    /n            if (action) {/n                sendNeuroExpertGoal(action);/n            }/n        });/n    })();/n/n    document.body.appendChild(neuroExpertScript);/n}, {once: true});"}},{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"ru","baseHref":"../../","contentSecurityPolicies":["script-src 'self' https://yastatic.net 'sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ='; connect-src 'self' https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src 'self' https://yastatic.net data:;"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","features":{"neuroExpert":{"type":"widget"}},"pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"ru/index-test-html/index.html","title":"Папка","headingHtml":"Папка","html":"/u003cp/u003e/u003ca href=\\"ru/page1.html\\"/u003eСсылка 1/u003c/a/u003e/u003cbr //u003e/n/u003ca href=\\"ru/page2.html\\"/u003eСсылка 2/u003c/a/u003e/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Папка | Нейроэксперт","canonical":"ru/index-test-html/index.html","alternates":[{"href":"en/index-test-html/index.html","hrefLang":"en"},{"href":"ru/index-test-html/index.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Заголовок 1","href":"ru/page1.html"},{"id":"UUID","text":"Заголовок 2","href":"ru/page2.html"},{"id":"UUID","text":"Заголовок 3","href":"ru/folder/index.html"},{"id":"UUID","text":"Заголовок 4","href":"ru/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 11`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../" />
-        <title>Хэдер | Нейроэксперт</title>
-        <link rel="canonical" href="ru/index.html">
-        <link rel="alternate" href="en/index.html" hreflang="en" />
-        <link rel="alternate" href="ru/index.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="script-src https://yastatic.net; connect-src https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src https://yastatic.net;">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;Контент&lt;/p&gt;/n&lt;p&gt;&lt;a href=\\"ru/page1.html\\"&gt;Ссылка 1&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/index.html","hreflang":"en"},{"href":"ru/index.html","hreflang":"ru"}],"canonical":"ru/index.html","vcsPath":"ru/index.md"},"headings":[],"title":"Хэдер"},"router":{"pathname":"ru/index","depth":2,"base":"../"},"lang":"ru","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="ru/toc.js"></script>
-        <script type="application/javascript">
-            const neuroExpertScript = document.createElement('script');
-            neuroExpertScript.type = "module";
-            neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
-            const neuroExpertDiv = document.createElement("div");
-            neuroExpertDiv.id = "neuro-expert-widget";
-            neuroExpertDiv.className = "dc-neuro-expert-widget";
-            neuroExpertScript.onload = () => {
-                function tryAppend() {
-                    const widgetsDiv = document.getElementById("dc-widgets");
-                    if (widgetsDiv) {
-                        widgetsDiv.appendChild(neuroExpertDiv);
-                        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
-                    } else {
-                        setTimeout(tryAppend, 50);
-                    }
-                }
-                tryAppend();
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="script-src &#x27;self&#x27; https://yastatic.net &#x27;sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ=&#x27;; connect-src &#x27;self&#x27; https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src &#x27;self&#x27; https://yastatic.net data:;"/><base href="../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Хэдер | Нейроэксперт</title><link rel="canonical" href="ru/index.html"/><link rel="alternate" href="en/index.html" hrefLang="en"/><link rel="alternate" href="ru/index.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Документация" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page1.html" class="_link_1wccu_23">Заголовок 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page2.html" class="_link_1wccu_23">Заголовок 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/folder/index.html" class="_link_1wccu_23">Заголовок 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/index-test-html/index.html" class="_link_1wccu_23">Заголовок 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Настройки чтения</summary><fieldset><legend>Тема</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":R9i4p:" value="s"/>Мелкий</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":R9i4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox"/>Широкая статья</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Хэдер"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="ru/index.html"><h1 class="dc-doc-page__title">Хэдер</h1>
+<p>Контент</p>
+<p><a href="ru/page1.html">Ссылка 1</a></p>
+</div></article></main></div></div><script>document.addEventListener("diplodoc:neuroexpert-ready", () => {
+    const neuroExpertScript = document.createElement('script');
+    neuroExpertScript.type = "module";
+    neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
+    const widgets = document.getElementById("dc-widgets");
+    if (!widgets) return;
+    const neuroExpertDiv = document.createElement("div");
+    neuroExpertDiv.id = "neuro-expert-widget";
+    neuroExpertDiv.className = "dc-neuro-expert-widget";
+    neuroExpertScript.onload = () => {
+        widgets.appendChild(neuroExpertDiv);
+        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
+    };
+    (function() {
+        var neuroExpertMetrikaIds = [];
+        var neuroExpertInitType = "widget";
+        var iframeActionMap = {
+            "message-sent": "message"
+        };
+        function sendNeuroExpertGoal(action) {
+            if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
+                return;
+            }
+            var params = {
+                action: action,
+                initType: neuroExpertInitType
             };
-            document.body.appendChild(neuroExpertScript);
-            (function() {
-                var neuroExpertMetrikaIds = [];
-                var neuroExpertInitType = "widget";
-                var iframeActionMap = {
-                    "message-sent": "message"
-                };
-                function sendNeuroExpertGoal(action) {
-                    if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
-                        return;
-                    }
-                    var params = {
-                        action: action,
-                        initType: neuroExpertInitType
-                    };
-                    for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
-                        ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
-                    }
-                }
-                neuroExpertDiv.addEventListener("click", function(e) {
-                    if (e.target.closest(".toggle-button")) {
-                        requestAnimationFrame(function() {
-                            var widgetPanel = neuroExpertDiv.querySelector(".widget");
-                            if (widgetPanel && widgetPanel.classList.contains("visible")) {
-                                sendNeuroExpertGoal("open");
-                            }
-                        });
+            for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
+                ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
+            }
+        }
+        neuroExpertDiv.addEventListener("click", function(e) {
+            if (e.target.closest(".toggle-button")) {
+                requestAnimationFrame(function() {
+                    var widgetPanel = neuroExpertDiv.querySelector(".widget");
+                    if (widgetPanel && widgetPanel.classList.contains("visible")) {
+                        sendNeuroExpertGoal("open");
                     }
                 });
-                window.addEventListener("message", function(event) {
-                    if (event.origin !== "https://expert.yandex.ru") {
-                        return;
-                    }
-                    var action = iframeActionMap[event.data && event.data.type];
-                    if (action) {
-                        sendNeuroExpertGoal(action);
-                    }
-                });
-            })();
-        </script>
-    </body>
-</html>"
+            }
+        });
+        window.addEventListener("message", function(event) {
+            if (event.origin !== "https://expert.yandex.ru") {
+                return;
+            }
+            var action = iframeActionMap[event.data && event.data.type];
+            if (action) {
+                sendNeuroExpertGoal(action);
+            }
+        });
+    })();
+    document.body.appendChild(neuroExpertScript);
+}, {once: true});</script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"dangerouslySetInnerHTML":{"__html":"document.addEventListener(\\"diplodoc:neuroexpert-ready\\", () =/u003e {/n    const neuroExpertScript = document.createElement('script');/n    neuroExpertScript.type = \\"module\\";/n    neuroExpertScript.src = \\"https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js\\";/n/n    const widgets = document.getElementById(\\"dc-widgets\\");/n    if (!widgets) return;/n    /n    const neuroExpertDiv = document.createElement(\\"div\\");/n    neuroExpertDiv.id = \\"neuro-expert-widget\\";/n    neuroExpertDiv.className = \\"dc-neuro-expert-widget\\";/n    /n    neuroExpertScript.onload = () =/u003e {/n        widgets.appendChild(neuroExpertDiv);/n        window.initNeuroexpert({\\"projectId\\":\\"77fac9c9ad9811f0997f4641db830dfd\\",\\"hasOutsideClick\\":true,\\"parentId\\":\\"neuro-expert-widget\\",\\"customLabel\\":\\"new label\\"});/n    };/n    /n    (function() {/n        var neuroExpertMetrikaIds = [];/n        var neuroExpertInitType = \\"widget\\";/n        var iframeActionMap = {/n            \\"message-sent\\": \\"message\\"/n        };/n    /n        function sendNeuroExpertGoal(action) {/n            if (typeof ym === \\"undefined\\" || !neuroExpertMetrikaIds.length) {/n                return;/n            }/n    /n            var params = {/n                action: action,/n                initType: neuroExpertInitType/n            };/n    /n            for (var i = 0; i /u003c neuroExpertMetrikaIds.length; i++) {/n                ym(neuroExpertMetrikaIds[i], \\"reachGoal\\", \\"DOCS_NEUROEXPERT_ACTION\\", params);/n            }/n        }/n    /n        neuroExpertDiv.addEventListener(\\"click\\", function(e) {/n            if (e.target.closest(\\".toggle-button\\")) {/n                requestAnimationFrame(function() {/n                    var widgetPanel = neuroExpertDiv.querySelector(\\".widget\\");/n                    if (widgetPanel /u0026/u0026 widgetPanel.classList.contains(\\"visible\\")) {/n                        sendNeuroExpertGoal(\\"open\\");/n                    }/n                });/n            }/n        });/n    /n        window.addEventListener(\\"message\\", function(event) {/n            if (event.origin !== \\"https://expert.yandex.ru\\") {/n                return;/n            }/n    /n            var action = iframeActionMap[event.data /u0026/u0026 event.data.type];/n    /n            if (action) {/n                sendNeuroExpertGoal(action);/n            }/n        });/n    })();/n/n    document.body.appendChild(neuroExpertScript);/n}, {once: true});"}},{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"ru","baseHref":"../","contentSecurityPolicies":["script-src 'self' https://yastatic.net 'sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ='; connect-src 'self' https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src 'self' https://yastatic.net data:;"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","features":{"neuroExpert":{"type":"widget"}},"pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"ru/index.html","title":"Хэдер","headingHtml":"Хэдер","html":"/u003cp/u003eКонтент/u003c/p/u003e/n/u003cp/u003e/u003ca href=\\"ru/page1.html\\"/u003eСсылка 1/u003c/a/u003e/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Хэдер | Нейроэксперт","canonical":"ru/index.html","alternates":[{"href":"en/index.html","hrefLang":"en"},{"href":"ru/index.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Заголовок 1","href":"ru/page1.html"},{"id":"UUID","text":"Заголовок 2","href":"ru/page2.html"},{"id":"UUID","text":"Заголовок 3","href":"ru/folder/index.html"},{"id":"UUID","text":"Заголовок 4","href":"ru/index-test-html/index.html"}]}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 12`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../" />
-        <title>Страница 1 | Нейроэксперт</title>
-        <link rel="canonical" href="ru/page1.html">
-        <link rel="alternate" href="en/page1.html" hreflang="en" />
-        <link rel="alternate" href="ru/page1.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="script-src https://yastatic.net; connect-src https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src https://yastatic.net;">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;&lt;a href=\\"ru/page2.html#hash\\"&gt;Link&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/page1.html","hreflang":"en"},{"href":"ru/page1.html","hreflang":"ru"}],"canonical":"ru/page1.html","vcsPath":"ru/page1.md"},"headings":[],"title":"Страница 1"},"router":{"pathname":"ru/page1","depth":2,"base":"../"},"lang":"ru","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="ru/toc.js"></script>
-        <script type="application/javascript">
-            const neuroExpertScript = document.createElement('script');
-            neuroExpertScript.type = "module";
-            neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
-            const neuroExpertDiv = document.createElement("div");
-            neuroExpertDiv.id = "neuro-expert-widget";
-            neuroExpertDiv.className = "dc-neuro-expert-widget";
-            neuroExpertScript.onload = () => {
-                function tryAppend() {
-                    const widgetsDiv = document.getElementById("dc-widgets");
-                    if (widgetsDiv) {
-                        widgetsDiv.appendChild(neuroExpertDiv);
-                        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
-                    } else {
-                        setTimeout(tryAppend, 50);
-                    }
-                }
-                tryAppend();
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="script-src &#x27;self&#x27; https://yastatic.net &#x27;sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ=&#x27;; connect-src &#x27;self&#x27; https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src &#x27;self&#x27; https://yastatic.net data:;"/><base href="../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Страница 1 | Нейроэксперт</title><link rel="canonical" href="ru/page1.html"/><link rel="alternate" href="en/page1.html" hrefLang="en"/><link rel="alternate" href="ru/page1.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18"><div class="_navigation_aqd3k_41"><nav aria-label="Документация" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="ru/page1.html" class="_link_1wccu_23" aria-current="page">Заголовок 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page2.html" class="_link_1wccu_23">Заголовок 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/folder/index.html" class="_link_1wccu_23">Заголовок 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/index-test-html/index.html" class="_link_1wccu_23">Заголовок 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Настройки чтения</summary><fieldset><legend>Тема</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":R9i4p:" value="s"/>Мелкий</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":R9i4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox"/>Широкая статья</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Страница 1"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="ru/page1.html"><h1 class="dc-doc-page__title">Страница 1</h1>
+<p><a href="ru/page2.html#hash">Link</a></p>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Соседние статьи"><a class="_next_tpkac_11" href="ru/page2.html" data-adjacent-article="next" rel="next"><span class="_direction_tpkac_23">Следующая</span><span>Заголовок 2</span></a></nav></main></div></div><script>document.addEventListener("diplodoc:neuroexpert-ready", () => {
+    const neuroExpertScript = document.createElement('script');
+    neuroExpertScript.type = "module";
+    neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
+    const widgets = document.getElementById("dc-widgets");
+    if (!widgets) return;
+    const neuroExpertDiv = document.createElement("div");
+    neuroExpertDiv.id = "neuro-expert-widget";
+    neuroExpertDiv.className = "dc-neuro-expert-widget";
+    neuroExpertScript.onload = () => {
+        widgets.appendChild(neuroExpertDiv);
+        window.initNeuroexpert({"projectId":"77fac9c9ad9811f0997f4641db830dfd","hasOutsideClick":true,"parentId":"neuro-expert-widget","customLabel":"new label"});
+    };
+    (function() {
+        var neuroExpertMetrikaIds = [];
+        var neuroExpertInitType = "widget";
+        var iframeActionMap = {
+            "message-sent": "message"
+        };
+        function sendNeuroExpertGoal(action) {
+            if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
+                return;
+            }
+            var params = {
+                action: action,
+                initType: neuroExpertInitType
             };
-            document.body.appendChild(neuroExpertScript);
-            (function() {
-                var neuroExpertMetrikaIds = [];
-                var neuroExpertInitType = "widget";
-                var iframeActionMap = {
-                    "message-sent": "message"
-                };
-                function sendNeuroExpertGoal(action) {
-                    if (typeof ym === "undefined" || !neuroExpertMetrikaIds.length) {
-                        return;
-                    }
-                    var params = {
-                        action: action,
-                        initType: neuroExpertInitType
-                    };
-                    for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
-                        ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
-                    }
-                }
-                neuroExpertDiv.addEventListener("click", function(e) {
-                    if (e.target.closest(".toggle-button")) {
-                        requestAnimationFrame(function() {
-                            var widgetPanel = neuroExpertDiv.querySelector(".widget");
-                            if (widgetPanel && widgetPanel.classList.contains("visible")) {
-                                sendNeuroExpertGoal("open");
-                            }
-                        });
+            for (var i = 0; i < neuroExpertMetrikaIds.length; i++) {
+                ym(neuroExpertMetrikaIds[i], "reachGoal", "DOCS_NEUROEXPERT_ACTION", params);
+            }
+        }
+        neuroExpertDiv.addEventListener("click", function(e) {
+            if (e.target.closest(".toggle-button")) {
+                requestAnimationFrame(function() {
+                    var widgetPanel = neuroExpertDiv.querySelector(".widget");
+                    if (widgetPanel && widgetPanel.classList.contains("visible")) {
+                        sendNeuroExpertGoal("open");
                     }
                 });
-                window.addEventListener("message", function(event) {
-                    if (event.origin !== "https://expert.yandex.ru") {
-                        return;
-                    }
-                    var action = iframeActionMap[event.data && event.data.type];
-                    if (action) {
-                        sendNeuroExpertGoal(action);
-                    }
-                });
-            })();
-        </script>
-    </body>
-</html>"
+            }
+        });
+        window.addEventListener("message", function(event) {
+            if (event.origin !== "https://expert.yandex.ru") {
+                return;
+            }
+            var action = iframeActionMap[event.data && event.data.type];
+            if (action) {
+                sendNeuroExpertGoal(action);
+            }
+        });
+    })();
+    document.body.appendChild(neuroExpertScript);
+}, {once: true});</script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"dangerouslySetInnerHTML":{"__html":"document.addEventListener(\\"diplodoc:neuroexpert-ready\\", () =/u003e {/n    const neuroExpertScript = document.createElement('script');/n    neuroExpertScript.type = \\"module\\";/n    neuroExpertScript.src = \\"https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js\\";/n/n    const widgets = document.getElementById(\\"dc-widgets\\");/n    if (!widgets) return;/n    /n    const neuroExpertDiv = document.createElement(\\"div\\");/n    neuroExpertDiv.id = \\"neuro-expert-widget\\";/n    neuroExpertDiv.className = \\"dc-neuro-expert-widget\\";/n    /n    neuroExpertScript.onload = () =/u003e {/n        widgets.appendChild(neuroExpertDiv);/n        window.initNeuroexpert({\\"projectId\\":\\"77fac9c9ad9811f0997f4641db830dfd\\",\\"hasOutsideClick\\":true,\\"parentId\\":\\"neuro-expert-widget\\",\\"customLabel\\":\\"new label\\"});/n    };/n    /n    (function() {/n        var neuroExpertMetrikaIds = [];/n        var neuroExpertInitType = \\"widget\\";/n        var iframeActionMap = {/n            \\"message-sent\\": \\"message\\"/n        };/n    /n        function sendNeuroExpertGoal(action) {/n            if (typeof ym === \\"undefined\\" || !neuroExpertMetrikaIds.length) {/n                return;/n            }/n    /n            var params = {/n                action: action,/n                initType: neuroExpertInitType/n            };/n    /n            for (var i = 0; i /u003c neuroExpertMetrikaIds.length; i++) {/n                ym(neuroExpertMetrikaIds[i], \\"reachGoal\\", \\"DOCS_NEUROEXPERT_ACTION\\", params);/n            }/n        }/n    /n        neuroExpertDiv.addEventListener(\\"click\\", function(e) {/n            if (e.target.closest(\\".toggle-button\\")) {/n                requestAnimationFrame(function() {/n                    var widgetPanel = neuroExpertDiv.querySelector(\\".widget\\");/n                    if (widgetPanel /u0026/u0026 widgetPanel.classList.contains(\\"visible\\")) {/n                        sendNeuroExpertGoal(\\"open\\");/n                    }/n                });/n            }/n        });/n    /n        window.addEventListener(\\"message\\", function(event) {/n            if (event.origin !== \\"https://expert.yandex.ru\\") {/n                return;/n            }/n    /n            var action = iframeActionMap[event.data /u0026/u0026 event.data.type];/n    /n            if (action) {/n                sendNeuroExpertGoal(action);/n            }/n        });/n    })();/n/n    document.body.appendChild(neuroExpertScript);/n}, {once: true});"}},{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"ru","baseHref":"../","contentSecurityPolicies":["script-src 'self' https://yastatic.net 'sha256-mTSJjN3kltqSeAzs2NxK546pBKIYhSDJTZoxyiwSlGQ='; connect-src 'self' https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src 'self' https://yastatic.net data:;"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","features":{"neuroExpert":{"type":"widget"}},"pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"ru/page1.html","title":"Страница 1","headingHtml":"Страница 1","html":"/u003cp/u003e/u003ca href=\\"ru/page2.html#hash\\"/u003eLink/u003c/a/u003e/u003c/p/u003e/n","headings":[],"galleryEnabled":true,"metadata":{"title":"Страница 1 | Нейроэксперт","canonical":"ru/page1.html","alternates":[{"href":"en/page1.html","hrefLang":"en"},{"href":"ru/page1.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Заголовок 1","href":"ru/page1.html"},{"id":"UUID","text":"Заголовок 2","href":"ru/page2.html"},{"id":"UUID","text":"Заголовок 3","href":"ru/folder/index.html"},{"id":"UUID","text":"Заголовок 4","href":"ru/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 13`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="../" />
-        <title>Страница 2 | Нейроэксперт</title>
-        <link rel="canonical" href="ru/page2.html">
-        <link rel="alternate" href="en/page2.html" hreflang="en" />
-        <link rel="alternate" href="ru/page2.html" hreflang="ru" />
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="script-src https://yastatic.net; connect-src https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src https://yastatic.net;">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;h2 id=\\"hesh\\"&gt;&lt;a href=\\"ru/page2.html#hesh\\" class=\\"yfm-anchor yfm-clipboard-anchor\\" aria-hidden=\\"true\\"&gt;&lt;span class=\\"visually-hidden\\" data-no-index=\\"true\\"&gt;хэш&lt;/span&gt;&lt;/a&gt;хэш&lt;/h2&gt;/n&lt;p&gt;&lt;a href=\\"ru/folder/index.html\\"&gt;Ссылка&lt;/a&gt;&lt;br /&gt;/n&lt;a href=\\"https://example.com\\" target=\\"_blank\\" rel=\\"noreferrer noopener\\"&gt;Внешняя ссылка&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"alternate":[{"href":"en/page2.html","hreflang":"en"},{"href":"ru/page2.html","hreflang":"ru"}],"canonical":"ru/page2.html","neuroExpert":{"type":"search"},"vcsPath":"ru/page2.md"},"headings":[{"title":"хэш","href":"ru/page2.html#hesh","level":2}],"title":"Страница 2"},"router":{"pathname":"ru/page2","depth":2,"base":"../"},"lang":"ru","langs":["en","ru"],"viewerInterface":{"toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"},"neuroExpert":{"projectId":"77fac9c9ad9811f0997f4641db830dfd"}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="ru/toc.js"></script>
-        <script type="application/javascript">
-            const neuroExpertScript = document.createElement('script');
-            neuroExpertScript.type = "module";
-            neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
-            const neuroExpertPreload = document.createElement("iframe");
-            neuroExpertPreload.src = "https://expert.yandex.ru/expert/projects/77fac9c9ad9811f0997f4641db830dfd/iframe";
-            neuroExpertPreload.loading = "eager";
-            neuroExpertPreload.style.display = "none";
-            neuroExpertPreload.setAttribute("aria-hidden", "true");
-            document.body.appendChild(neuroExpertPreload);
-            document.body.appendChild(neuroExpertScript);
-        </script>
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="script-src &#x27;self&#x27; https://yastatic.net &#x27;sha256-5ChALFgxxrraxuedeXf5uRKNteh8Mp0OnUH7Mid6msU=&#x27;; connect-src &#x27;self&#x27; https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src &#x27;self&#x27; https://yastatic.net data:;"/><base href="../"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><title>Страница 2 | Нейроэксперт</title><link rel="canonical" href="ru/page2.html"/><link rel="alternate" href="en/page2.html" hrefLang="en"/><link rel="alternate" href="ru/page2.html" hrefLang="ru"/></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_page_aqd3k_2 dc-doc-layout dc-doc-page _withNavigation_aqd3k_18 _withAside_aqd3k_24"><div class="_navigation_aqd3k_41"><nav aria-label="Документация" class="_toc_1wccu_1 dc-toc"><ul class="_list_1wccu_6 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/page1.html" class="_link_1wccu_23">Заголовок 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1wccu_16"><a href="ru/page2.html" class="_link_1wccu_23" aria-current="page">Заголовок 2</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/folder/index.html" class="_link_1wccu_23">Заголовок 3</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1wccu_16"><a href="ru/index-test-html/index.html" class="_link_1wccu_23">Заголовок 4</a></div></li></ul></nav></div><main class="_content_aqd3k_46 dc-doc-page__main dc-doc-page__content" id="article-content" tabindex="-1"><details class="_settings_182v9_1"><summary>Настройки чтения</summary><fieldset><legend>Тема</legend><label><input type="radio" name=":R9i4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":R9i4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":R9i4p:" value="s"/>Мелкий</label><label><input type="radio" name=":R9i4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":R9i4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox"/>Широкая статья</label><label><input type="checkbox" checked=""/>Мини-оглавление</label></details><article class="_article_1wgo3_1 text-size_m" aria-label="Страница 2"><div class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="ru/page2.html"><h1 class="dc-doc-page__title">Страница 2</h1>
+<h2 id="hesh"><a href="ru/page2.html#hesh" class="yfm-anchor yfm-clipboard-anchor" aria-hidden="true"><span class="visually-hidden" data-no-index="true">хэш</span></a>хэш</h2>
+<p><a href="ru/folder/index.html">Ссылка</a><br />
+<a href="https://example.com" target="_blank" rel="noreferrer noopener">Внешняя ссылка</a></p>
+</div></article><nav class="_navigation_tpkac_1" aria-label="Соседние статьи"><a class="_previous_tpkac_10" href="ru/page1.html" data-adjacent-article="prev" rel="prev"><span class="_direction_tpkac_23">Предыдущая</span><span>Заголовок 1</span></a><a class="_next_tpkac_11" href="ru/folder/index.html" data-adjacent-article="next" rel="next"><span class="_direction_tpkac_23">Следующая</span><span>Заголовок 3</span></a></nav></main><aside class="_aside_aqd3k_52 dc-doc-page__aside"><nav aria-label="Навигация по статье" class="_miniToc_1hk9c_1 dc-mini-toc dc-doc-page__content-mini-toc"><div class="_title_1hk9c_6 dc-mini-toc__title">Навигация по статье</div><ul class="_list_1hk9c_11 dc-mini-toc__bottom"><li data-hash="hesh" class="dc-mini-toc__section" style="padding-inline-start:calc(0 * var(--g-spacing-3, 12px))"><a href="ru/page2.html#hesh" data-router-shallow="" class="_link_1hk9c_17 dc-mini-toc__section-link">хэш</a></li></ul></nav></aside></div></div><script>document.addEventListener("diplodoc:neuroexpert-ready", () => {
+    const neuroExpertScript = document.createElement('script');
+    neuroExpertScript.type = "module";
+    neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
+    const neuroExpertPreload = document.createElement("iframe");
+    neuroExpertPreload.src = "https://expert.yandex.ru/expert/projects/77fac9c9ad9811f0997f4641db830dfd/iframe";
+    neuroExpertPreload.loading = "eager";
+    neuroExpertPreload.style.display = "none";
+    neuroExpertPreload.setAttribute("aria-hidden", "true");
+    document.body.appendChild(neuroExpertPreload);
+    document.body.appendChild(neuroExpertScript);
+}, {once: true});</script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-pick-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-useAnalytics-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-DocLayout-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"}],"preload":[],"headScripts":[],"bodyScripts":[{"dangerouslySetInnerHTML":{"__html":"document.addEventListener(\\"diplodoc:neuroexpert-ready\\", () =/u003e {/n    const neuroExpertScript = document.createElement('script');/n    neuroExpertScript.type = \\"module\\";/n    neuroExpertScript.src = \\"https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js\\";/n/n    const neuroExpertPreload = document.createElement(\\"iframe\\");/n    neuroExpertPreload.src = \\"https://expert.yandex.ru/expert/projects/77fac9c9ad9811f0997f4641db830dfd/iframe\\";/n    neuroExpertPreload.loading = \\"eager\\";/n    neuroExpertPreload.style.display = \\"none\\";/n    neuroExpertPreload.setAttribute(\\"aria-hidden\\", \\"true\\");/n    document.body.appendChild(neuroExpertPreload);/n/n    document.body.appendChild(neuroExpertScript);/n}, {once: true});"}},{"type":"module","src":"_bundle/new-client/shared-client-browser-hash.js"}]},"cli.document":{"lang":"ru","baseHref":"../","contentSecurityPolicies":["script-src 'self' https://yastatic.net 'sha256-5ChALFgxxrraxuedeXf5uRKNteh8Mp0OnUH7Mid6msU='; connect-src 'self' https://browserweb.s3.mdst.yandex.net https://expert.yandex.ru; frame-src https://expert.yandex.ru; font-src 'self' https://yastatic.net data:;"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[],"direction":"ltr","features":{"neuroExpert":{"type":"search","projectId":"77fac9c9ad9811f0997f4641db830dfd"}},"pdfPage":false},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"ru/page2.html","title":"Страница 2","headingHtml":"Страница 2","html":"/u003ch2 id=\\"hesh\\"/u003e/u003ca href=\\"ru/page2.html#hesh\\" class=\\"yfm-anchor yfm-clipboard-anchor\\" aria-hidden=\\"true\\"/u003e/u003cspan class=\\"visually-hidden\\" data-no-index=\\"true\\"/u003eхэш/u003c/span/u003e/u003c/a/u003eхэш/u003c/h2/u003e/n/u003cp/u003e/u003ca href=\\"ru/folder/index.html\\"/u003eСсылка/u003c/a/u003e/u003cbr //u003e/n/u003ca href=\\"https://example.com\\" target=\\"_blank\\" rel=\\"noreferrer noopener\\"/u003eВнешняя ссылка/u003c/a/u003e/u003c/p/u003e/n","headings":[{"id":"hesh","text":"хэш","href":"ru/page2.html#hesh","level":2}],"galleryEnabled":true,"metadata":{"title":"Страница 2 | Нейроэксперт","canonical":"ru/page2.html","alternates":[{"href":"en/page2.html","hrefLang":"en"},{"href":"ru/page2.html","hrefLang":"ru"}]}},"navigation":{"items":[{"id":"UUID","text":"Заголовок 1","href":"ru/page1.html"},{"id":"UUID","text":"Заголовок 2","href":"ru/page2.html"},{"id":"UUID","text":"Заголовок 3","href":"ru/folder/index.html"},{"id":"UUID","text":"Заголовок 4","href":"ru/index-test-html/index.html"}],"activeItemId":"UUID"}}},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Neuro-expert > Neuro-expert 14`] = `"window.__DATA__.data.toc = {"title":"Нейроэксперт","href":"ru/index.html","items":[{"name":"Заголовок 1","href":"ru/page1.html","id":"UUID"},{"name":"Заголовок 2","href":"ru/page2.html","id":"UUID"},{"name":"Заголовок 3","href":"ru/folder/index.html","id":"UUID"},{"name":"Заголовок 4","href":"ru/index-test-html/index.html","id":"UUID"}],"path":"ru/toc.yaml","id":"UUID"};"`;

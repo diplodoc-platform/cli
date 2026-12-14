@@ -1,4 +1,4 @@
-import type {ReadingTheme} from '@diplodoc/client-next/ui';
+import type {ReadingTheme} from '@diplodoc/client/ui';
 
 type StaticTheme = Extract<ReadingTheme, 'light' | 'dark'>;
 type StorageArea = 'localStorage' | 'sessionStorage';

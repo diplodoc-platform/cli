@@ -78,9 +78,15 @@ describe('Local search publication paths', () => {
             );
 
             const page = await readFile(join(output, 'docs/page.html'), 'utf8');
-            const document = parse(page);
             const expected = new URL(searchPath, root);
-            if (document.querySelector('html[data-client-renderer="new-cli"]')) {
+
+            for (const [source, url] of [
+                [page, new URL('docs/page.html', root)],
+                [html, expected],
+            ] as const) {
+                const document = parse(source);
+                expect(document.querySelector('html[data-client-renderer="new-cli"]')).toBeTruthy();
+                expect(document.querySelector('script#diplodoc-state')).toBeNull();
                 const form = document.querySelector('form[role="search"]');
                 const base = document.querySelector('base')?.getAttribute('href');
                 const action = form?.getAttribute('action');
@@ -89,13 +95,18 @@ describe('Local search publication paths', () => {
                 expect(form?.querySelector('input[name="query"]')).toBeTruthy();
                 if (!base || !action) throw new Error('Missing publication base or search action');
 
-                const pageUrl = new URL('docs/page.html', root);
-                expect(new URL(action, new URL(base, pageUrl)).href).toBe(expected.href);
-            } else {
-                const state = document.querySelector('script#diplodoc-state')?.rawText;
-                if (!state) throw new Error('Missing search page state');
-                const {search} = JSON.parse(state) as {search: {link: string}};
-                expect(new URL(search.link, root).href).toBe(expected.href);
+                const publication = new URL(base, url);
+                expect(publication.href).toBe(root);
+                expect(new URL(action, publication).href).toBe(expected.href);
+
+                const payload = document.querySelector('script#diplodoc-app-state')?.rawText;
+                if (!payload) throw new Error('Missing shared client state');
+                const {search} = JSON.parse(payload)['cli.document'];
+                expect(search.link).toBe(searchPath);
+                for (const path of [search.worker, search.api]) {
+                    expect(new URL(path, publication).origin).toBe(url.origin);
+                    await access(join(output, path));
+                }
             }
         },
     );

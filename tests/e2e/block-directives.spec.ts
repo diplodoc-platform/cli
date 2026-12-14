@@ -18,7 +18,7 @@ function renderedPage(html: string) {
         .querySelectorAll('[id]')
         .map((node) => node.id)
         .filter((id) => id.startsWith('yfm-fn-'));
-    const prefix = article.renderer === 'shared' ? 'index.html#' : '#';
+    const prefix = 'index.html#';
     for (const href of refs) {
         expect(href?.startsWith(prefix)).toBe(true);
         expect(content.querySelectorAll(`[id="${href?.slice(prefix.length)}"]`)).toHaveLength(1);

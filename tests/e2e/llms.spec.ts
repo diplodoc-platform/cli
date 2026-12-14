@@ -218,14 +218,9 @@ describe('llms.txt', () => {
                 const yfmPage = readArticle(html);
                 const formatted = 'Use <samp>command</samp> with x<sup>2</sup>';
 
-                if (yfmPage.renderer === 'shared') {
-                    expect(yfmPage.html).toContain(`<h1>${formatted}</h1>`);
-                    expect(yfmPage.title).toBe('Use command with x2');
-                    expect(html).toContain('<title>Use command with x2 | Title priority</title>');
-                } else {
-                    expect(yfmPage.title).toBe(formatted);
-                }
-
+                expect(yfmPage.html).toContain(`<h1 class="dc-doc-page__title">${formatted}</h1>`);
+                expect(yfmPage.title).toBe('Use command with x2');
+                expect(html).toContain('<title>Use command with x2 | Title priority</title>');
                 expect((await readHtmlPage(directory, 'attributes')).html).toContain(
                     'Attribute H1</h1>',
                 );

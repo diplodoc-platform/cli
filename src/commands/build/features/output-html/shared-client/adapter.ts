@@ -4,18 +4,25 @@ import type {
     ArticlePageData,
     StructuredPage,
     TocItem,
-} from '@diplodoc/client-next/ui';
+} from '@diplodoc/client/ui';
 
 import {posix} from 'node:path';
 import {type DefaultTreeAdapterMap, parseFragment} from 'parse5';
 import {sanitize} from '@diplodoc/transform/sanitize';
-import {readArticleOpenGraph} from '@diplodoc/client-next/article-metadata';
+import {readArticleOpenGraph} from '@diplodoc/client/article-metadata';
 
 import {getPublicMeta} from '~/core/meta';
 
 import {qualifyFragmentLinks} from './fragment-links';
 import {projectStylesheetHref} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
+
+interface PreparedHeading {
+    readonly title: string;
+    readonly href: string;
+    readonly level: number;
+    readonly items?: readonly PreparedHeading[];
+}
 
 export interface PreparedCliEntry {
     readonly type: 'md' | 'yaml';
@@ -24,7 +31,7 @@ export interface PreparedCliEntry {
     readonly info: {
         readonly meta?: unknown;
         readonly title?: string;
-        readonly headings?: readonly {title: string; href: string; level: number}[];
+        readonly headings?: readonly PreparedHeading[];
     };
     readonly meta: Readonly<Record<string, unknown>> & {readonly tags?: string[]};
 }
@@ -132,11 +139,26 @@ function resourceList(resources: unknown, key: string): string[] {
         : [];
 }
 
+function isResourceUrl(value: string) {
+    try {
+        const url = new URL(value, 'https://static.invalid/');
+        return (
+            Boolean(value.trim()) &&
+            ['https:', 'http:'].includes(url.protocol) &&
+            !url.username &&
+            !url.password
+        );
+    } catch {
+        return false;
+    }
+}
+
 export function assertSupportedResources(
     resources: unknown,
     owner: string,
     generated?: unknown,
     projectStyles: readonly string[] = [],
+    allowCustom = false,
 ): void {
     if (!resources || typeof resources !== 'object') {
         return;
@@ -151,18 +173,29 @@ export function assertSupportedResources(
 
         if (
             Array.isArray(value) &&
-            value.some((item: unknown) => typeof item !== 'string' || !allowed.includes(item))
+            value.some(
+                (item: unknown) =>
+                    typeof item !== 'string' ||
+                    (!allowed.includes(item) && !(allowCustom && isResourceUrl(item))),
+            )
         ) {
             throw new UnsupportedPageError(`custom ${key} resources (${owner})`);
         }
     }
 }
 
-export function articleStyles(entry: PreparedCliEntry, projectStyles: readonly string[]): string[] {
+export function articleStyles(
+    entry: PreparedCliEntry,
+    projectStyles: readonly string[],
+    allowCustom = false,
+): string[] {
     const compilerStyles = resourceList(entry.info.meta, 'style');
 
     return resourceList(entry.meta, 'style')
-        .filter((style) => compilerStyles.includes(style) || projectStyles.includes(style))
+        .filter(
+            (style) =>
+                allowCustom || compilerStyles.includes(style) || projectStyles.includes(style),
+        )
         .map((style) => (projectStyles.includes(style) ? projectStylesheetHref(style) : style));
 }
 
@@ -202,6 +235,8 @@ function cliPageTitle(entry: PreparedCliEntry, structuredPage?: StructuredPage):
 
 interface CliPageOptions {
     readonly showToc?: boolean;
+    readonly headings?: readonly PreparedHeading[];
+    readonly allowCustomResources?: boolean;
     readonly projectStyles?: readonly string[];
     readonly galleryEnabled?: boolean;
     readonly structuredPage?: StructuredPage;
@@ -219,27 +254,40 @@ export function adaptCliArticle(
         throw new Error(`new-client-cli: unsupported structured page ${entry.path}`);
     }
 
-    assertSupportedResources(entry.meta, entry.path, entry.info.meta, projectStyles);
-    assertSupportedResources(entry.meta.resources, entry.path);
+    // Nested front matter is metadata, not an executable resource list.
+    assertSupportedResources(
+        entry.meta,
+        entry.path,
+        entry.info.meta,
+        projectStyles,
+        options.allowCustomResources,
+    );
 
     const outputPath = options.outputPath ?? entry.path.replace(/\.(?:md|ya?ml)$/u, '.html');
     const title = cliPageTitle(entry, structuredPage);
     const headTitle = plainText(stringValue(entry.meta.title) || title);
-    const headings: ArticleHeading[] = (entry.info.headings ?? []).map((heading) => {
-        if (!Number.isInteger(heading.level) || heading.level < 1 || heading.level > 6) {
-            throw new UnsupportedPageError(`invalid heading level in ${entry.path}`);
-        }
-        const fragment = heading.href.split('#').slice(1).join('#');
-        if (!fragment) {
-            throw new UnsupportedPageError(`heading has no fragment in ${entry.path}`);
-        }
-        return {
-            id: decodeFragment(fragment),
-            text: plainText(heading.title),
-            href: heading.href,
-            level: heading.level as ArticleHeading['level'],
-        };
-    });
+    // Transform groups subheadings under their parent. The reader needs document order.
+    function mapHeadings(headings: readonly PreparedHeading[]): ArticleHeading[] {
+        return headings.flatMap((heading) => {
+            if (!Number.isInteger(heading.level) || heading.level < 1 || heading.level > 6) {
+                throw new UnsupportedPageError(`invalid heading level in ${entry.path}`);
+            }
+            const fragment = heading.href.split('#').slice(1).join('#');
+            if (!fragment) {
+                throw new UnsupportedPageError(`heading has no fragment in ${entry.path}`);
+            }
+            return [
+                {
+                    id: decodeFragment(fragment),
+                    text: plainText(heading.title),
+                    href: heading.href,
+                    level: heading.level as ArticleHeading['level'],
+                },
+                ...mapHeadings(heading.items ?? []),
+            ];
+        });
+    }
+
     let activeItemId: string | undefined;
     function mapItems(items: readonly PreparedCliTocItem[]): TocItem[] {
         return items
@@ -283,18 +331,18 @@ export function adaptCliArticle(
     // Transform extracts inline YFM from the first heading separately from the article body.
     // Frontmatter titles, by contrast, are plain text.
     const heading = entry.info.title ? sanitize(entry.info.title) : escapeText(title);
-    const articleHeading = heading ? `<h1>${heading}</h1>\n` : '';
 
     return {
         ...(structuredPage && {structuredPage}),
         article: {
             id: outputPath,
             title,
-            html: structuredPage
-                ? ''
-                : qualifyFragmentLinks(articleHeading + entry.content.toString(), outputPath),
-            headings,
+            ...(heading &&
+                !structuredPage && {headingHtml: qualifyFragmentLinks(heading, outputPath)}),
+            html: structuredPage ? '' : qualifyFragmentLinks(entry.content.toString(), outputPath),
+            headings: mapHeadings(options.headings ?? entry.info.headings ?? []),
             galleryEnabled,
+            ...(typeof entry.meta.stage === 'string' && {stage: entry.meta.stage}),
             metadata: definedProps({
                 title:
                     options.documentTitle ??

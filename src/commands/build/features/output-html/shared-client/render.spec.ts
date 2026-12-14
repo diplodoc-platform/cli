@@ -2,74 +2,37 @@ import type {EntryData, Run} from '~/commands/build';
 import type {Toc} from '~/core/toc';
 import type {PageState} from '../../../services/entry/types';
 
-import {join} from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
-
-import {ASSETS_FOLDER} from '~/constants';
 
 import {currentFragmentHref} from './browser-fragment-links';
 import {createSharedClientRenderer} from './render';
 
 describe('static article integration', () => {
-    it.each([
-        {config: {staticContent: true}},
-        {config: {singlePage: true}},
-        {config: {watch: true}},
-        {config: {skipHtmlExtension: true}},
-        {config: {neuroExpert: {projectId: 'project'}}},
-        {config: {allowCustomResources: true, resources: {script: ['custom.js']}}},
-        {state: {analytics: {counters: [123]}}},
-        {state: {feedback: {url: '/feedback'}}},
-        {state: {search: {enabled: true, provider: 'external'}}},
-        {toc: {navigation: {header: {}}}},
-        {toc: {label: {title: 'Preview'}}},
-    ])('preserves host-specific behavior without loading v6 for %o', async (options) => {
-        const run = {config: 'config' in options ? options.config : {}, glob: vi.fn()};
+    it('rejects invalid search configuration before invoking any page hooks', async () => {
+        const run = {config: {}, glob: vi.fn()};
         const renderer = createSharedClientRenderer(run as unknown as Run);
-        const state = {
+        const state: PageState = {
             lang: 'ru',
-            data: {meta: {}},
-            ...('state' in options && options.state),
-        } as PageState;
-
-        const html = await renderer.render(
-            {} as EntryData,
-            state,
-            ('toc' in options ? options.toc : {}) as Toc,
-            'index.html' as NormalizedPath,
-            '',
-        );
-
-        expect(html).toBeUndefined();
-        await renderer.copyAssets();
-        expect(run.glob).not.toHaveBeenCalled();
-    });
-
-    it('publishes the browser files after a worker reports a shared page', async () => {
-        const run = {
-            config: {},
-            bundlePath: '_bundle',
-            glob: vi
-                .fn()
-                .mockResolvedValue([
-                    'shared-client-manifest.json',
-                    'shared-client-browser.js',
-                    'shared-client-index.css',
-                ]),
-            copy: vi.fn(),
+            router: {pathname: 'ru/index' as NormalizedPath, base: '../', depth: 1},
+            langs: ['ru'],
+            analytics: {},
+            data: {leading: false, headings: [], html: '', meta: {}, title: ''},
+            search: {enabled: true, provider: 'external'},
         };
 
-        const renderer = createSharedClientRenderer(run as unknown as Run);
-        renderer.markSharedPage();
-        await renderer.copyAssets();
+        const prepareHead = vi.fn();
+        await expect(
+            renderer.render(
+                {path: 'index.md'} as EntryData,
+                state,
+                {} as Toc,
+                'index.html' as NormalizedPath,
+                prepareHead,
+            ),
+        ).rejects.toThrow('Invalid search configuration for index.md');
 
-        expect(run.copy).toHaveBeenCalledTimes(2);
-        for (const file of ['shared-client-browser.js', 'shared-client-index.css']) {
-            expect(run.copy).toHaveBeenCalledWith(
-                join(ASSETS_FOLDER, file),
-                join('_bundle', 'new-client', file),
-            );
-        }
+        expect(prepareHead).not.toHaveBeenCalled();
+        expect(run.glob).not.toHaveBeenCalled();
     });
 });
 

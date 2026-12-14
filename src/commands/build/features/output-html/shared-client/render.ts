@@ -1,13 +1,15 @@
+import type {Manifest} from '@diplodoc/client';
+import type {Template} from '~/core/template';
 import type {EntryData, Run} from '~/commands/build';
 import type {Toc} from '~/core/toc';
 import type {PageState} from '../../../services/entry/types';
-import type * as SharedServer from './server';
-import type {CliPage} from './types';
 
 import {join} from 'node:path';
-import pmap from 'p-map';
 
-import {ASSETS_FOLDER} from '~/constants';
+import {shortLink} from '~/core/utils';
+import {THEME_ASSETS_PATH} from '~/constants';
+
+import {getHooks as getSearchHooks} from '../../../services/search';
 
 import {
     adaptCliArticle,
@@ -15,176 +17,284 @@ import {
     assertSupportedResources,
     documentBaseHref,
 } from './adapter';
-import {createCliManifest} from './assets';
-import {cliDocumentDirection} from './direction';
-import {readCliDocumentHead} from './legacy-csp';
-import {readLocalSearchHref} from './local-search';
+import {loadRuntime} from './runtime';
+import {readCliDocumentHead} from './document-head';
+import {readCliHostFeatures} from './host-features';
+import {prepareLeadingPage} from './leading-page';
+import {searchOptions} from './local-search';
 import {readPublishedMarkdownHref} from './markdown-companion';
 import {assertProjectStyleFiles, readProjectStyles} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
 
-const browserManifest = 'shared-client-manifest.json';
+const pageConstructorScript = '_bundle/page-constructor-extension.js';
 
-function hasAnalytics(analytics: PageState['analytics']): boolean {
-    return Object.values(analytics ?? {}).some((value) =>
-        Array.isArray(value) ? value.length > 0 : Boolean(value),
-    );
+const renderers = new WeakMap<Run, ReturnType<typeof createSharedClientRenderer>>();
+
+export function getSharedClientRenderer(run: Run) {
+    let renderer = renderers.get(run);
+    if (!renderer) {
+        renderer = createSharedClientRenderer(run);
+        renderers.set(run, renderer);
+    }
+
+    return renderer;
 }
 
-function requiresLegacy(
-    config: Run['config'],
-    state: PageState,
-    toc: Toc,
-    localSearchHref: string | undefined,
-) {
-    return (
-        // This mode promises a single copy of the article recovered from the main element.
-        // The current SDK transfers HTML in its query cache as well as rendering the article.
-        config.staticContent ||
-        config.watch ||
-        config.singlePage ||
-        config.skipHtmlExtension ||
-        toc.navigation ||
-        toc.label ||
-        state.data.pdfLink ||
-        state.data.pdfIconConfig ||
-        state.feedback?.url ||
-        state.neuroExpert ||
-        state.data.meta.neuroExpert ||
-        (!config.neuroExpert?.disabled && config.neuroExpert?.projectId) ||
-        hasAnalytics(state.analytics) ||
-        (state.search?.enabled && !localSearchHref)
-    );
+function applyPageScripts(manifest: Manifest, template: Template, worker?: unknown): Manifest {
+    const headScripts = [...manifest.headScripts];
+    const stateScripts: Manifest['bodyScripts'] = [];
+    const trailing: Manifest['bodyScripts'] = [];
+
+    for (const {position, inline, attrs, value, nonce} of template.getScripts()) {
+        // Older search extensions register the worker as a state script as well.
+        // Run it only in its worker context, never in the document.
+        if (!inline && position === 'state' && value === worker) {
+            continue;
+        }
+
+        const scripts = {leading: headScripts, state: stateScripts, trailing}[position];
+        scripts.push({
+            ...attrs,
+            nonce,
+            ...(inline
+                ? {dangerouslySetInnerHTML: {__html: value.replace(/<\/script/gi, '<\\/script')}}
+                : {src: value}),
+        });
+    }
+
+    return {
+        ...manifest,
+        headScripts,
+        bodyScripts: [...stateScripts, ...manifest.bodyScripts, ...trailing],
+    };
 }
 
 export function createSharedClientRenderer(run: Run) {
     const {config} = run;
     let runtime: ReturnType<typeof loadRuntime> | undefined;
     let projectStylePaths: ReturnType<typeof loadProjectStyles> | undefined;
-    let hasSharedPages = false;
-
-    async function loadRuntime() {
-        const renderer = require(join(__dirname, 'shared-client-server.js')) as typeof SharedServer;
-        const chunks = await run.fs.readFile(join(ASSETS_FOLDER, browserManifest), 'utf8');
-        const manifest: Parameters<typeof createCliManifest>[0] = JSON.parse(chunks);
-
-        return {
-            ...renderer,
-            manifests: {
-                article: createCliManifest(manifest),
-                leading: createCliManifest(manifest, 'leading'),
-                constructor: createCliManifest(manifest, 'constructor'),
-            },
-        };
-    }
 
     async function loadProjectStyles() {
         const resources = config.allowCustomResources ? config.resources : undefined;
-        const styles = readProjectStyles(resources?.style);
+        const styles = readProjectStyles(
+            resources?.style?.filter((href) => !/^https?:\/\//iu.test(href)),
+        );
 
-        assertSupportedResources(resources, 'project configuration', undefined, styles);
+        assertSupportedResources(
+            resources,
+            'project configuration',
+            undefined,
+            styles,
+            config.allowCustomResources,
+        );
         await assertProjectStyleFiles(styles, run.originalInput, run.fs, 'input');
 
         return styles;
     }
 
+    function withSearch(manifest: Manifest, resources?: string): Manifest {
+        return resources
+            ? {...manifest, headScripts: [{src: resources}, ...manifest.headScripts]}
+            : manifest;
+    }
+
+    async function prepareArticle(
+        entry: EntryData,
+        state: PageState,
+        toc: Toc,
+        outputPath: NormalizedPath,
+        pdfPage: boolean,
+        {articleMetadata, documentTitle}: ReturnType<typeof readCliDocumentHead>,
+    ) {
+        const projectStyles = await (projectStylePaths ??= loadProjectStyles());
+        const baseHref = documentBaseHref(outputPath, config.baseHref);
+        const {prepareStructuredPage, renderCliPage, manifests, isStandardNavigation} =
+            await (runtime ??= loadRuntime(run));
+
+        const navigation = (!pdfPage && toc.navigation) || undefined;
+        if (navigation && !isStandardNavigation(navigation)) {
+            throw new UnsupportedPageError(`Invalid navigation in ${entry.path}`);
+        }
+
+        const structuredPage =
+            entry.type === 'yaml'
+                ? prepareStructuredPage(prepareLeadingPage(entry.content.data, entry.meta.title))
+                : undefined;
+        if (entry.type === 'yaml' && !structuredPage) {
+            throw new UnsupportedPageError(`Invalid structured page ${entry.path}`);
+        }
+
+        const data = adaptCliArticle({...entry, meta: {...entry.meta, ...articleMetadata}}, toc, {
+            documentTitle,
+            outputPath: config.skipHtmlExtension ? shortLink(outputPath) : outputPath,
+            headings: state.data.headings,
+            allowCustomResources: config.allowCustomResources,
+            structuredPage,
+            projectStyles,
+            showToc: pdfPage ? false : config.interface?.toc,
+            galleryEnabled: config.interface?.gallery,
+        });
+        const manifest = manifests[structuredPage?.kind ?? 'article'];
+        const styles = [
+            ...manifest.styles,
+            ...(run.exists(join(run.output, THEME_ASSETS_PATH))
+                ? [{rel: 'stylesheet', href: THEME_ASSETS_PATH}]
+                : []),
+            ...articleStyles(entry, projectStyles, config.allowCustomResources).map((href) => ({
+                rel: 'stylesheet',
+                href,
+            })),
+        ];
+
+        const pageConstructor = entry.meta.script?.includes(pageConstructorScript);
+        const bodyScripts = pageConstructor
+            ? [...manifest.bodyScripts, {src: pageConstructorScript, defer: true}]
+            : manifest.bodyScripts;
+
+        return {
+            data,
+            navigation:
+                navigation && structuredPage?.kind === 'constructor' && structuredPage.fullScreen
+                    ? {header: navigation.header, logo: navigation.logo}
+                    : navigation,
+            baseHref,
+            pageConstructor,
+            manifest: {...manifest, styles, bodyScripts},
+            renderCliPage,
+        };
+    }
+
+    function searchResources(search: ReturnType<typeof searchOptions>, lang: string) {
+        if (!search || search.provider === 'external' || search.provider === 'algolia') {
+            return undefined;
+        }
+        const resources = run.search.getResourcesLink(lang);
+        if (!resources) {
+            throw new Error(`Missing local search resources for ${lang}`);
+        }
+        return resources;
+    }
+
     return {
+        async articleStylesheets() {
+            const {manifests} = await (runtime ??= loadRuntime(run));
+            return manifests.article.styles.flatMap(({href}) => (href ? [href] : []));
+        },
+
         async render(
             entry: EntryData,
             state: PageState,
             toc: Toc,
             outputPath: NormalizedPath,
-            legacyHtml: string,
-        ): Promise<string | undefined> {
-            const localSearchHref = readLocalSearchHref(state.search, state.lang, config.baseHref);
-            if (requiresLegacy(config, state, toc, localSearchHref)) {
-                return undefined;
+            prepareHead: () => Promise<Template>,
+            {singlePage = false, pdfPage = false}: {singlePage?: boolean; pdfPage?: boolean} = {},
+        ): Promise<string> {
+            const search = pdfPage
+                ? undefined
+                : searchOptions(state.search, state.lang, config.baseHref);
+            if (!pdfPage && state.search?.enabled && !search) {
+                throw new UnsupportedPageError(`Invalid search configuration for ${entry.path}`);
             }
 
-            try {
-                const projectStyles = await (projectStylePaths ??= loadProjectStyles());
-                const baseHref = documentBaseHref(outputPath, config.baseHref);
-                const {prepareStructuredPage, renderCliPage, manifests} = await (runtime ??=
-                    loadRuntime());
-                const structuredPage =
-                    entry.type === 'yaml' ? prepareStructuredPage(entry.content.data) : undefined;
-                if (entry.type === 'yaml' && !structuredPage) {
-                    return undefined;
-                }
+            const resources = searchResources(search, state.lang);
+            const template = await prepareHead();
+            const head = readCliDocumentHead(template);
+            const {data, manifest, navigation, baseHref, pageConstructor, renderCliPage} =
+                await prepareArticle(entry, state, toc, outputPath, pdfPage, head);
 
-                const {contentSecurityPolicies, documentTitle, extraMeta, extraLinks} =
-                    readCliDocumentHead(legacyHtml);
-                const sharedPage = adaptCliArticle(entry, toc, {
-                    outputPath,
-                    structuredPage,
-                    documentTitle,
-                    projectStyles,
-                    showToc: config.interface?.toc,
-                    galleryEnabled: config.interface?.gallery,
-                });
-                const markdownHref =
-                    entry.type === 'md' &&
-                    config.ai?.mdCompanions &&
-                    state.viewerInterface?.markdownActions !== 'none' &&
-                    run.toc.isEntry(entry.path)
-                        ? await readPublishedMarkdownHref(run.output, run.fs, entry.path)
-                        : undefined;
-                const manifest = manifests[structuredPage?.kind ?? 'article'];
-                const page: CliPage = {
-                    data: {
-                        ...sharedPage,
-                        article: {
-                            ...sharedPage.article,
-                            ...(markdownHref && {markdownHref}),
-                        },
-                    },
-                    document: {
-                        localSearchHref,
-                        lang: state.lang,
-                        direction: cliDocumentDirection(state.lang),
-                        baseHref,
-                        contentSecurityPolicies,
-                        extraMeta,
-                        extraLinks,
-                        manifest: {
-                            ...manifest,
-                            styles: [
-                                ...manifest.styles,
-                                ...articleStyles(entry, projectStyles).map((href) => ({
-                                    rel: 'stylesheet',
-                                    href,
-                                })),
-                            ],
-                        },
-                    },
-                };
-                return await renderCliPage(page);
-            } catch (error) {
-                if (!(error instanceof UnsupportedPageError)) {
-                    throw error;
+            const features = pdfPage
+                ? undefined
+                : readCliHostFeatures(state, toc, singlePage, config.neuroExpert);
+            if (config.allowCustomResources) {
+                for (const script of entry.meta.script ?? []) {
+                    if (!script.startsWith('_bundle/')) {
+                        template.addScript(script);
+                    }
                 }
-                return undefined;
             }
+
+            const markdownHref =
+                entry.type === 'md' &&
+                config.ai?.mdCompanions &&
+                state.viewerInterface?.markdownActions !== 'none' &&
+                run.toc.isEntry(entry.path)
+                    ? await readPublishedMarkdownHref(run.output, run.fs, entry.path)
+                    : undefined;
+
+            return renderCliPage({
+                nonce: template.getScriptNonce(),
+                staticContent: config.staticContent,
+                data: {
+                    ...data,
+                    article: {
+                        ...data.article,
+                        ...(markdownHref && {markdownHref}),
+                    },
+                },
+                document: {
+                    lang: state.lang,
+                    baseHref,
+                    contentSecurityPolicies: head.contentSecurityPolicies,
+                    extraMeta: head.extraMeta,
+                    extraLinks: head.extraLinks,
+                    direction: head.direction,
+                    features,
+                    pdfPage,
+                    watchPath: config.watch ? template.path : undefined,
+                    navigation,
+                    ...(pageConstructor && {pageConstructor}),
+                    search,
+                    manifest: applyPageScripts(
+                        withSearch(manifest, resources),
+                        template,
+                        state.search?.provider === 'algolia' ? state.search.api : undefined,
+                    ),
+                },
+            });
         },
 
-        markSharedPage() {
-            hasSharedPages = true;
+        async renderSearch(template: Template) {
+            const {lang} = template;
+            const search = searchOptions(run.search.config(lang), lang, config.baseHref);
+            if (!search) {
+                throw new UnsupportedPageError(
+                    `Invalid configuration for search page ${template.path}`,
+                );
+            }
+            const resources = searchResources(search, lang);
+
+            const {manifests, renderCliPage} = await (runtime ??= loadRuntime(run));
+            await getSearchHooks(run.search).Page.promise(template);
+            const {contentSecurityPolicies, extraMeta, extraLinks, direction} = readCliDocumentHead(
+                template,
+                true,
+            );
+            const manifest = withSearch(manifests.article, resources);
+            const styles = [...manifest.styles];
+            if (run.exists(join(run.output, THEME_ASSETS_PATH))) {
+                styles.push({rel: 'stylesheet', href: THEME_ASSETS_PATH});
+            }
+
+            return renderCliPage({
+                nonce: template.getScriptNonce(),
+                document: {
+                    lang,
+                    direction,
+                    baseHref: documentBaseHref(template.path, config.baseHref),
+                    watchPath: config.watch ? template.path : undefined,
+                    searchPage: true,
+                    search,
+                    contentSecurityPolicies,
+                    extraMeta,
+                    extraLinks,
+                    manifest: applyPageScripts({...manifest, styles}, template),
+                },
+            });
         },
 
-        async copyAssets() {
-            if (!hasSharedPages) {
-                return;
-            }
+        async checkPublishedStyles() {
             const styles = await (projectStylePaths ??= loadProjectStyles());
             await assertProjectStyleFiles(styles, run.output, run.fs, 'output');
-
-            const files = await run.glob('shared-client-*', {cwd: ASSETS_FOLDER});
-            await pmap(
-                files.filter((file) => file !== browserManifest),
-                (file) =>
-                    run.copy(join(ASSETS_FOLDER, file), join(run.bundlePath, 'new-client', file)),
-                {concurrency: 30},
-            );
         },
     };
 }

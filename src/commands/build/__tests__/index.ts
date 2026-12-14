@@ -21,6 +21,26 @@ export const handler = originalHandler as Mock;
 var resolveConfig: Mock;
 
 vi.mock('../handler');
+vi.mock(import('../features/output-html/shared-client/runtime'), async (importOriginal) => ({
+    ...(await importOriginal()),
+    async loadRuntime() {
+        // Only HTML tests need the real SSR entry. Use source modules without a CLI build.
+        const renderer = await import('../features/output-html/shared-client/server');
+        const {createCliManifest} = await import('../features/output-html/shared-client/assets');
+        const manifest = createCliManifest({
+            browser: {
+                file: 'shared-client-browser.js',
+                isEntry: true,
+                css: ['shared-client-main.css'],
+            },
+        });
+
+        return {
+            ...renderer,
+            manifests: {article: manifest, leading: manifest, constructor: manifest},
+        };
+    },
+}));
 vi.mock('~/extensions/local-search', () => ({
     Extension: function () {
         return {apply() {}};
@@ -105,11 +125,6 @@ export function setupBuild(state?: BuildState): Build {
             setupRun({}, run as Run);
         }
 
-        vi.spyOn(run as RunSpy, 'manifest', 'get').mockReturnValue({
-            app: {js: [], css: [], async: []},
-            search: {js: [], css: [], async: []},
-        });
-
         when(run.exists).calledWith(expect.anything()).thenReturn(false);
         when(run.copy).calledWith(expect.anything(), expect.anything()).thenResolve();
         when(run.copy)
@@ -120,6 +135,7 @@ export function setupBuild(state?: BuildState): Build {
             .calledWith(expect.anything(), expect.anything(), expect.anything())
             .thenResolve();
         when(run.remove).calledWith(expect.anything()).thenResolve();
+        when(run.glob).calledWith('shared-client-*', expect.anything()).thenResolve([]);
         when(run.glob).calledWith('**/toc.yaml', expect.anything()).thenResolve([]);
         when(run.glob).calledWith('**/presets.yaml', expect.anything()).thenResolve([]);
 

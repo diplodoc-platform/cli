@@ -1,4 +1,3 @@
-import type {DocAnalytics} from '@diplodoc/client';
 import type {IDGeneratorStrategy} from '@diplodoc/utils';
 import type {NeuroExpertBase, NeuroExpertConfig} from './features/neuro-expert';
 import type {BaseArgs as ProgramArgs, BaseConfig as ProgramConfig} from '~/core/program';
@@ -77,11 +76,17 @@ export type AiConfig = {
 
 export type MarkdownActionsMode = 'visible' | 'dropdown' | 'none';
 
+export type DocAnalytics = {
+    gtm?: {id?: string; mode?: 'base' | 'notification'};
+    metrika?: {id?: number; params?: Record<string, unknown>}[];
+};
+
 export type ViewerInterfaceConfig = Partial<
     Record<'toc' | 'search' | 'feedback' | 'gallery', boolean>
 > & {
     markdownActions?: MarkdownActionsMode;
-    [key: string]: boolean | MarkdownActionsMode | undefined;
+    'favicon-src'?: string;
+    [key: string]: boolean | string | undefined;
 };
 
 /** Maps a generated OpenAPI leading page to its standalone spec companion file. */
@@ -132,7 +137,6 @@ type BaseConfig = {
     mergeIncludes: boolean;
     // TODO(major): use as default behavior
     staticContent: boolean;
-    // TODO: explicitly handle
     analytics: DocAnalytics;
     supportGithubAnchors?: boolean;
     interface?: ViewerInterfaceConfig;
@@ -248,8 +252,6 @@ export type EntryInfo<Extras extends LeadingData | MarkdownData = LeadingData | 
     PageData<Extras> & {
         /** Per-entry LLMS data transferred from the processing worker. */
         llms?: {h1?: string; title: string; description: string};
-        /** The main worker publishes Client assets for entries rendered by the shared client. */
-        sharedClient?: true;
         entryGraph: EntryService['relations'];
         varsGraph: VarsService['relations'];
     };

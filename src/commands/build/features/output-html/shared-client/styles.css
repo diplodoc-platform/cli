@@ -1,5 +1,6 @@
 @import '@gravity-ui/uikit/styles/styles.css';
 @import '@diplodoc/transform/dist/css/yfm.css';
+@import '@diplodoc/components/themes/common';
 
 html,
 body {

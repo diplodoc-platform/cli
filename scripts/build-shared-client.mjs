@@ -1,3 +1,4 @@
+import {readFile, writeFile} from 'node:fs/promises';
 import {build as bundle} from 'esbuild';
 import {build} from 'vite';
 
@@ -65,3 +66,20 @@ await bundle({
     loader: {'.css': 'empty'},
     minify: true,
 });
+
+// The public CLI manifest describes paths relative to _bundle. Search and
+// article documents now share the same entry and deferred modules.
+const chunks = Object.values(
+    JSON.parse(await readFile(`${buildDirectory}/browser/shared-client-manifest.json`, 'utf8')),
+);
+const entry = chunks.find((chunk) => chunk.isEntry);
+const asset = (file) => `new-client/${file}`;
+const styles = new Set(entry.css);
+const deferred = new Set(chunks.flatMap((chunk) => [chunk.file, ...(chunk.css ?? [])]));
+const reader = {
+    js: [asset(entry.file)],
+    css: [...styles].map(asset),
+    async: [...deferred].filter((file) => file !== entry.file && !styles.has(file)).map(asset),
+};
+
+await writeFile('build/manifest.json', JSON.stringify({app: reader, search: reader}));

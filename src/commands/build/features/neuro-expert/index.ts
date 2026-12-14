@@ -94,10 +94,6 @@ export class NeuroExpert {
 
                     const customLabel = resolveByLang(neuroExpert.customLabel, template.lang);
 
-                    const neuroExpertCsp = getNeuroExpertCsp();
-
-                    neuroExpertCsp.map((csp) => template.addCsp(csp));
-
                     const metrikaIds = extractMetrikaIds(run.config.analytics);
 
                     const neuroExpertScript = getNeuroExpertScript(
@@ -106,6 +102,10 @@ export class NeuroExpert {
                         customLabel,
                         metrikaIds,
                     );
+
+                    for (const rule of getNeuroExpertCsp(neuroExpertScript, template)) {
+                        template.addCsp(rule);
+                    }
 
                     template.addScript(neuroExpertScript, {
                         position: 'state',

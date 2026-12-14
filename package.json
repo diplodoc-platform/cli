@@ -85,7 +85,6 @@
   },
   "dependencies": {
     "@diplodoc/ajv": "^0.15.0",
-    "@diplodoc/client": "^5.15.2",
     "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.0",
     "@diplodoc/directive": "^1.0.0",
@@ -139,7 +138,7 @@
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.758.0",
     "@aws-sdk/lib-storage": "^3.758.0",
-    "@diplodoc/client-next": "npm:@diplodoc/client@6.0.0-rc.1",
+    "@diplodoc/client": "6.0.0-rc.1",
     "@diplodoc/components": "~6.1.0",
     "@diplodoc/infra": "2.5.0",
     "@diplodoc/latex-extension": "^3.0.0",

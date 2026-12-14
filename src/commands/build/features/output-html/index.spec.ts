@@ -1,9 +1,11 @@
+import type {Toc} from '~/core/toc';
 import type {BuildConfig} from '../..';
 import type {FullTap} from 'tapable';
 
 import {describe, expect, it, vi} from 'vitest';
 
 import {Template} from '~/core/template';
+import {VFile} from '~/core/utils';
 
 import {Build} from '../..';
 import {setupRun} from '../../__tests__';
@@ -12,9 +14,76 @@ import {getHooks as getEntryHooks} from '../../services/entry';
 import {getHooks as getRedirectsHooks} from '../../services/redirects';
 import {getHooks as getSearchHooks} from '../../services/search';
 
+import * as sharedClient from './shared-client/render';
+
 import {OutputHtml} from './index';
 
 describe('OutputHtml feature', () => {
+    it.each(['shared', 'failed'])(
+        'selects one HTML renderer and never reruns page hooks (%s)',
+        async (mode) => {
+            const run = setupRun({});
+            const renderer = sharedClient.createSharedClientRenderer(run);
+            const factory = vi
+                .spyOn(sharedClient, 'getSharedClientRenderer')
+                .mockReturnValue(renderer);
+            const prepare = vi.spyOn(run.entry, 'prepareHead').mockImplementation(() => {});
+            const onPage = vi.fn();
+            const toc = {id: 'root', path: 'toc.yaml' as NormalizedPath, items: []};
+            vi.spyOn(run.toc, 'for').mockReturnValue(toc);
+            vi.spyOn(run.toc, 'dump').mockResolvedValue(
+                new VFile<Toc>(toc.path, toc, JSON.stringify),
+            );
+            vi.spyOn(run.entry, 'state').mockResolvedValue({
+                lang: 'en',
+                data: {title: 'Guide', meta: {}},
+            } as Awaited<ReturnType<typeof run.entry.state>>);
+            vi.spyOn(renderer, 'render').mockImplementation(
+                async (_entry, _state, _toc, _path, head) => {
+                    await head();
+                    if (mode === 'failed') throw new Error('SDK failed');
+                    return 'shared';
+                },
+            );
+
+            const build = new Build();
+            new OutputHtml().apply(build);
+            try {
+                await getHooks(build)
+                    .BeforeRun.for('html')
+                    .taps.find((tap) => tap.name === 'Html')
+                    ?.fn(run);
+            } finally {
+                factory.mockRestore();
+            }
+
+            const hooks = getEntryHooks(run.entry);
+            hooks.Page.tap('Count', onPage);
+            const dump = hooks.Dump.taps.find(
+                (tap) => tap.name === 'Html' && tap.stage !== Infinity,
+            );
+            if (!dump) throw new Error('Missing HTML output hook');
+            const format = vi.fn();
+            const result = dump.fn({
+                path: 'index.md',
+                info: {},
+                format,
+                data: {type: 'md', content: '<p>Guide</p>', info: {title: 'Guide'}, meta: {}},
+            });
+
+            if (mode === 'failed') {
+                await expect(result).rejects.toThrow('SDK failed');
+                expect(format).not.toHaveBeenCalled();
+            } else {
+                await result;
+                expect(format).toHaveBeenCalledOnce();
+                expect(format.mock.calls[0][0]()).toBe('shared');
+            }
+            expect(prepare).toHaveBeenCalledOnce();
+            expect(onPage).toHaveBeenCalledOnce();
+        },
+    );
+
     describe('baseHref', () => {
         it('applies the configured base URL to every HTML template service', async () => {
             const build = new Build();

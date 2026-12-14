@@ -59,7 +59,8 @@ describe('CLI prepared article adapter', () => {
         expect(page.article).toMatchObject({
             id: 'ru/navigation/child.html',
             title: 'Child & title',
-            html: '<h1><strong>Child &amp; title</strong></h1>\n<p>Already transformed &amp; sanitized.</p>',
+            headingHtml: '<strong>Child &amp; title</strong>',
+            html: '<p>Already transformed &amp; sanitized.</p>',
             headings: [{id: 'раздел', text: 'Section', level: 2}],
             metadata: {title: 'SEO & child | Docs', keywords: 'one, two', robots: 'index, follow'},
         });
@@ -70,6 +71,31 @@ describe('CLI prepared article adapter', () => {
         expect(page.navigation.activeItemId).toBe('child');
         expect(page.navigation.items[0]?.items).toHaveLength(1);
         expect(JSON.stringify(page)).not.toContain('secret-role');
+    });
+
+    it('keeps nested Transform headings between their parent and the next section', () => {
+        const page = adaptCliArticle(
+            entry({
+                info: {
+                    headings: [
+                        {
+                            title: 'Parent',
+                            href: '#p',
+                            level: 2,
+                            items: [{title: 'Child', href: '#c', level: 3}],
+                        },
+                        {title: 'Next', href: '#n', level: 2},
+                    ],
+                },
+            }),
+            {},
+        );
+
+        expect(page.article.headings.map(({id, level}) => [id, level])).toEqual([
+            ['p', 2],
+            ['c', 3],
+            ['n', 2],
+        ]);
     });
 
     it('passes only public tags from the normalized CLI entry to the shared client', () => {
@@ -177,15 +203,15 @@ describe('CLI prepared article adapter', () => {
     it('sanitizes extracted inline headings and keeps metadata titles as text', () => {
         const title = '<samp onclick="bad()">command</samp> with x<sup>2</sup>';
         const page = adaptCliArticle(entry({info: {title}}), {});
-        expect(page.article.html).toContain('<h1><samp>command</samp> with x<sup>2</sup></h1>');
-        expect(page.article.html).not.toContain('onclick');
+        expect(page.article.headingHtml).toBe('<samp>command</samp> with x<sup>2</sup>');
+        expect(page.article.headingHtml).not.toContain('onclick');
         const fromMeta = adaptCliArticle(entry({info: {}, meta: {title: 'A &amp; B'}}), {});
-        expect(fromMeta.article.html).toContain('<h1>A &amp; B</h1>');
+        expect(fromMeta.article.headingHtml).toBe('A &amp; B');
     });
 
     it('does not inject source title markup or decoded entities into HTML', () => {
         const page = adaptCliArticle(entry({info: {title: '&lt;img src=x onerror=bad&gt;'}}), {});
-        expect(page.article.html.startsWith('<h1>&lt;img src=x onerror=bad&gt;</h1>')).toBe(true);
+        expect(page.article.headingHtml).toBe('&lt;img src=x onerror=bad&gt;');
         expect(plainText('<span title="a > b">A &amp; B</span>')).toBe('A & B');
     });
 
@@ -239,9 +265,11 @@ describe('CLI prepared article adapter', () => {
         expect(() => adaptCliArticle(entry({meta: {[kind]: ['custom']}}), {})).toThrow(
             `custom ${kind}`,
         );
-        expect(() => adaptCliArticle(entry({meta: {resources: {[kind]: ['custom']}}}), {})).toThrow(
-            `custom ${kind}`,
+        const page = adaptCliArticle(
+            entry({meta: {resources: {[kind]: ['unused-private-resource']}}}),
+            {},
         );
+        expect(JSON.stringify(page)).not.toContain('unused-private-resource');
         expect(() => assertSupportedResources({[kind]: []}, 'project')).not.toThrow();
     });
 

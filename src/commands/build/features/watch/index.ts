@@ -1,6 +1,7 @@
 import type {Server, ServerResponse} from 'node:http';
 import type {Build, Run} from '~/commands/build';
 import type {Preset} from '~/core/vars';
+import type {Toc, TocItem} from '~/core/toc';
 import type {Command} from '~/core/config';
 
 import {join} from 'node:path';
@@ -29,6 +30,18 @@ export type WatchArgs = {
 export type WatchConfig = {
     watch: boolean;
 };
+
+// Compare what is embedded in the page, excluding regenerated IDs, invisible entries
+// and LLMS metadata that is only used to generate companion files.
+function embeddedNavigation(toc: Toc) {
+    function items(entries: TocItem[] = []): unknown[] {
+        return entries
+            .filter((entry) => !entry.hidden && entry.visibility !== 'agent')
+            .map((entry) => ({name: entry.name, href: entry.href, items: items(entry.items)}));
+    }
+
+    return {navigation: toc.navigation, label: toc.label, items: items(toc.items)};
+}
 
 export class Watch {
     private server!: Server;
@@ -83,18 +96,6 @@ export class Watch {
                 template.addCsp({
                     'connect-src': ['http://localhost:3000'],
                 });
-                template.addScript(
-                    `
-                    const source = new EventSource('http://localhost:3000/update?page=${template.path}');
-
-                    source.onmessage = function(event) {
-                        if (event.data === '${template.path}') {
-                            window.location.reload();
-                        }
-                    }
-                `,
-                    {inline: true},
-                );
             });
         });
 
@@ -300,10 +301,11 @@ export class Watch {
         const oldEntries = await state.getEntries(oldTocsPaths);
         const embeddedData = (path: NormalizedPath) => {
             const toc = state.run.toc.for(path);
-            const {llms, outputFormat, staticContent} = state.run.config;
+            const {llms, outputFormat} = state.run.config;
             return {
                 llmsUrl: resolveLlmsConfig(llms, toc).url || '',
-                staticToc: outputFormat === OutputFormat.html && staticContent ? toc : undefined,
+                embeddedToc:
+                    outputFormat === OutputFormat.html ? embeddedNavigation(toc) : undefined,
             };
         };
         const oldData = new Map(oldTocsPaths.map((path) => [path, embeddedData(path)]));
@@ -393,8 +395,8 @@ export class Watch {
             return;
         }
 
-        // Static HTML embeds its TOC in every page. Other formats read the TOC separately.
-        const affected = html && run.config.staticContent ? entries : changed;
+        // The shared client embeds its TOC in every HTML document, including watch previews.
+        const affected = html ? entries : changed;
         for (const entry of affected) {
             state.invalidateEntry(entry);
         }

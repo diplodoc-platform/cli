@@ -53,6 +53,11 @@ export class LocalSearchProvider implements SearchProvider {
             join(this.run.output, this.apiLink),
         );
 
+        await this.run.copy(
+            join(this.run.assetsPath, 'search-extension', 'worker.js'),
+            join(this.run.output, this.outputDir, 'worker.js'),
+        );
+
         for (const lang of this.indexer.langs) {
             const {index, registry} = await this.indexer.release(lang);
 
@@ -116,7 +121,9 @@ export class LocalSearchProvider implements SearchProvider {
             language: languageLink || undefined,
         };
 
-        return `window.__DATA__.search.resources = ${JSON.stringify(resources)};`;
+        return `window.__DATA__ = window.__DATA__ || {};
+window.__DATA__.search = window.__DATA__.search || {};
+window.__DATA__.search.resources = ${JSON.stringify(resources)};`;
     }
 
     private indexLink(lang: string, hash: string) {

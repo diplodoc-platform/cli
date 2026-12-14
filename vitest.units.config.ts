@@ -7,6 +7,10 @@ export default defineConfig({
             root: './',
         }),
     ],
+    resolve: {
+        // The CommonJS entry requires CSS directly, which bypasses Vite's CSS transform.
+        alias: [{find: /^@gravity-ui\/navigation$/, replacement: '@gravity-ui/navigation/build/esm/index.js'}],
+    },
     test: {
         setupFiles: ['./src/test-setup.ts', './src/require.ts'],
         environment: 'node',
@@ -15,8 +19,10 @@ export default defineConfig({
         server: {
             deps: {
                 inline: [
-                    /@diplodoc\/(?:client-next|components)(?:$|\/)/,
-                    /@gravity-ui\/(?!date-utils(?:$|\/))/,
+                    /@diplodoc\/(?:client|components)(?:$|\/)/,
+                    // Keep nested CommonJS dependencies (e.g. uuid in page-constructor)
+                    // under Node's own module interop.
+                    /@gravity-ui\/(?!date-utils(?:$|\/)|[^/]+\/node_modules\/)/,
                 ],
             },
         },

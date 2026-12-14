@@ -176,7 +176,7 @@ describe('local search publication paths', () => {
         expect(readLocalSearchHref({...search, link: directory}, 'en-US')).toBe(directory);
     });
 
-    it('does not claim disabled, external or mismatched search routes', () => {
+    it('does not claim disabled, incomplete or mismatched search routes', () => {
         expect(readLocalSearchHref(undefined, 'en-US')).toBeUndefined();
         expect(readLocalSearchHref({...search, enabled: false}, 'en-US')).toBeUndefined();
         expect(readLocalSearchHref({...search, provider: 'external'}, 'en-US')).toBeUndefined();
@@ -184,10 +184,24 @@ describe('local search publication paths', () => {
         expect(readLocalSearchHref({...search, link: '_search/../'}, '..')).toBeUndefined();
     });
 
-    it.each(['https://example.org/', '//example.org/', '/docs?lang=en', '/docs#section', 'a\\b/'])(
-        'leaves unsafe or ambiguous form bases to the existing renderer (%s)',
+    it.each(['https://example.org/docs/', 'http://localhost:3000/', '/help/'])(
+        'supports an explicit publication root (%s)',
         (base) => {
-            expect(readLocalSearchHref(search, 'en-US', base)).toBeUndefined();
+            expect(readLocalSearchHref(search, 'en-US', base)).toBe(search.link);
         },
     );
+
+    it.each([
+        'https://example.org',
+        'https://user:password@example.org/',
+        'https:///',
+        'https:/example.org/',
+        'file:///docs/',
+        '//example.org/',
+        '/docs?lang=en/',
+        '/docs#section/',
+        'a\\b/',
+    ])('rejects unsafe or ambiguous form bases (%s)', (base) => {
+        expect(readLocalSearchHref(search, 'en-US', base)).toBeUndefined();
+    });
 });

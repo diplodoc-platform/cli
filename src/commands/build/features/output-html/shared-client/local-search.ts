@@ -1,24 +1,59 @@
+import type {ExternalSearchOptions, SearchOptions} from '@diplodoc/client/standard';
+
 interface SearchState {
     readonly enabled?: unknown;
     readonly provider?: unknown;
     readonly link?: unknown;
+    readonly api?: unknown;
+    readonly tags?: unknown;
+    readonly tolerance?: unknown;
+    readonly confidence?: unknown;
+    readonly endpoint?: unknown;
+    readonly options?: unknown;
+    readonly appId?: unknown;
+    readonly indexName?: unknown;
+    readonly searchApiKey?: unknown;
+    readonly querySettings?: unknown;
 }
 
+function isPublicationBase(base: string) {
+    if (!base.endsWith('/') || base.startsWith('//') || /[\\?#\s]/u.test(base)) {
+        return false;
+    }
+
+    if (!/^[a-z][a-z0-9+.-]*:/iu.test(base)) {
+        return true;
+    }
+
+    if (!/^https?:\/\/[^/]/iu.test(base) || !URL.canParse(base)) {
+        return false;
+    }
+
+    const url = new URL(base);
+    return !url.username && !url.password;
+}
+
+/** Result pages are local even when queries are sent to an HTTP provider. */
 export function readLocalSearchHref(
     search: SearchState | undefined,
     lang: string,
     baseHref?: string,
 ): string | undefined {
-    if (search?.enabled !== true || search.provider !== 'local') {
+    // The Algolia extension registers its own State hook. It omits enabled on
+    // article pages, while SearchService sets it on the results page.
+    const extension = search?.provider === 'algolia';
+    if (!search || (search.enabled === undefined ? !extension : search.enabled !== true)) {
         return undefined;
     }
 
-    // A native form resolves its action against <base>, including before hydration. An
-    // explicitly absolute base has no known publication origin at static build time.
-    if (
-        baseHref &&
-        (URL.canParse(baseHref) || baseHref.startsWith('//') || /[\\?#\s]/u.test(baseHref))
-    ) {
+    const external = search.provider === 'external' && search.api === '_search/external-api.js';
+    if (search.provider !== 'local' && !extension && !external) {
+        return undefined;
+    }
+
+    // The form uses the publication base. The SDK checks the actual origin of
+    // the worker and its script against the document when the page loads.
+    if (baseHref && !isPublicationBase(baseHref)) {
         return undefined;
     }
 
@@ -27,5 +62,107 @@ export function readLocalSearchHref(
     }
 
     const root = `_search/${lang}/`;
-    return search.link === root || search.link === `${root}index.html` ? search.link : undefined;
+    const link = typeof search.link === 'string' ? search.link.replaceAll('\\', '/') : undefined;
+    return link === root || link === `${root}index.html` ? link : undefined;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isWorkerPath(path: string | undefined): path is string {
+    if (!path?.endsWith('.js') || !/^[\w./-]+$/u.test(path)) {
+        return false;
+    }
+
+    return path.split('/').every((part) => part && part !== '..');
+}
+
+function isPublicOptions(value: unknown): value is NonNullable<ExternalSearchOptions['options']> {
+    return (
+        isRecord(value) &&
+        Object.values(value).every(
+            (item) =>
+                typeof item === 'string' || typeof item === 'boolean' || Number.isFinite(item),
+        )
+    );
+}
+
+function algoliaSettings(search: SearchState, worker: string | undefined) {
+    const {appId, indexName, querySettings, searchApiKey} = search;
+    if (
+        !isWorkerPath(worker) ||
+        typeof appId !== 'string' ||
+        !appId ||
+        typeof indexName !== 'string' ||
+        !indexName
+    ) {
+        return undefined;
+    }
+
+    return {
+        worker,
+        appId,
+        indexName,
+        ...(typeof searchApiKey === 'string' && {searchApiKey}),
+        ...(isRecord(querySettings) && {querySettings}),
+    };
+}
+
+/** Transfer only the provider's browser configuration, never the full build settings. */
+export function searchOptions(
+    search: SearchState | undefined,
+    lang: string,
+    baseHref?: string,
+): SearchOptions | undefined {
+    const link = readLocalSearchHref(search, lang, baseHref);
+    if (!link || !search) {
+        return undefined;
+    }
+
+    const {tags, tolerance, confidence, endpoint, options} = search;
+    const api = typeof search.api === 'string' ? search.api.replaceAll('\\', '/') : undefined;
+    const common = {
+        link,
+        ...(Array.isArray(tags) && tags.length && tags.every((tag) => typeof tag === 'string')
+            ? {tags}
+            : {}),
+    };
+
+    if (search.provider === 'algolia') {
+        const settings = algoliaSettings(search, api);
+        return settings && {...common, provider: 'algolia', ...settings};
+    }
+
+    const worker = '_search/worker.js';
+    if (search.provider === 'external') {
+        if (typeof endpoint !== 'string' || !endpoint.trim()) {
+            return undefined;
+        }
+        if (options !== undefined && !isPublicOptions(options)) {
+            return undefined;
+        }
+
+        return {
+            ...common,
+            worker,
+            provider: 'external',
+            api: '_search/external-api.js',
+            lang,
+            endpoint,
+            options,
+        };
+    }
+
+    if (api !== '_search/api.js') {
+        return undefined;
+    }
+
+    return {
+        ...common,
+        worker,
+        api,
+        ...(typeof tolerance === 'number' && {tolerance}),
+        ...(typeof confidence === 'string' && {confidence}),
+    };
 }

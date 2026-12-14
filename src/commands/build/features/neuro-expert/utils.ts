@@ -1,22 +1,47 @@
+import type {Template} from '~/core/template';
 import type {NeuroExpertBase} from '.';
 
+import {createHash} from 'node:crypto';
 import dedent from 'ts-dedent';
 
-export function getNeuroExpertCsp(): Hash<string[]>[] {
-    return [
-        {
-            'script-src': ['https://yastatic.net'],
-        },
-        {
-            'connect-src': ['https://browserweb.s3.mdst.yandex.net', 'https://expert.yandex.ru'],
-        },
-        {
-            'frame-src': ['https://expert.yandex.ru'],
-        },
-        {
-            'font-src': ['https://yastatic.net'],
-        },
-    ];
+export function getNeuroExpertCsp(
+    script: string,
+    template: Pick<Template, 'getCspSources'>,
+): Hash<string[]>[] {
+    const resources = {
+        'script-src': ['https://yastatic.net'],
+        'connect-src': ['https://browserweb.s3.mdst.yandex.net', 'https://expert.yandex.ru'],
+        'frame-src': ['https://expert.yandex.ru'],
+        'font-src': ['https://yastatic.net'],
+    };
+
+    return Object.entries(resources).flatMap(([directive, sources]) => {
+        const explicit = template.getCspSources(directive);
+        const inherited =
+            directive === 'frame-src' ? template.getCspSources('child-src') : undefined;
+        const existing = explicit ?? inherited ?? template.getCspSources('default-src');
+        if (existing && (!existing.length || existing.includes("'none'"))) {
+            return [];
+        }
+
+        // A feature-only policy must still allow the publication's own bundles, fonts
+        // and requests. Leave explicit host restrictions and nonce requirements intact.
+        if (!explicit && (existing?.includes("'self'") ?? directive !== 'frame-src')) {
+            sources.unshift("'self'");
+        }
+
+        // The standard stylesheet includes a WOFF2 font as a data URL.
+        if (!existing && directive === 'font-src') {
+            sources.push('data:');
+        }
+
+        if (!existing && directive === 'script-src') {
+            const digest = createHash('sha256').update(script).digest('base64');
+            sources.push(`'sha256-${digest}'`);
+        }
+
+        return [{[directive]: sources}];
+    });
 }
 
 export function resolveByLang(
@@ -24,6 +49,11 @@ export function resolveByLang(
     lang: string,
 ): string | undefined {
     return map?.[lang] ?? map?.default ?? undefined;
+}
+
+// Quote host values as JavaScript data without leaving an HTML closing tag in an inline script.
+function inlineJson(value: unknown): string {
+    return JSON.stringify(value).replaceAll('<', '\\u003c');
 }
 
 export function getNeuroExpertScript(
@@ -35,73 +65,58 @@ export function getNeuroExpertScript(
     const settings = {
         projectId,
         hasOutsideClick: neuroExpert.hasOutsideClick,
-        parentId: neuroExpert.parentId,
+        parentId: neuroExpert.parentId ?? 'neuro-expert-widget',
         customLabel,
     };
 
-    const neuroExpertScriptUrl =
-        'https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js';
-
-    const initType = neuroExpert.type ?? 'widget';
-
-    if (neuroExpert.type === 'search') {
-        const iframeUrl = `https://expert.yandex.ru/expert/projects/${projectId}/iframe`;
-
-        return dedent`
-            const neuroExpertScript = document.createElement('script');
-            neuroExpertScript.type = "module";
-            neuroExpertScript.src = "${neuroExpertScriptUrl}";
-
+    const init =
+        neuroExpert.type === 'search'
+            ? dedent`
             const neuroExpertPreload = document.createElement("iframe");
-            neuroExpertPreload.src = "${iframeUrl}";
+            neuroExpertPreload.src = ${inlineJson('https://expert.yandex.ru/expert/projects/' + projectId + '/iframe')};
             neuroExpertPreload.loading = "eager";
             neuroExpertPreload.style.display = "none";
             neuroExpertPreload.setAttribute("aria-hidden", "true");
             document.body.appendChild(neuroExpertPreload);
+        `
+            : dedent`
+            const widgets = document.getElementById("dc-widgets");
+            if (!widgets) return;
+
+            const neuroExpertDiv = document.createElement("div");
+            neuroExpertDiv.id = ${inlineJson(settings.parentId)};
+            neuroExpertDiv.className = "dc-neuro-expert-widget";
+
+            neuroExpertScript.onload = () => {
+                widgets.appendChild(neuroExpertDiv);
+                window.initNeuroexpert(${inlineJson(settings)});
+            };
+
+            ${getNeuroExpertMetricsScript(metrikaIds)}
+        `;
+
+    // React hydrates the entire document. Wait for the client's committed widget portal
+    // or search controls before appending anything among the server-rendered scripts.
+    return dedent`
+        document.addEventListener("diplodoc:neuroexpert-ready", () => {
+            const neuroExpertScript = document.createElement('script');
+            neuroExpertScript.type = "module";
+            neuroExpertScript.src = "https://yastatic.net/s3/distribution/stardust/neuroexpert-widget/production/neuroexpert-widget.js";
+
+            ${init}
 
             document.body.appendChild(neuroExpertScript);
-        `;
-    }
-
-    const metricsScript = getNeuroExpertMetricsScript(initType, metrikaIds);
-
-    return dedent`
-        const neuroExpertScript = document.createElement('script');
-        neuroExpertScript.type = "module";
-        neuroExpertScript.src = "${neuroExpertScriptUrl}";
-
-        const neuroExpertDiv = document.createElement("div");
-        neuroExpertDiv.id = "${settings.parentId}";
-        neuroExpertDiv.className = "dc-neuro-expert-widget";
-
-        neuroExpertScript.onload = () => {
-            function tryAppend() {
-                const widgetsDiv = document.getElementById("dc-widgets");
-
-                if (widgetsDiv) {
-                    widgetsDiv.appendChild(neuroExpertDiv);
-                    window.initNeuroexpert(${JSON.stringify(settings)});
-                } else {
-                    setTimeout(tryAppend, 50);
-                }
-            }
-
-            tryAppend();
-        };
-
-        document.body.appendChild(neuroExpertScript);
-
-        ${metricsScript}
+        }, {once: true});
     `;
 }
 
-function getNeuroExpertMetricsScript(initType: string, metrikaIds?: number[]): string {
-    const idsJson = JSON.stringify(metrikaIds ?? []);
+function getNeuroExpertMetricsScript(metrikaIds?: number[]): string {
+    const idsJson = inlineJson(metrikaIds ?? []);
 
     return dedent`
         (function() {
             var neuroExpertMetrikaIds = ${idsJson};
-            var neuroExpertInitType = "${initType}";
+            var neuroExpertInitType = "widget";
             var iframeActionMap = {
                 "message-sent": "message"
             };

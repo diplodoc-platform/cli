@@ -1,20 +1,23 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {parse} from 'node-html-parser';
 import {describe, expect, it} from 'vitest';
 
 import {TestAdapter, getTestPaths} from '../fixtures';
 import {readArticle} from '../fixtures/article';
 
 function readState(html: string) {
-    const source = html.match(
-        /<script type="application\/json" id="diplodoc-state">\s*([\s\S]*?)\s*<\/script>/,
-    )?.[1];
-
-    if (source === undefined) {
-        throw new Error('Diplodoc state not found');
+    const page = parse(html);
+    const script = page.querySelector('script#diplodoc-app-state');
+    if (!script) {
+        throw new Error('Shared client state not found');
     }
 
-    return JSON.parse(source.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+    const {queries} = JSON.parse(script.rawText)['application.queries'];
+    const pageQuery = queries.find(
+        ({queryKey}: {queryKey: string[]}) => queryKey[1] === 'cli-article',
+    );
+    return pageQuery.state.data.data;
 }
 
 describe('Static content state', () => {
@@ -31,8 +34,11 @@ describe('Static content state', () => {
         const html = readFileSync(resolve(staticOutputPath, 'index.html'), 'utf8');
         const state = readState(html);
 
-        expect(html).toContain('data-html-id="main"');
-        expect(state.data).not.toHaveProperty('html');
+        const content = parse(html).querySelectorAll('article > [data-article-content]');
+        expect(content).toHaveLength(1);
+        expect(content[0].innerHTML).toContain('<p>Content</p>');
+        expect(state.article).not.toHaveProperty('html');
+        expect(state.article).not.toHaveProperty('headingHtml');
     });
 
     it('keeps HTML in state without static content', async () => {
@@ -45,6 +51,7 @@ describe('Static content state', () => {
         });
 
         const html = readFileSync(resolve(dynamicOutputPath, 'index.html'), 'utf8');
+        expect(readState(html).article.html).toContain('<p>Content</p>');
         expect(readArticle(html).html).toContain('<p>Content</p>');
     });
 
@@ -61,7 +68,9 @@ describe('Static content state', () => {
         const html = readFileSync(resolve(staticOutputPath, 'index.html'), 'utf8');
         const state = readState(html);
 
-        expect(state.data).toMatchObject({leading: true});
-        expect(state.data).toHaveProperty('data');
+        expect(state.structuredPage).toMatchObject({
+            kind: 'leading',
+            data: {title: 'Leading page'},
+        });
     });
 });

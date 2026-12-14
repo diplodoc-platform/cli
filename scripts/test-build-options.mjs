@@ -205,17 +205,34 @@ function getHtmlFiles(dir) {
 }
 
 function extractDiplodocState(htmlContent) {
-    const startTag = '<script type="application/json" id="diplodoc-state">';
-    const endTag = '</script>';
+    const state = htmlContent.match(
+        /<script\b[^>]*\bid="diplodoc-app-state"[^>]*>([\s\S]*?)<\/script>/,
+    );
+    return state?.[1] ?? null;
+}
 
-    const startIndex = htmlContent.indexOf(startTag);
-    if (startIndex === -1) return null;
+function readPageState(json) {
+    const state = JSON.parse(json);
+    for (const query of state['application.queries']?.queries ?? []) {
+        delete query.dehydratedAt;
+        delete query.state.dataUpdatedAt;
+        const toc = query.state.data?.data?.navigation;
+        if (toc?.items) {
+            // Generated TOC IDs are random. Preserve their identity and the selected item.
+            const ids = new Map();
+            function visit(items) {
+                for (const item of items) {
+                    ids.set(item.id, ids.size);
+                    item.id = ids.get(item.id);
+                    if (item.items) visit(item.items);
+                }
+            }
+            visit(toc.items);
+            if (ids.has(toc.activeItemId)) toc.activeItemId = ids.get(toc.activeItemId);
+        }
+    }
 
-    const startContent = startIndex + startTag.length;
-    const endIndex = htmlContent.indexOf(endTag, startContent);
-    if (endIndex === -1) return null;
-
-    return htmlContent.slice(startContent, endIndex).trim();
+    return state;
 }
 
 function compareDiplodocStates(file1, file2) {
@@ -226,14 +243,23 @@ function compareDiplodocStates(file1, file2) {
     const state2 = extractDiplodocState(content2);
 
     if (state1 === null && state2 === null) {
-        return {matches: true, reason: 'No diplodoc-state found in both files'};
+        if (
+            content1.includes('data-client-renderer=') ||
+            content2.includes('data-client-renderer=')
+        ) {
+            return {matches: false, reason: 'Missing application state'};
+        }
+        return {
+            matches: content1 === content2,
+            reason: 'Static documents without application state',
+        };
     }
-    if (state1 === null) return {matches: false, reason: 'No diplodoc-state found in file1'};
-    if (state2 === null) return {matches: false, reason: 'No diplodoc-state found in file2'};
+    if (state1 === null) return {matches: false, reason: 'No diplodoc-app-state found in file1'};
+    if (state2 === null) return {matches: false, reason: 'No diplodoc-app-state found in file2'};
 
     try {
-        const json1 = JSON.parse(state1);
-        const json2 = JSON.parse(state2);
+        const json1 = readPageState(state1);
+        const json2 = readPageState(state2);
         const matches = JSON.stringify(json1) === JSON.stringify(json2);
         return {matches, reason: matches ? 'States match' : 'States differ'};
     } catch (error) {

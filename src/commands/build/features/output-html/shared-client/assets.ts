@@ -1,4 +1,4 @@
-import type {Manifest} from '@diplodoc/client-next';
+import type {Manifest} from '@diplodoc/client';
 
 import {type PageStyleChunk, collectPageStyles} from './page-styles';
 
