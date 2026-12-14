@@ -14,6 +14,18 @@ describe('Local search', () => {
             md2html: true,
             args: '-j2 --search --interface-toc',
         });
+
+        const searchDir = join(outputPath, '_search', 'en');
+        const resource = (await readdir(searchDir)).find((file) => file.endsWith('-resources.js'));
+        expect(resource).toBeDefined();
+
+        for (const dir of [outputPath, searchDir]) {
+            const html = await readFile(join(dir, 'index.html'), 'utf8');
+            const scripts = [...html.matchAll(/<script[^>]+src="([^"]+-resources\.js)"/g)];
+
+            expect(scripts.map((match) => match[1])).toEqual([`_search/en/${resource}`]);
+        }
+
         await compareDirectories(outputPath);
     });
 

@@ -12,8 +12,8 @@ export interface SearchProvider<TPath extends RelativePath = NormalizedPath> {
     /**
      * Returns a script path relative to the published documentation root,
      * e.g. `_search/en/resources.js`, without a leading slash.
-     * SearchService adds it automatically to search pages in the state position,
-     * before the client scripts; do not add it again in the search Page hook.
+     * Client adds the script to the head of both entry and search pages.
+     * Do not register it again in a Page hook.
      */
     resourcesLink?(lang: string): string;
 }
