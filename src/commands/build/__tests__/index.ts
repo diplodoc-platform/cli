@@ -26,7 +26,7 @@ vi.mock(import('../features/output-html/client-adapter/runtime'), async (importO
     async loadRuntime() {
         const renderer = await import('@diplodoc/client/static');
         const css = ['shared-client-main.css'];
-        const manifests = renderer.createStaticManifests(
+        const publisher = renderer.createStaticRenderer(
             {
                 entry: 'shared-client-browser.js',
                 css,
@@ -36,7 +36,7 @@ vi.mock(import('../features/output-html/client-adapter/runtime'), async (importO
             '_bundle/new-client/',
         );
 
-        return {...renderer, manifests};
+        return {...renderer, ...publisher};
     },
 }));
 vi.mock('~/extensions/local-search', () => ({

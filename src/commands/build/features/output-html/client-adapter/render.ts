@@ -1,4 +1,4 @@
-import type {Manifest} from '@diplodoc/client';
+import type {StaticResources} from '@diplodoc/client/static';
 import type {Template} from '~/core/template';
 import type {EntryData, Run} from '~/commands/build';
 import type {Toc} from '~/core/toc';
@@ -27,6 +27,7 @@ import {readPublishedMarkdownHref} from './markdown-companion';
 import {assertProjectStyleFiles, readProjectStyles} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
 
+const scriptPositions = {leading: 'head', state: 'beforeClient', trailing: 'afterClient'} as const;
 const pageConstructorScript = '_bundle/page-constructor-extension.js';
 
 const renderers = new WeakMap<Run, ReturnType<typeof createClientAdapter>>();
@@ -41,33 +42,17 @@ export function getClientAdapter(run: Run) {
     return renderer;
 }
 
-function applyPageScripts(manifest: Manifest, template: Template, worker?: unknown): Manifest {
-    const headScripts = [...manifest.headScripts];
-    const stateScripts: Manifest['bodyScripts'] = [];
-    const trailing: Manifest['bodyScripts'] = [];
-
-    for (const {position, inline, attrs, value, nonce} of template.getScripts()) {
-        // Older search extensions register the worker as a state script as well.
-        // Run it only in its worker context, never in the document.
-        if (!inline && position === 'state' && value === worker) {
-            continue;
-        }
-
-        const scripts = {leading: headScripts, state: stateScripts, trailing}[position];
-        scripts.push({
-            ...attrs,
+function pageScripts(template: Template, worker?: unknown): StaticResources['scripts'] {
+    // Some search extensions also register the worker as a document script.
+    return template
+        .getScripts()
+        .filter(({position, inline, value}) => inline || position !== 'state' || value !== worker)
+        .map(({position, inline, attrs, value, nonce}) => ({
+            position: scriptPositions[position],
+            attrs,
             nonce,
-            ...(inline
-                ? {dangerouslySetInnerHTML: {__html: value.replace(/<\/script/gi, '<\\/script')}}
-                : {src: value}),
-        });
-    }
-
-    return {
-        ...manifest,
-        headScripts,
-        bodyScripts: [...stateScripts, ...manifest.bodyScripts, ...trailing],
-    };
+            ...(inline ? {text: value} : {src: value}),
+        }));
 }
 
 export function createClientAdapter(run: Run) {
@@ -116,39 +101,28 @@ export function createClientAdapter(run: Run) {
         }
     }
 
-    function pageManifest(
+    function pageResources(
         template: Template,
-        manifest: Manifest,
-        resources?: string,
-        {
-            styles = [],
-            pageConstructor,
-            worker,
-        }: {
-            styles?: readonly string[];
-            pageConstructor?: boolean;
-            worker?: unknown;
-        } = {},
-    ): Manifest {
-        const theme = run.exists(join(run.output, THEME_ASSETS_PATH)) ? [THEME_ASSETS_PATH] : [];
+        searchScript?: string,
+        article?: {entry: EntryData; projectStyles: readonly string[]; worker?: unknown},
+    ): StaticResources {
+        const theme = join(run.output, THEME_ASSETS_PATH);
+        const styles: string[] = run.exists(theme) ? [THEME_ASSETS_PATH] : [];
 
-        return applyPageScripts(
-            {
-                ...manifest,
-                styles: [
-                    ...manifest.styles,
-                    ...[...theme, ...styles].map((href) => ({rel: 'stylesheet', href})),
-                ],
-                headScripts: resources
-                    ? [{src: resources}, ...manifest.headScripts]
-                    : manifest.headScripts,
-                bodyScripts: pageConstructor
-                    ? [...manifest.bodyScripts, {src: pageConstructorScript, defer: true}]
-                    : manifest.bodyScripts,
-            },
-            template,
-            worker,
-        );
+        if (article) {
+            styles.push(
+                ...articleStyles(article.entry, article.projectStyles, config.allowCustomResources),
+            );
+        }
+
+        return {
+            styles,
+            searchScript,
+            scripts: pageScripts(template, article?.worker),
+            pageConstructorScript: article?.entry.meta.script?.includes(pageConstructorScript)
+                ? pageConstructorScript
+                : undefined,
+        };
     }
 
     function searchResources(search: ReturnType<typeof searchOptions>, lang: string) {
@@ -162,10 +136,34 @@ export function createClientAdapter(run: Run) {
         return resources;
     }
 
+    function navigationOptions(
+        client: Awaited<ReturnType<typeof loadRuntime>>,
+        entry: EntryData,
+        state: PageState,
+        toc: Toc,
+        pdfPage: boolean,
+    ) {
+        if (!client.supportsNavigation({pdfPage})) {
+            return {};
+        }
+
+        const search = searchOptions(state.search, state.lang, config.baseHref);
+        if (state.search?.enabled && !search) {
+            throw new UnsupportedPageError(`Invalid search configuration for ${entry.path}`);
+        }
+
+        const navigation = toc.navigation || undefined;
+        if (navigation && !client.isStandardNavigation(navigation)) {
+            throw new UnsupportedPageError(`Invalid navigation in ${entry.path}`);
+        }
+
+        return {navigation, search, searchScript: searchResources(search, state.lang)};
+    }
+
     return {
         async articleStylesheets() {
-            const {manifests} = await (runtime ??= loadRuntime(run));
-            return manifests.article.styles.flatMap(({href}) => (href ? [href] : []));
+            const {articleStylesheets} = await (runtime ??= loadRuntime(run));
+            return [...articleStylesheets];
         },
 
         async render(
@@ -176,14 +174,15 @@ export function createClientAdapter(run: Run) {
             prepareHead: () => Promise<Template>,
             {singlePage = false, pdfPage = false}: {singlePage?: boolean; pdfPage?: boolean} = {},
         ): Promise<string> {
-            const search = pdfPage
-                ? undefined
-                : searchOptions(state.search, state.lang, config.baseHref);
-            if (!pdfPage && state.search?.enabled && !search) {
-                throw new UnsupportedPageError(`Invalid search configuration for ${entry.path}`);
-            }
+            const client = await (runtime ??= loadRuntime(run));
+            const {navigation, search, searchScript} = navigationOptions(
+                client,
+                entry,
+                state,
+                toc,
+                pdfPage,
+            );
 
-            const resources = searchResources(search, state.lang);
             const template = await prepareHead();
             const {articleMetadata, ...head} = readCliDocumentHead(template);
             const projectStyles = await (projectStylePaths ??= loadProjectStyles());
@@ -195,12 +194,6 @@ export function createClientAdapter(run: Run) {
                 projectStyles,
                 config.allowCustomResources,
             );
-
-            const client = await (runtime ??= loadRuntime(run));
-            const navigation = (!pdfPage && toc.navigation) || undefined;
-            if (navigation && !client.isStandardNavigation(navigation)) {
-                throw new UnsupportedPageError(`Invalid navigation in ${entry.path}`);
-            }
 
             const structuredPage =
                 entry.type === 'yaml'
@@ -216,19 +209,13 @@ export function createClientAdapter(run: Run) {
             addProjectScripts(template, entry);
             const markdownHref = await markdownCompanion(entry, state);
             const path = config.skipHtmlExtension ? shortLink(outputPath) : outputPath;
-            const pageConstructor = entry.meta.script?.includes(pageConstructorScript);
-            const manifest = pageManifest(
-                template,
-                client.manifests[structuredPage?.kind ?? 'article'],
-                resources,
-                {
-                    styles: articleStyles(entry, projectStyles, config.allowCustomResources),
-                    pageConstructor,
-                    worker: state.search?.provider === 'algolia' ? state.search.api : undefined,
-                },
-            );
+            const resources = pageResources(template, searchScript, {
+                entry,
+                projectStyles,
+                worker: state.search?.provider === 'algolia' ? state.search.api : undefined,
+            });
 
-            return client.renderStaticPage({
+            return client.render({
                 nonce: template.getScriptNonce(),
                 staticContent: config.staticContent,
                 singlePage,
@@ -245,9 +232,8 @@ export function createClientAdapter(run: Run) {
                     pdfPage,
                     watchUrl: config.watch ? watchUrl(template.path) : undefined,
                     navigation,
-                    ...(pageConstructor && {pageConstructor}),
                     search,
-                    manifest,
+                    resources,
                 },
             });
         },
@@ -260,15 +246,14 @@ export function createClientAdapter(run: Run) {
                     `Invalid configuration for search page ${template.path}`,
                 );
             }
-            const resources = searchResources(search, lang);
+            const searchScript = searchResources(search, lang);
+            const client = await (runtime ??= loadRuntime(run));
 
-            const {manifests, renderStaticPage} = await (runtime ??= loadRuntime(run));
             await getSearchHooks(run.search).Page.promise(template);
-            const {contentSecurityPolicies, extraMeta, extraLinks, direction} = readCliDocumentHead(
-                template,
-                true,
-            );
-            return renderStaticPage({
+            const {contentSecurityPolicies, extraMeta, extraLinks, direction} =
+                readCliDocumentHead(template);
+
+            return client.render({
                 nonce: template.getScriptNonce(),
                 document: {
                     lang,
@@ -280,7 +265,7 @@ export function createClientAdapter(run: Run) {
                     contentSecurityPolicies,
                     extraMeta,
                     extraLinks,
-                    manifest: pageManifest(template, manifests.article, resources),
+                    resources: pageResources(template, searchScript),
                 },
             });
         },

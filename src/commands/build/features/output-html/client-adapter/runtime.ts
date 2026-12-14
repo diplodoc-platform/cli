@@ -5,9 +5,8 @@ import {join} from 'node:path';
 
 import {ASSETS_FOLDER} from '~/constants';
 
-type Runtime = typeof StaticClient & {
-    manifests: ReturnType<typeof StaticClient.createStaticManifests>;
-};
+type Runtime = Pick<typeof StaticClient, 'prepareStructuredPage' | 'isStandardNavigation'> &
+    ReturnType<typeof StaticClient.createStaticRenderer>;
 
 export async function loadRuntime(run: Run): Promise<Runtime> {
     const renderer = require(join(__dirname, 'shared-client-server.js')) as typeof StaticClient;
@@ -18,7 +17,8 @@ export async function loadRuntime(run: Run): Promise<Runtime> {
     const manifest: StaticClient.StaticManifest = JSON.parse(source);
 
     return {
-        ...renderer,
-        manifests: renderer.createStaticManifests(manifest, '_bundle/new-client/'),
+        ...renderer.createStaticRenderer(manifest, '_bundle/new-client/'),
+        prepareStructuredPage: renderer.prepareStructuredPage,
+        isStandardNavigation: renderer.isStandardNavigation,
     };
 }

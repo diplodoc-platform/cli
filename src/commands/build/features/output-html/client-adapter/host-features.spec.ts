@@ -54,16 +54,27 @@ describe('standard client features', () => {
         const hidden = {viewerInterface: {toc: false}};
 
         expect(readCliHostFeatures(page({}, {pdfLink}), {label})).toEqual({
-            pdf: {href: pdfLink, position: 'toc'},
+            pdf: {href: pdfLink},
             tocLabel: label,
         });
         expect(readCliHostFeatures(page(hidden, {pdfLink}), {label})).toEqual({
-            pdf: {href: pdfLink, position: 'toc'},
+            pdf: {href: pdfLink},
             tocLabel: label,
         });
         expect(readCliHostFeatures(page(hidden, {pdfLink, pdfIconConfig}), {label})).toEqual({
             pdf: {href: pdfLink, ...pdfIconConfig},
             tocLabel: label,
+        });
+    });
+
+    it('leaves display defaults and validation to Client and forwards only public fields', () => {
+        const pdfIconConfig = {position: 'aside', size: 'XL', icon: 'file.svg', private: true};
+        const label = {title: 'Preview', theme: 'custom', private: true};
+        const state = page({}, {pdfLink: 'guide.pdf', pdfIconConfig});
+
+        expect(readCliHostFeatures(state, {label})).toEqual({
+            pdf: {href: 'guide.pdf', position: 'aside', size: 'XL', icon: 'file.svg'},
+            tocLabel: {title: 'Preview', theme: 'custom'},
         });
     });
 

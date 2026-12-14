@@ -1,9 +1,6 @@
 import type {Template} from '~/core/template';
 
-const managedNames = new Set(['description', 'keywords', 'robots', 'viewport']);
-const managedProperties = new Set(['og:description', 'og:image', 'og:title']);
-
-export function readCliDocumentHead(template: Template, searchPage = false) {
+export function readCliDocumentHead(template: Template) {
     const {title, meta, links, favicon, policy, canonical} = template.getHead();
     const contentSecurityPolicies: string[] = [];
     const extraMeta = meta.flatMap((attributes) => {
@@ -14,14 +11,6 @@ export function readCliDocumentHead(template: Template, searchPage = false) {
 
         if (httpEquiv?.toLowerCase() === 'content-security-policy') {
             contentSecurityPolicies.push(content);
-            return [];
-        }
-
-        if (
-            !searchPage &&
-            (managedNames.has(name?.toLowerCase()) ||
-                managedProperties.has(property?.toLowerCase()))
-        ) {
             return [];
         }
 
@@ -49,9 +38,6 @@ export function readCliDocumentHead(template: Template, searchPage = false) {
                 typeof href === 'string' && (rel === undefined || rel === 'alternate')
                     ? [{href, hrefLang: hreflang, type, title: linkTitle}]
                     : [],
-            ),
-            meta: meta.flatMap(({name, property, content}) =>
-                typeof content === 'string' ? [{name: name?.toLowerCase(), property, content}] : [],
             ),
         },
         contentSecurityPolicies,

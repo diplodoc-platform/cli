@@ -1,11 +1,11 @@
-import type {StandardFeatures} from '@diplodoc/client/standard';
+import type {StaticFeatureOptions} from '@diplodoc/client/static';
 import type {Toc} from '~/core/toc';
 import type {NeuroExpertBase} from '../../neuro-expert';
 import type {PageState} from '../../../services/entry/types';
 
 import {resolveByLang} from '../../neuro-expert/utils';
 
-function readAnalytics({analytics, router}: PageState): StandardFeatures['analytics'] {
+function readAnalytics({analytics, router}: PageState): StaticFeatureOptions['analytics'] {
     const {gtm, metrika} = analytics ?? {};
     const counters = Array.isArray(metrika)
         ? metrika.flatMap((counter) => {
@@ -35,54 +35,34 @@ function readAnalytics({analytics, router}: PageState): StandardFeatures['analyt
     };
 }
 
-function readPdf(state: PageState): StandardFeatures['pdf'] {
-    const {pdfLink, pdfIconConfig} = state.data;
+function readPdf({data}: PageState): StaticFeatureOptions['pdf'] {
+    const {pdfLink, pdfIconConfig} = data;
     if (typeof pdfLink !== 'string' || !pdfLink) {
         return undefined;
     }
 
     const {position, size, icon} = pdfIconConfig ?? {};
-
     return {
         href: pdfLink,
-        position: position === 'header' ? 'header' : 'toc',
-        ...((size === 'S' || size === 'M' || size === 'L') && {size}),
-        ...(typeof icon === 'string' && icon && {icon}),
+        ...(typeof position === 'string' && {position}),
+        ...(typeof size === 'string' && {size}),
+        ...(typeof icon === 'string' && {icon}),
     };
 }
 
-function isLabelTheme(
-    value: string,
-): value is NonNullable<StandardFeatures['tocLabel']>['theme'] & string {
-    return [
-        'normal',
-        'info',
-        'danger',
-        'warning',
-        'success',
-        'utility',
-        'unknown',
-        'clear',
-    ].includes(value);
-}
-
-function readLabel({label}: Pick<Toc, 'label'>): StandardFeatures['tocLabel'] {
+function readLabel({label}: Pick<Toc, 'label'>): StaticFeatureOptions['tocLabel'] {
     if (!label?.title) {
         return undefined;
     }
 
     const {title, description, theme} = label;
-    return {
-        title,
-        ...(description && {description}),
-        ...(theme && isLabelTheme(theme) && {theme}),
-    };
+    return {title, description, theme};
 }
 
 function readNeuroExpert(
     state: PageState,
     config?: NeuroExpertBase,
-): StandardFeatures['neuroExpert'] {
+): StaticFeatureOptions['neuroExpert'] {
     // The State hook already resolved the search project for the current language.
     if (state.neuroExpert?.projectId) {
         return {type: 'search', projectId: state.neuroExpert.projectId};
@@ -107,7 +87,7 @@ export function readCliHostFeatures(
     state: PageState,
     toc: Pick<Toc, 'label'>,
     neuroExpertConfig?: NeuroExpertBase,
-): StandardFeatures | undefined {
+): StaticFeatureOptions | undefined {
     const analytics = readAnalytics(state);
     const pdf = readPdf(state);
     const tocLabel = readLabel(toc);
