@@ -12,7 +12,7 @@ import {THEME_ASSETS_PATH} from '~/constants';
 import {getHooks as getSearchHooks} from '../../../services/search';
 
 import {
-    adaptCliArticle,
+    articleSource,
     articleStyles,
     assertSupportedResources,
     documentBaseHref,
@@ -93,78 +93,62 @@ export function createClientAdapter(run: Run) {
         return styles;
     }
 
-    function withSearch(manifest: Manifest, resources?: string): Manifest {
-        return resources
-            ? {...manifest, headScripts: [{src: resources}, ...manifest.headScripts]}
-            : manifest;
+    function markdownCompanion(entry: EntryData, state: PageState) {
+        if (
+            entry.type !== 'md' ||
+            !config.ai?.mdCompanions ||
+            state.viewerInterface?.markdownActions === 'none' ||
+            !run.toc.isEntry(entry.path)
+        ) {
+            return undefined;
+        }
+
+        return readPublishedMarkdownHref(run.output, run.fs, entry.path);
     }
 
-    async function prepareArticle(
-        entry: EntryData,
-        state: PageState,
-        toc: Toc,
-        outputPath: NormalizedPath,
-        pdfPage: boolean,
-        {articleMetadata, documentTitle}: ReturnType<typeof readCliDocumentHead>,
-    ) {
-        const projectStyles = await (projectStylePaths ??= loadProjectStyles());
-        const baseHref = documentBaseHref(outputPath, config.baseHref);
-        const {prepareStructuredPage, renderStaticPage, manifests, isStandardNavigation} =
-            await (runtime ??= loadRuntime(run));
+    function addProjectScripts(template: Template, entry: EntryData) {
+        if (!config.allowCustomResources) return;
 
-        const navigation = (!pdfPage && toc.navigation) || undefined;
-        if (navigation && !isStandardNavigation(navigation)) {
-            throw new UnsupportedPageError(`Invalid navigation in ${entry.path}`);
+        for (const script of entry.meta.script ?? []) {
+            if (!script.startsWith('_bundle/')) {
+                template.addScript(script);
+            }
         }
+    }
 
-        const structuredPage =
-            entry.type === 'yaml'
-                ? prepareStructuredPage(prepareLeadingPage(entry.content.data, entry.meta.title), {
-                      allowFullScreen: true,
-                  })
-                : undefined;
-        if (entry.type === 'yaml' && !structuredPage) {
-            throw new UnsupportedPageError(`Invalid structured page ${entry.path}`);
-        }
-
-        const data = adaptCliArticle({...entry, meta: {...entry.meta, ...articleMetadata}}, toc, {
-            documentTitle,
-            outputPath: config.skipHtmlExtension ? shortLink(outputPath) : outputPath,
-            headings: state.data.headings,
-            allowCustomResources: config.allowCustomResources,
-            structuredPage,
-            projectStyles,
-            showToc: pdfPage ? false : config.interface?.toc,
-            galleryEnabled: config.interface?.gallery,
-        });
-        const manifest = manifests[structuredPage?.kind ?? 'article'];
-        const styles = [
-            ...manifest.styles,
-            ...(run.exists(join(run.output, THEME_ASSETS_PATH))
-                ? [{rel: 'stylesheet', href: THEME_ASSETS_PATH}]
-                : []),
-            ...articleStyles(entry, projectStyles, config.allowCustomResources).map((href) => ({
-                rel: 'stylesheet',
-                href,
-            })),
-        ];
-
-        const pageConstructor = entry.meta.script?.includes(pageConstructorScript);
-        const bodyScripts = pageConstructor
-            ? [...manifest.bodyScripts, {src: pageConstructorScript, defer: true}]
-            : manifest.bodyScripts;
-
-        return {
-            data,
-            navigation:
-                navigation && structuredPage?.kind === 'constructor' && structuredPage.fullScreen
-                    ? {header: navigation.header, logo: navigation.logo}
-                    : navigation,
-            baseHref,
+    function pageManifest(
+        template: Template,
+        manifest: Manifest,
+        resources?: string,
+        {
+            styles = [],
             pageConstructor,
-            manifest: {...manifest, styles, bodyScripts},
-            renderStaticPage,
-        };
+            worker,
+        }: {
+            styles?: readonly string[];
+            pageConstructor?: boolean;
+            worker?: unknown;
+        } = {},
+    ): Manifest {
+        const theme = run.exists(join(run.output, THEME_ASSETS_PATH)) ? [THEME_ASSETS_PATH] : [];
+
+        return applyPageScripts(
+            {
+                ...manifest,
+                styles: [
+                    ...manifest.styles,
+                    ...[...theme, ...styles].map((href) => ({rel: 'stylesheet', href})),
+                ],
+                headScripts: resources
+                    ? [{src: resources}, ...manifest.headScripts]
+                    : manifest.headScripts,
+                bodyScripts: pageConstructor
+                    ? [...manifest.bodyScripts, {src: pageConstructorScript, defer: true}]
+                    : manifest.bodyScripts,
+            },
+            template,
+            worker,
+        );
     }
 
     function searchResources(search: ReturnType<typeof searchOptions>, lang: string) {
@@ -201,57 +185,69 @@ export function createClientAdapter(run: Run) {
 
             const resources = searchResources(search, state.lang);
             const template = await prepareHead();
-            const head = readCliDocumentHead(template);
-            const {data, manifest, navigation, baseHref, pageConstructor, renderStaticPage} =
-                await prepareArticle(entry, state, toc, outputPath, pdfPage, head);
+            const {articleMetadata, ...head} = readCliDocumentHead(template);
+            const projectStyles = await (projectStylePaths ??= loadProjectStyles());
 
-            const features = pdfPage
-                ? undefined
-                : readCliHostFeatures(state, toc, singlePage, config.neuroExpert);
-            if (config.allowCustomResources) {
-                for (const script of entry.meta.script ?? []) {
-                    if (!script.startsWith('_bundle/')) {
-                        template.addScript(script);
-                    }
-                }
+            assertSupportedResources(
+                entry.meta,
+                entry.path,
+                entry.info.meta,
+                projectStyles,
+                config.allowCustomResources,
+            );
+
+            const client = await (runtime ??= loadRuntime(run));
+            const navigation = (!pdfPage && toc.navigation) || undefined;
+            if (navigation && !client.isStandardNavigation(navigation)) {
+                throw new UnsupportedPageError(`Invalid navigation in ${entry.path}`);
             }
 
-            const markdownHref =
-                entry.type === 'md' &&
-                config.ai?.mdCompanions &&
-                state.viewerInterface?.markdownActions !== 'none' &&
-                run.toc.isEntry(entry.path)
-                    ? await readPublishedMarkdownHref(run.output, run.fs, entry.path)
+            const structuredPage =
+                entry.type === 'yaml'
+                    ? client.prepareStructuredPage(
+                          prepareLeadingPage(entry.content.data, entry.meta.title),
+                          {allowFullScreen: true},
+                      )
                     : undefined;
+            if (entry.type === 'yaml' && !structuredPage) {
+                throw new UnsupportedPageError(`Invalid structured page ${entry.path}`);
+            }
 
-            return renderStaticPage({
+            addProjectScripts(template, entry);
+            const markdownHref = await markdownCompanion(entry, state);
+            const path = config.skipHtmlExtension ? shortLink(outputPath) : outputPath;
+            const pageConstructor = entry.meta.script?.includes(pageConstructorScript);
+            const manifest = pageManifest(
+                template,
+                client.manifests[structuredPage?.kind ?? 'article'],
+                resources,
+                {
+                    styles: articleStyles(entry, projectStyles, config.allowCustomResources),
+                    pageConstructor,
+                    worker: state.search?.provider === 'algolia' ? state.search.api : undefined,
+                },
+            );
+
+            return client.renderStaticPage({
                 nonce: template.getScriptNonce(),
                 staticContent: config.staticContent,
-                data: {
-                    ...data,
-                    article: {
-                        ...data.article,
-                        ...(markdownHref && {markdownHref}),
-                    },
+                singlePage,
+                source: {
+                    ...articleSource(state, entry, toc, path, articleMetadata),
+                    structuredPage,
+                    markdownHref,
                 },
                 document: {
                     lang: state.lang,
-                    baseHref,
-                    contentSecurityPolicies: head.contentSecurityPolicies,
-                    extraMeta: head.extraMeta,
-                    extraLinks: head.extraLinks,
-                    direction: head.direction,
-                    features,
+                    baseHref: documentBaseHref(outputPath, config.baseHref),
+                    ...head,
+                    features: readCliHostFeatures(state, toc, config.neuroExpert),
                     pdfPage,
                     watchUrl: config.watch ? watchUrl(template.path) : undefined,
                     navigation,
                     ...(pageConstructor && {pageConstructor}),
                     search,
-                    manifest: applyPageScripts(
-                        withSearch(manifest, resources),
-                        template,
-                        state.search?.provider === 'algolia' ? state.search.api : undefined,
-                    ),
+                    manifest,
                 },
             });
         },
@@ -272,12 +268,6 @@ export function createClientAdapter(run: Run) {
                 template,
                 true,
             );
-            const manifest = withSearch(manifests.article, resources);
-            const styles = [...manifest.styles];
-            if (run.exists(join(run.output, THEME_ASSETS_PATH))) {
-                styles.push({rel: 'stylesheet', href: THEME_ASSETS_PATH});
-            }
-
             return renderStaticPage({
                 nonce: template.getScriptNonce(),
                 document: {
@@ -290,7 +280,7 @@ export function createClientAdapter(run: Run) {
                     contentSecurityPolicies,
                     extraMeta,
                     extraLinks,
-                    manifest: applyPageScripts({...manifest, styles}, template),
+                    manifest: pageManifest(template, manifests.article, resources),
                 },
             });
         },

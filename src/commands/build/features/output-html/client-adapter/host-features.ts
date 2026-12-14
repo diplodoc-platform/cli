@@ -42,9 +42,6 @@ function readPdf(state: PageState): StandardFeatures['pdf'] {
     }
 
     const {position, size, icon} = pdfIconConfig ?? {};
-    if (position !== 'header' && state.viewerInterface?.toc === false) {
-        return undefined;
-    }
 
     return {
         href: pdfLink,
@@ -109,15 +106,14 @@ function readNeuroExpert(
 export function readCliHostFeatures(
     state: PageState,
     toc: Pick<Toc, 'label'>,
-    singlePage = false,
     neuroExpertConfig?: NeuroExpertBase,
 ): StandardFeatures | undefined {
     const analytics = readAnalytics(state);
     const pdf = readPdf(state);
-    const tocLabel = state.viewerInterface?.toc !== false && readLabel(toc);
+    const tocLabel = readLabel(toc);
     const neuroExpert = readNeuroExpert(state, neuroExpertConfig);
     const feedback =
-        !singlePage && state.viewerInterface?.feedback !== false && state.feedback?.url
+        state.viewerInterface?.feedback !== false && state.feedback?.url
             ? {
                   url: state.feedback.url,
                   page: state.router.pathname,

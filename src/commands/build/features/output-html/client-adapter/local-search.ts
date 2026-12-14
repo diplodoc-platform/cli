@@ -1,20 +1,6 @@
 import type {ExternalSearchOptions, SearchOptions} from '@diplodoc/client/standard';
 
-interface SearchState {
-    readonly enabled?: unknown;
-    readonly provider?: unknown;
-    readonly link?: unknown;
-    readonly api?: unknown;
-    readonly tags?: unknown;
-    readonly tolerance?: unknown;
-    readonly confidence?: unknown;
-    readonly endpoint?: unknown;
-    readonly options?: unknown;
-    readonly appId?: unknown;
-    readonly indexName?: unknown;
-    readonly searchApiKey?: unknown;
-    readonly querySettings?: unknown;
-}
+type SearchState = Record<string, unknown>;
 
 function isPublicationBase(base: string) {
     if (!base.endsWith('/') || base.startsWith('//') || /[\\?#\s]/u.test(base)) {

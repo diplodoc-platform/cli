@@ -1,7 +1,5 @@
 import type {Template} from '~/core/template';
 
-import {plainText} from './adapter';
-
 const managedNames = new Set(['description', 'keywords', 'robots', 'viewport']);
 const managedProperties = new Set(['og:description', 'og:image', 'og:title']);
 
@@ -44,13 +42,17 @@ export function readCliDocumentHead(template: Template, searchPage = false) {
     }
 
     return {
-        documentTitle: plainText(title),
         articleMetadata: {
+            title,
             canonical,
-            alternate: links,
-            metadata: meta,
-            keywords: meta.find(({name}) => name?.toLowerCase() === 'keywords')?.content,
-            description: meta.find(({name}) => name?.toLowerCase() === 'description')?.content,
+            alternates: links.flatMap(({href, hreflang, rel, type, title: linkTitle}) =>
+                typeof href === 'string' && (rel === undefined || rel === 'alternate')
+                    ? [{href, hrefLang: hreflang, type, title: linkTitle}]
+                    : [],
+            ),
+            meta: meta.flatMap(({name, property, content}) =>
+                typeof content === 'string' ? [{name: name?.toLowerCase(), property, content}] : [],
+            ),
         },
         contentSecurityPolicies,
         extraMeta,

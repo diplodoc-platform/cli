@@ -5,11 +5,13 @@ import {Template} from '~/core/template';
 import {readCliDocumentHead} from './document-head';
 
 describe('CLI host document metadata', () => {
-    it('drops title formatting without decoding literal tags a second time', () => {
+    it('leaves title decoding to the static renderer', () => {
         const template = new Template('page.md' as NormalizedPath, 'en');
         template.setTitle('<samp>x</samp> &lt;T&gt; &amp;copy; | Docs');
 
-        expect(readCliDocumentHead(template).documentTitle).toBe('x <T> &copy; | Docs');
+        expect(readCliDocumentHead(template).articleMetadata.title).toBe(
+            '<samp>x</samp> &lt;T&gt; &amp;copy; | Docs',
+        );
     });
 
     it('passes both explicit and generated policies to the renderer exactly once', () => {

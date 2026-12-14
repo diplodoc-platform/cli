@@ -113,7 +113,6 @@
     "markdown-it-sup": "^1.0.0",
     "normalize-path": "3.0.0",
     "p-map": "4.0.0",
-    "parse5": "^7.3.0",
     "postcss": "^8.5.15",
     "tapable": "2.2.1",
     "threads": "1.7.0",

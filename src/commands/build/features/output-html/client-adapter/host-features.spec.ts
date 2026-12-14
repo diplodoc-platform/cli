@@ -36,7 +36,7 @@ describe('standard client features', () => {
         });
     });
 
-    it('respects page-level and single-page feedback restrictions', () => {
+    it('passes feedback only when enabled by the host', () => {
         const feedback = {url: '/feedback'};
         const enabled = page({feedback, viewerInterface: {'feedback-comment': true}});
         const disabled = page({feedback, viewerInterface: {feedback: false}});
@@ -45,10 +45,9 @@ describe('standard client features', () => {
             feedback: {url: '/feedback', page: 'ru/guide', showComment: true},
         });
         expect(readCliHostFeatures(disabled, {})).toBeUndefined();
-        expect(readCliHostFeatures(enabled, {}, true)).toBeUndefined();
     });
 
-    it('places PDF in the TOC by default and preserves a custom header control', () => {
+    it('forwards PDF settings and labels even when the reader hides the TOC', () => {
         const label = {title: 'Preview', description: 'Limited access', theme: 'info'};
         const pdfLink = 'guide.pdf';
         const pdfIconConfig = {position: 'header', size: 'M', icon: '_assets/guide.svg'};
@@ -58,9 +57,13 @@ describe('standard client features', () => {
             pdf: {href: pdfLink, position: 'toc'},
             tocLabel: label,
         });
-        expect(readCliHostFeatures(page(hidden, {pdfLink}), {label})).toBeUndefined();
+        expect(readCliHostFeatures(page(hidden, {pdfLink}), {label})).toEqual({
+            pdf: {href: pdfLink, position: 'toc'},
+            tocLabel: label,
+        });
         expect(readCliHostFeatures(page(hidden, {pdfLink, pdfIconConfig}), {label})).toEqual({
             pdf: {href: pdfLink, ...pdfIconConfig},
+            tocLabel: label,
         });
     });
 
@@ -69,13 +72,13 @@ describe('standard client features', () => {
         const search = page({neuroExpert: {projectId: 'search-project'}});
         const disabled = page({}, {meta: {neuroExpert: {disabled: true}}});
 
-        expect(readCliHostFeatures(search, {}, false, widget)).toEqual({
+        expect(readCliHostFeatures(search, {}, widget)).toEqual({
             neuroExpert: {type: 'search', projectId: 'search-project'},
         });
-        expect(readCliHostFeatures(page(), {}, false, widget)).toEqual({
+        expect(readCliHostFeatures(page(), {}, widget)).toEqual({
             neuroExpert: {type: 'widget'},
         });
-        expect(readCliHostFeatures(disabled, {}, false, widget)).toBeUndefined();
-        expect(readCliHostFeatures(page({lang: 'en'}), {}, false, widget)).toBeUndefined();
+        expect(readCliHostFeatures(disabled, {}, widget)).toBeUndefined();
+        expect(readCliHostFeatures(page({lang: 'en'}), {}, widget)).toBeUndefined();
     });
 });
