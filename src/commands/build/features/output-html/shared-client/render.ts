@@ -118,7 +118,9 @@ export function createSharedClientRenderer(run: Run) {
 
         const structuredPage =
             entry.type === 'yaml'
-                ? prepareStructuredPage(prepareLeadingPage(entry.content.data, entry.meta.title))
+                ? prepareStructuredPage(prepareLeadingPage(entry.content.data, entry.meta.title), {
+                      allowFullScreen: true,
+                  })
                 : undefined;
         if (entry.type === 'yaml' && !structuredPage) {
             throw new UnsupportedPageError(`Invalid structured page ${entry.path}`);
