@@ -9,7 +9,7 @@ import {Template} from '~/core/template';
 
 import {EntryService, getHooks as getEntryHooks} from '../../../services/entry';
 
-import {getSharedClientRenderer} from './render';
+import {getClientAdapter} from './render';
 import {renderAggregate} from './render-aggregate';
 
 describe('Aggregate documents', () => {
@@ -31,7 +31,7 @@ describe('Aggregate documents', () => {
             const run = {config: {}, vars: {relations: {}}} as Run;
             Object.assign(run, {entry: new EntryService(run)});
 
-            const renderer = getSharedClientRenderer(run);
+            const renderer = getClientAdapter(run);
             const pageHook = vi.fn();
             getEntryHooks(run.entry).Page.tap('Test', pageHook);
             const head = vi.spyOn(run.entry, 'prepareHead').mockImplementation(() => undefined);

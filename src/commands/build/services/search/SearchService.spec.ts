@@ -3,7 +3,7 @@ import {describe, expect, it, vi} from 'vitest';
 
 import {resolvePageResources} from '../../../../../tests/fixtures/html';
 import {setupRun} from '../../__tests__';
-import {getSharedClientRenderer} from '../../features/output-html/shared-client/render';
+import {getClientAdapter} from '../../features/output-html/client-adapter/render';
 
 import {getHooks} from './hooks';
 
@@ -17,7 +17,7 @@ async function renderPage(lang: string, baseHref?: string, withResources = true)
     });
     vi.mocked(run.exists).mockReturnValue(true);
     const service = run.search;
-    getHooks(service).Render.tapPromise('Html', getSharedClientRenderer(run).renderSearch);
+    getHooks(service).Render.tapPromise('Html', getClientAdapter(run).renderSearch);
 
     getHooks(service)
         .Provider.for(provider)

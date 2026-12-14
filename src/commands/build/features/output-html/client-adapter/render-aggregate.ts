@@ -7,7 +7,7 @@ import {VFile} from '~/core/utils';
 
 import {getHooks as getEntryHooks} from '../../../services/entry';
 
-import {getSharedClientRenderer} from './render';
+import {getClientAdapter} from './render';
 
 /** Single-page and print documents are generated after the individual entries. */
 export async function renderAggregate(
@@ -19,7 +19,7 @@ export async function renderAggregate(
     template: Template,
     options: {singlePage: true} | {pdfPage: true},
 ) {
-    const renderer = getSharedClientRenderer(run);
+    const renderer = getClientAdapter(run);
     if ('pdfPage' in options) {
         state.data.cssLink = await renderer.articleStylesheets();
     }

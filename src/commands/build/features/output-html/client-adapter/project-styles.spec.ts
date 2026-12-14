@@ -3,77 +3,10 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 
-import {createCliManifest} from './assets';
 import {readLocalSearchHref} from './local-search';
 import {readPublishedMarkdownHref} from './markdown-companion';
-import {collectPageStyles} from './page-styles';
 import {assertProjectStyleFiles, projectStylesheetHref, readProjectStyles} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
-
-describe('browser assets for static pages', () => {
-    const chunks = {
-        'style.css': {file: 'base.css'},
-        browser: {
-            isEntry: true,
-            file: 'browser.js',
-            imports: ['layout'],
-            css: ['layout.css', 'browser.css'],
-            dynamicImports: ['leading', 'constructorPage', 'mermaid', 'gallery'],
-        },
-        layout: {file: 'layout.js', imports: ['browser'], css: ['layout.css']},
-        gallery: {file: 'gallery.js', imports: ['layout'], css: ['gallery.css']},
-        mermaid: {name: 'render-mermaid', file: 'mermaid.js', css: ['diagram.css']},
-        leading: {name: 'leading-content', file: 'leading.js', css: ['leading.css']},
-        constructorPage: {
-            name: 'constructor-content',
-            file: 'constructor.js',
-            imports: ['blocks'],
-            css: ['constructor.css'],
-        },
-        blocks: {file: 'blocks.js', css: ['blocks.css']},
-    };
-    const common = ['base.css', 'layout.css', 'browser.css', 'gallery.css'];
-
-    it('keeps CSS in cascade order across cycles and leaves diagrams to the lazy renderer', () => {
-        expect(createCliManifest(chunks)).toEqual({
-            styles: common.map((file) => ({rel: 'stylesheet', href: `_bundle/new-client/${file}`})),
-            preload: [],
-            headScripts: [],
-            bodyScripts: [{type: 'module', src: '_bundle/new-client/browser.js'}],
-        });
-    });
-
-    it('appends only the selected renderer after the lazy article styles', () => {
-        expect(collectPageStyles(chunks, 'browser', 'leading')).toEqual([...common, 'leading.css']);
-        expect(collectPageStyles(chunks, 'browser', 'constructor')).toEqual([
-            ...common,
-            'blocks.css',
-            'constructor.css',
-        ]);
-    });
-
-    it('requires both a JS entry and a stylesheet', () => {
-        expect(() => createCliManifest({style: {isEntry: true, file: 'style.css'}})).toThrow(
-            'no entry',
-        );
-        expect(() => createCliManifest({app: {isEntry: true, file: 'app.js'}})).toThrow(
-            'no stylesheet',
-        );
-    });
-
-    it.each(['/app', '../app', 'dist/../app', 'dist\\app', 'app?x', 'app#x'])(
-        'rejects invalid bundle paths for scripts and styles (%s)',
-        (path) => {
-            const entry = {isEntry: true, file: 'app.js', css: ['app.css']};
-            expect(() => createCliManifest({app: {...entry, file: path + '.js'}})).toThrow(
-                'invalid browser asset path',
-            );
-            expect(() => createCliManifest({app: {...entry, css: [path + '.css']}})).toThrow(
-                'invalid browser asset path',
-            );
-        },
-    );
-});
 
 describe('project files exposed by the static client', () => {
     let workspace: string;

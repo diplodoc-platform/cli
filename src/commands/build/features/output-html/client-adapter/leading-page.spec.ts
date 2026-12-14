@@ -1,13 +1,13 @@
 import {join} from 'node:path';
 import {parse} from 'node-html-parser';
 import {describe, expect, it, vi} from 'vitest';
+import {prepareStructuredPage} from '@diplodoc/client/static';
 
 import {normalizePath} from '~/core/utils';
 
 import {run, runBuild, setupBuild} from '../../../__tests__';
 
 import {prepareLeadingPage} from './leading-page';
-import {prepareStructuredPage} from './server';
 
 describe('Legacy YAML fields', () => {
     it('uses the public aliases for links and preserves resolved nested URLs', () => {

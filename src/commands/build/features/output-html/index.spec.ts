@@ -14,7 +14,7 @@ import {getHooks as getEntryHooks} from '../../services/entry';
 import {getHooks as getRedirectsHooks} from '../../services/redirects';
 import {getHooks as getSearchHooks} from '../../services/search';
 
-import * as sharedClient from './shared-client/render';
+import * as clientAdapter from './client-adapter/render';
 
 import {OutputHtml} from './index';
 
@@ -23,10 +23,8 @@ describe('OutputHtml feature', () => {
         'selects one HTML renderer and never reruns page hooks (%s)',
         async (mode) => {
             const run = setupRun({});
-            const renderer = sharedClient.createSharedClientRenderer(run);
-            const factory = vi
-                .spyOn(sharedClient, 'getSharedClientRenderer')
-                .mockReturnValue(renderer);
+            const renderer = clientAdapter.createClientAdapter(run);
+            const factory = vi.spyOn(clientAdapter, 'getClientAdapter').mockReturnValue(renderer);
             const prepare = vi.spyOn(run.entry, 'prepareHead').mockImplementation(() => {});
             const onPage = vi.fn();
             const toc = {id: 'root', path: 'toc.yaml' as NormalizedPath, items: []};

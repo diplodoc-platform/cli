@@ -359,3 +359,11 @@ export function adaptCliArticle(
         navigation: definedProps({items, activeItemId}),
     };
 }
+
+/** The watch server identifies an entry by its source path, independent of the publication base. */
+export function watchUrl(path: string): string {
+    const url = new URL('http://localhost:3000/update');
+    url.searchParams.set('page', path);
+
+    return url.href;
+}

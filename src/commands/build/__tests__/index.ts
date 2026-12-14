@@ -21,24 +21,22 @@ export const handler = originalHandler as Mock;
 var resolveConfig: Mock;
 
 vi.mock('../handler');
-vi.mock(import('../features/output-html/shared-client/runtime'), async (importOriginal) => ({
+vi.mock(import('../features/output-html/client-adapter/runtime'), async (importOriginal) => ({
     ...(await importOriginal()),
     async loadRuntime() {
-        // Only HTML tests need the real SSR entry. Use source modules without a CLI build.
-        const renderer = await import('../features/output-html/shared-client/server');
-        const {createCliManifest} = await import('../features/output-html/shared-client/assets');
-        const manifest = createCliManifest({
-            browser: {
-                file: 'shared-client-browser.js',
-                isEntry: true,
-                css: ['shared-client-main.css'],
+        const renderer = await import('@diplodoc/client/static');
+        const css = ['shared-client-main.css'];
+        const manifests = renderer.createStaticManifests(
+            {
+                entry: 'shared-client-browser.js',
+                css,
+                async: [],
+                styles: {article: css, leading: css, constructor: css},
             },
-        });
+            '_bundle/new-client/',
+        );
 
-        return {
-            ...renderer,
-            manifests: {article: manifest, leading: manifest, constructor: manifest},
-        };
+        return {...renderer, manifests};
     },
 }));
 vi.mock('~/extensions/local-search', () => ({
@@ -135,7 +133,6 @@ export function setupBuild(state?: BuildState): Build {
             .calledWith(expect.anything(), expect.anything(), expect.anything())
             .thenResolve();
         when(run.remove).calledWith(expect.anything()).thenResolve();
-        when(run.glob).calledWith('shared-client-*', expect.anything()).thenResolve([]);
         when(run.glob).calledWith('**/toc.yaml', expect.anything()).thenResolve([]);
         when(run.glob).calledWith('**/presets.yaml', expect.anything()).thenResolve([]);
 

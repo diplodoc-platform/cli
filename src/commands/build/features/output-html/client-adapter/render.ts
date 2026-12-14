@@ -16,6 +16,7 @@ import {
     articleStyles,
     assertSupportedResources,
     documentBaseHref,
+    watchUrl,
 } from './adapter';
 import {loadRuntime} from './runtime';
 import {readCliDocumentHead} from './document-head';
@@ -28,12 +29,12 @@ import {UnsupportedPageError} from './unsupported-page';
 
 const pageConstructorScript = '_bundle/page-constructor-extension.js';
 
-const renderers = new WeakMap<Run, ReturnType<typeof createSharedClientRenderer>>();
+const renderers = new WeakMap<Run, ReturnType<typeof createClientAdapter>>();
 
-export function getSharedClientRenderer(run: Run) {
+export function getClientAdapter(run: Run) {
     let renderer = renderers.get(run);
     if (!renderer) {
-        renderer = createSharedClientRenderer(run);
+        renderer = createClientAdapter(run);
         renderers.set(run, renderer);
     }
 
@@ -69,7 +70,7 @@ function applyPageScripts(manifest: Manifest, template: Template, worker?: unkno
     };
 }
 
-export function createSharedClientRenderer(run: Run) {
+export function createClientAdapter(run: Run) {
     const {config} = run;
     let runtime: ReturnType<typeof loadRuntime> | undefined;
     let projectStylePaths: ReturnType<typeof loadProjectStyles> | undefined;
@@ -108,7 +109,7 @@ export function createSharedClientRenderer(run: Run) {
     ) {
         const projectStyles = await (projectStylePaths ??= loadProjectStyles());
         const baseHref = documentBaseHref(outputPath, config.baseHref);
-        const {prepareStructuredPage, renderCliPage, manifests, isStandardNavigation} =
+        const {prepareStructuredPage, renderStaticPage, manifests, isStandardNavigation} =
             await (runtime ??= loadRuntime(run));
 
         const navigation = (!pdfPage && toc.navigation) || undefined;
@@ -162,7 +163,7 @@ export function createSharedClientRenderer(run: Run) {
             baseHref,
             pageConstructor,
             manifest: {...manifest, styles, bodyScripts},
-            renderCliPage,
+            renderStaticPage,
         };
     }
 
@@ -201,7 +202,7 @@ export function createSharedClientRenderer(run: Run) {
             const resources = searchResources(search, state.lang);
             const template = await prepareHead();
             const head = readCliDocumentHead(template);
-            const {data, manifest, navigation, baseHref, pageConstructor, renderCliPage} =
+            const {data, manifest, navigation, baseHref, pageConstructor, renderStaticPage} =
                 await prepareArticle(entry, state, toc, outputPath, pdfPage, head);
 
             const features = pdfPage
@@ -223,7 +224,7 @@ export function createSharedClientRenderer(run: Run) {
                     ? await readPublishedMarkdownHref(run.output, run.fs, entry.path)
                     : undefined;
 
-            return renderCliPage({
+            return renderStaticPage({
                 nonce: template.getScriptNonce(),
                 staticContent: config.staticContent,
                 data: {
@@ -242,7 +243,7 @@ export function createSharedClientRenderer(run: Run) {
                     direction: head.direction,
                     features,
                     pdfPage,
-                    watchPath: config.watch ? template.path : undefined,
+                    watchUrl: config.watch ? watchUrl(template.path) : undefined,
                     navigation,
                     ...(pageConstructor && {pageConstructor}),
                     search,
@@ -265,7 +266,7 @@ export function createSharedClientRenderer(run: Run) {
             }
             const resources = searchResources(search, lang);
 
-            const {manifests, renderCliPage} = await (runtime ??= loadRuntime(run));
+            const {manifests, renderStaticPage} = await (runtime ??= loadRuntime(run));
             await getSearchHooks(run.search).Page.promise(template);
             const {contentSecurityPolicies, extraMeta, extraLinks, direction} = readCliDocumentHead(
                 template,
@@ -277,13 +278,13 @@ export function createSharedClientRenderer(run: Run) {
                 styles.push({rel: 'stylesheet', href: THEME_ASSETS_PATH});
             }
 
-            return renderCliPage({
+            return renderStaticPage({
                 nonce: template.getScriptNonce(),
                 document: {
                     lang,
                     direction,
                     baseHref: documentBaseHref(template.path, config.baseHref),
-                    watchPath: config.watch ? template.path : undefined,
+                    watchUrl: config.watch ? watchUrl(template.path) : undefined,
                     searchPage: true,
                     search,
                     contentSecurityPolicies,

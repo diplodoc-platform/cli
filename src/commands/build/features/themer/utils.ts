@@ -56,10 +56,10 @@ async function loadThemeConfig(run: Run): Promise<ThemeConfig> {
 }
 
 async function loadBaseCss(run: Run) {
-    const manifest: Record<string, {isEntry?: boolean; css?: string[]}> = JSON.parse(
+    const manifest: {css: string[]} = JSON.parse(
         await run.read(join(run.assetsPath, 'shared-client-manifest.json')),
     );
-    const appCssFile = Object.values(manifest).find((chunk) => chunk.isEntry)?.css?.[0];
+    const appCssFile = manifest.css[0];
 
     if (!appCssFile) {
         run.logger.error('Failed to find app CSS file for theme generation');

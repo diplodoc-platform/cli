@@ -31,8 +31,8 @@ import {findAgentPageTargets} from '../../page-audience-links';
 import {getLeadingMarkdown, transformLeadingMarkdown} from '../../leading-markdown';
 import {buildLlmsAlternate} from '../output-md/utils';
 
-import {getSharedClientRenderer} from './shared-client/render';
-import {renderAggregate} from './shared-client/render-aggregate';
+import {getClientAdapter} from './client-adapter/render';
+import {renderAggregate} from './client-adapter/render-aggregate';
 import {filterBundledExtensionAssets, getBaseMdItPlugins, getCustomMdItPlugins} from './utils';
 
 export class OutputHtml {
@@ -40,7 +40,7 @@ export class OutputHtml {
         getBuildHooks(program)
             .BeforeRun.for('html')
             .tap('Html', async (run) => {
-                const renderer = getSharedClientRenderer(run);
+                const renderer = getClientAdapter(run);
                 getEntryHooks(run.entry).Aggregate.tapPromise('Html', (...args) =>
                     renderAggregate(run, ...args),
                 );
@@ -273,7 +273,7 @@ export class OutputHtml {
                 if (run.exists(assetsPath)) {
                     await run.copy(assetsPath, join(run.output, '_assets'));
                 }
-                await getSharedClientRenderer(run).checkPublishedStyles();
+                await getClientAdapter(run).checkPublishedStyles();
             });
 
         // Generate redirects

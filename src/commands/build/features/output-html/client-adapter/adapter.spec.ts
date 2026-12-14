@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest';
+import {prepareStructuredPage} from '@diplodoc/client/static';
 
 import {
     type PreparedCliEntry,
@@ -6,8 +7,8 @@ import {
     assertSupportedResources,
     documentBaseHref,
     plainText,
+    watchUrl,
 } from './adapter';
-import {prepareStructuredPage} from './server';
 
 function entry(overrides: Partial<PreparedCliEntry> = {}): PreparedCliEntry {
     return {
@@ -295,4 +296,15 @@ it('resolves bare HTML fragment links against the published article while preser
             'href="ru/not%23es.html#one&amp;two" data-cli-fragment',
         ),
     );
+});
+
+describe('CLI watch preview', () => {
+    it('passes the original entry path as a single encoded EventSource parameter', () => {
+        const path = "ru/a & b's + 100% #1.md";
+        const url = new URL(watchUrl(path));
+
+        expect(url.origin).toBe('http://localhost:3000');
+        expect(url.pathname).toBe('/update');
+        expect([...url.searchParams]).toEqual([['page', path]]);
+    });
 });

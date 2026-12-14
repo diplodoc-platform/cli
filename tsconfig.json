@@ -1,15 +1,14 @@
 {
   "extends": "@diplodoc/infra/tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"],
-    "jsx": "react-jsx",
+    "lib": ["ES2022"],
     "target": "ES2019",
     "rootDir": ".",
     "outDir": "build",
     "module": "es2022",
     "moduleResolution": "bundler",
     "experimentalDecorators": false,
-    "types": ["node", "vite/client"],
+    "types": ["node"],
     "paths": {
       "~/*": ["./src/*"],
       "@diplodoc/cli/lib/*": ["./src/core/*"],
