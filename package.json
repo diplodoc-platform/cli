@@ -138,8 +138,8 @@
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.758.0",
     "@aws-sdk/lib-storage": "^3.758.0",
-    "@diplodoc/client": "6.0.0-rc.1",
-    "@diplodoc/components": "~6.1.0",
+    "@diplodoc/client": "6.0.0-rc.2",
+    "@diplodoc/components": "~6.2.0",
     "@diplodoc/infra": "2.5.0",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/mermaid-extension": "^3.0.1",
