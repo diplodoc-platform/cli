@@ -98,6 +98,7 @@ describe('static article integration', () => {
             indexName: 'docs',
         };
         client.supportsNavigation.mockReturnValue(true);
+        state.langs = ['ru', {lang: 'en', href: '/en/article'}];
         template.addScript(api, {position: 'state'});
         template.addScript('head.js', {position: 'leading'});
         template.addScript('init()', {inline: true, position: 'state'});
@@ -108,6 +109,7 @@ describe('static article integration', () => {
         expect(client.render).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 document: expect.objectContaining({
+                    langs: ['ru', {lang: 'en', href: '/en/article'}],
                     search: expect.objectContaining({worker: api}),
                     resources: {
                         styles: ['styles.css'],

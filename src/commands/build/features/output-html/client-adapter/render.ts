@@ -226,6 +226,7 @@ export function createClientAdapter(run: Run) {
                 },
                 document: {
                     lang: state.lang,
+                    langs: state.langs,
                     baseHref: documentBaseHref(outputPath, config.baseHref),
                     ...head,
                     features: readCliHostFeatures(state, toc, config.neuroExpert),
