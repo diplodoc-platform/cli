@@ -1,0 +1,819 @@
+{
+  "schema": 3,
+  "trainId": "0b24424104ca8ce8",
+  "toolSha": "b8374ce58a99dcf1603e6018cd887e81a81c0da3",
+  "packages": [
+    {
+      "repo": "algolia-extension",
+      "name": "@diplodoc/algolia-extension",
+      "sourceSha": "598457b64be3b84888a81a0856ca82cb219a8427",
+      "archiveSha256": "5eb7fd94757d9a18e43b1ffc74e7531becc301ac8575de6a74bb593bdd742fae",
+      "sourceLockSha256": "628a107b0e6450b138bf6c444135ff70cf1b217247311cf18f62d5eb3d9de32f",
+      "resolutions": [
+        {
+          "path": "node_modules/@diplodoc/search-extension",
+          "version": "3.1.5"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/he",
+          "version": "1.2.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/lunr",
+          "version": "2.3.9"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/lunr-languages",
+          "version": "1.14.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser",
+          "version": "6.1.13"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select",
+          "version": "5.2.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/nth-check",
+          "version": "2.1.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/css-select/node_modules/nth-check/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/search-extension/node_modules/node-html-parser/node_modules/he",
+          "version": "1.2.0"
+        },
+        {
+          "path": "node_modules/algoliasearch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting",
+          "version": "1.31.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/abtesting/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-abtesting/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-analytics/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-insights/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-personalization/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-query-suggestions/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/client-search/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion",
+          "version": "1.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/ingestion/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring",
+          "version": "1.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/monitoring/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/recommend/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/requester-browser-xhr",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/requester-browser-xhr/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/requester-fetch",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/requester-fetch/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/requester-node-http",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/algoliasearch/node_modules/@algolia/requester-node-http/node_modules/@algolia/client-common",
+          "version": "5.65.1"
+        },
+        {
+          "path": "node_modules/cheerio",
+          "version": "1.2.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select",
+          "version": "5.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/nth-check",
+          "version": "2.1.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/nth-check/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer",
+          "version": "0.2.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2",
+          "version": "10.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/entities",
+          "version": "7.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter",
+          "version": "7.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream",
+          "version": "7.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/undici",
+          "version": "7.30.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/whatwg-mimetype",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/lodash",
+          "version": "4.18.1"
+        },
+        {
+          "path": "node_modules/ts-dedent",
+          "version": "2.3.0"
+        }
+      ]
+    }
+  ],
+  "hostPeers": [],
+  "cliBaseLockSha256": "32d1cdf8a3e18b221d557e2b28423aae69382c2574c8d8d89d405ccb91278087",
+  "builds": [
+    {
+      "scope": "package-build",
+      "repo": "algolia-extension",
+      "sourceSha": "598457b64be3b84888a81a0856ca82cb219a8427",
+      "sourceLockSha256": "628a107b0e6450b138bf6c444135ff70cf1b217247311cf18f62d5eb3d9de32f",
+      "archiveSha256": "5eb7fd94757d9a18e43b1ffc74e7531becc301ac8575de6a74bb593bdd742fae",
+      "inputs": [],
+      "cohortInput": {
+        "name": "algoliasearch",
+        "version": "5.65.1"
+      }
+    }
+  ],
+  "integrations": [
+    {
+      "repo": "algolia-extension",
+      "name": "@diplodoc/algolia-extension",
+      "sourceSha": "598457b64be3b84888a81a0856ca82cb219a8427",
+      "scope": "generated-fixture",
+      "formats": [
+        "html",
+        "md"
+      ],
+      "checks": [
+        "markdown-preservation",
+        "algolia-provider",
+        "algolia-local-index",
+        "algolia-search-page"
+      ]
+    }
+  ],
+  "cliBaseSha": "512086e451c17c07a31dbae78588750d40060684"
+}
