@@ -17,7 +17,9 @@ export async function loadRuntime(run: Run): Promise<Runtime> {
     const manifest: StaticClient.StaticManifest = JSON.parse(source);
 
     return {
-        ...renderer.createStaticRenderer(manifest, '_bundle/new-client/'),
+        ...renderer.createStaticRenderer(manifest, '_bundle/new-client/', {
+            writeAsset: (path, content) => run.write(join(run.output, path), content),
+        }),
         prepareStructuredPage: renderer.prepareStructuredPage,
         isStandardNavigation: renderer.isStandardNavigation,
     };
