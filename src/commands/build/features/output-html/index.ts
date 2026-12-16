@@ -31,6 +31,7 @@ import {findAgentPageTargets} from '../../page-audience-links';
 import {getLeadingMarkdown, transformLeadingMarkdown} from '../../leading-markdown';
 import {buildLlmsAlternate} from '../output-md/utils';
 
+import {normalizeConstructorBlocks} from './client-adapter/leading-page';
 import {getClientAdapter} from './client-adapter/render';
 import {renderAggregate} from './client-adapter/render-aggregate';
 import {filterBundledExtensionAssets, getBaseMdItPlugins, getCustomMdItPlugins} from './utils';
@@ -68,6 +69,15 @@ export class OutputHtml {
                         }
 
                         item.id = uuid();
+
+                        // YAML labels such as 2025.01 are numbers, and entries can omit the name.
+                        if (!('path' in item) && typeof item.name !== 'string') {
+                            const {name, href} = item;
+                            item.name =
+                                typeof name === 'number' || typeof name === 'boolean'
+                                    ? String(name)
+                                    : (href ?? '');
+                        }
 
                         if (own<string, 'href'>(item, 'href') && !isExternalHref(item.href)) {
                             const fileExtension: string = extname(item.href);
@@ -179,6 +189,7 @@ export class OutputHtml {
                             return leading;
                         }
 
+                        leading = normalizeConstructorBlocks(leading);
                         const {path, lang, vars} = this;
                         const language = fallbackLang(lang);
 

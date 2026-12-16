@@ -1,4 +1,5 @@
 import type {StaticArticleSource} from '@diplodoc/client/static';
+import type {Heading} from '@diplodoc/transform/types';
 import type {EntryData} from '~/commands/build';
 import type {Toc} from '~/core/toc';
 import type {PageState} from '../../../services/entry/types';
@@ -7,6 +8,7 @@ import {posix} from 'node:path';
 import {sanitize} from '@diplodoc/transform/sanitize';
 
 import {getPublicMeta} from '~/core/meta';
+import {own} from '~/core/utils';
 
 import {projectStylesheetHref} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
@@ -96,6 +98,19 @@ export function documentBaseHref(outputPath: string, configuredBase?: string): s
     return directory === '.' ? './' : '../'.repeat(directory.split('/').length);
 }
 
+// Transform leaves an empty fragment for headings without an id. Keep their linked
+// descendants in reading order without creating a link to the top of the page.
+function linkedHeadings(headings: Heading[]): Heading[] {
+    return headings.flatMap((heading) => {
+        const items = heading.items && linkedHeadings(heading.items);
+        if (!/#./u.test(heading.href)) {
+            return items ?? [];
+        }
+
+        return items ? {...heading, items} : heading;
+    });
+}
+
 export function articleSource(
     state: PageState,
     entry: EntryData,
@@ -105,7 +120,8 @@ export function articleSource(
 ): StaticArticleSource {
     const {title, headings} = state.data;
     const {stage, noIndex, tags} = getPublicMeta(state.data.meta);
-    const {toc: showToc, gallery} = state.viewerInterface ?? {};
+    const {toc: requestedToc, gallery} = state.viewerInterface ?? {};
+    const showToc = own(toc, 'hidden') && toc.hidden === true ? false : requestedToc;
 
     return {
         path,
@@ -114,7 +130,7 @@ export function articleSource(
         headingHtml: entry.info.title ? sanitize(entry.info.title) : undefined,
         // A print preview includes title and ending pages absent from the generator state.
         html: entry.type === 'md' ? entry.content.toString() : '',
-        headings,
+        headings: headings && linkedHeadings(headings),
         toc: toc.items,
         showToc: typeof showToc === 'boolean' ? showToc : undefined,
         galleryEnabled: typeof gallery === 'boolean' ? gallery : undefined,

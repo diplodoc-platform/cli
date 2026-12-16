@@ -1,8 +1,11 @@
+import type {EntryData} from '~/commands/build';
+
 import * as fs from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 
+import {articleStyles} from './adapter';
 import {readLocalSearchHref} from './local-search';
 import {readPublishedMarkdownHref} from './markdown-companion';
 import {assertProjectStyleFiles, projectStylesheetHref, readProjectStyles} from './project-styles';
@@ -26,6 +29,7 @@ describe('project files exposed by the static client', () => {
         await fs.writeFile(join(sibling, 'private.css'), '');
         await fs.writeFile(join(sibling, 'private.md'), '# Private');
         await fs.symlink(sibling, join(root, 'linked'), 'junction');
+        await fs.symlink(join(workspace, 'missing'), join(root, 'dangling'), 'junction');
     });
 
     afterAll(async () => {
@@ -37,9 +41,7 @@ describe('project files exposed by the static client', () => {
         expect(styles).toEqual([]);
 
         const output = resolve(workspace, 'not-built');
-        await expect(
-            assertProjectStyleFiles(styles, output, fs, 'output'),
-        ).resolves.toBeUndefined();
+        await expect(assertProjectStyleFiles(styles, output, fs, 'output')).resolves.toEqual([]);
     });
 
     it('keeps the first occurrence of project styles and encodes each URL segment once', async () => {
@@ -51,10 +53,50 @@ describe('project files exposed by the static client', () => {
         await assertProjectStyleFiles([path], root, fs, 'output');
     });
 
+    it('keeps host styles in their original order without looking up origin URLs on disk', async () => {
+        const style = [
+            '/maps-api/public/custom%20style.css',
+            'docs/project 100%.css',
+            '_assets/custom.css',
+        ];
+        const entry = {info: {meta: {}}, meta: {style}} as EntryData;
+        const styles = readProjectStyles(style);
+        expect(styles).toEqual(['docs/project 100%.css', '_assets/custom.css']);
+        expect(articleStyles(entry, styles, true)).toEqual([
+            '/maps-api/public/custom%20style.css',
+            'docs/project%20100%25.css',
+            '_assets/custom.css',
+        ]);
+
+        const files = await assertProjectStyleFiles(styles, root, fs, 'input');
+        expect(files).toEqual(['docs/project 100%.css']);
+        await assertProjectStyleFiles(styles, root, fs, 'output', files);
+        await expect(
+            assertProjectStyleFiles(styles, resolve(workspace, 'site-other'), fs, 'output', files),
+        ).rejects.toThrow('project stylesheet unavailable in output (docs/project 100%.css)');
+    });
+
+    it.each(['dir.css', 'linked/private.css', 'linked/missing.css', 'dangling/custom.css'])(
+        'rejects invalid files even when CSS may be hosted separately (%s)',
+        async (path) => {
+            await expect(assertProjectStyleFiles([path], root, fs, 'input')).rejects.toThrow(
+                UnsupportedPageError,
+            );
+            await expect(assertProjectStyleFiles([path], root, fs, 'output', [])).rejects.toThrow(
+                UnsupportedPageError,
+            );
+        },
+    );
+
     it.each([
         '../x.css',
         './x.css',
-        '/x.css',
+        '//example.org/x.css',
+        '/_bundle/x.css',
+        '/../x.css',
+        '/a/%2e%2E/x.css',
+        '/a%2fb.css',
+        '/\t/host.css',
         'a//x.css',
         'a\\x.css',
         '_bundle/x.css',

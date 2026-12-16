@@ -73,9 +73,9 @@ export function createClientAdapter(run: Run) {
             styles,
             config.allowCustomResources,
         );
-        await assertProjectStyleFiles(styles, run.originalInput, run.fs, 'input');
+        const files = await assertProjectStyleFiles(styles, run.originalInput, run.fs, 'input');
 
-        return styles;
+        return {styles, files};
     }
 
     function markdownCompanion(entry: EntryData, state: PageState) {
@@ -185,7 +185,7 @@ export function createClientAdapter(run: Run) {
 
             const template = await prepareHead();
             const {articleMetadata, ...head} = readCliDocumentHead(template);
-            const projectStyles = await (projectStylePaths ??= loadProjectStyles());
+            const {styles: projectStyles} = await (projectStylePaths ??= loadProjectStyles());
 
             assertSupportedResources(
                 entry.meta,
@@ -272,8 +272,8 @@ export function createClientAdapter(run: Run) {
         },
 
         async checkPublishedStyles() {
-            const styles = await (projectStylePaths ??= loadProjectStyles());
-            await assertProjectStyleFiles(styles, run.output, run.fs, 'output');
+            const {styles, files} = await (projectStylePaths ??= loadProjectStyles());
+            await assertProjectStyleFiles(styles, run.output, run.fs, 'output', files);
         },
     };
 }
