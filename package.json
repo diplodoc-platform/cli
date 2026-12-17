@@ -138,7 +138,7 @@
     "@diplodoc/infra": "2.5.0",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/mermaid-extension": "^3.0.1",
-    "@diplodoc/openapi-extension": "^7.2.0",
+    "@diplodoc/openapi-extension": "^7.3.1",
     "@diplodoc/page-constructor-extension": "^1.0.0",
     "@diplodoc/search-extension": "^3.1.5",
     "@diplodoc/yfmlint": "^2.0.0",
