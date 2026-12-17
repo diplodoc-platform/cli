@@ -93,9 +93,8 @@ An extension can supply the final public `state.data.vcsUrl` and
 `state.data.vcsType` (`github` or `arcanum`) in the entry `State` hook on the
 HTML pass. The CLI never constructs an edit URL from a repository path.
 `--no-vcs-path`, a preview stage or `editable: false` on the article or TOC
-suppresses the link. Client 6.0.0-rc.7 ignores the optional `author`,
-`contributors` and `editHref` fields. Display requires a static renderer that
-supports these fields. The adapter also passes the TOC title and any explicit
+suppresses the link. Client renders the optional `author`, `contributors` and
+`editHref` fields. The adapter also passes the TOC title and any explicit
 `state.data.breadcrumbs` trail (two or more `{name, url?}` items) to the renderer.
 Nesting in `toc.yaml` does not create a trail automatically.
 

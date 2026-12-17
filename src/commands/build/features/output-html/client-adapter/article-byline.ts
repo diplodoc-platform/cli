@@ -1,3 +1,4 @@
+import type {StaticArticleSource} from '@diplodoc/client/static';
 import type {Meta} from '~/core/meta';
 import type {Toc} from '~/core/toc';
 import type {Contributor, VcsServiceConfig} from '~/core/vcs';
@@ -6,14 +7,11 @@ import type {PageState} from '../../../services/entry/types';
 import {Stage} from '~/constants';
 import {own} from '~/core/utils';
 
-type PublicPerson = Partial<Pick<Contributor, 'name' | 'login' | 'url' | 'avatar'>>;
+type PublicPerson = NonNullable<StaticArticleSource['author']>;
 export type BylineConfig = Pick<VcsServiceConfig, 'authors' | 'contributors' | 'vcsPath'>;
 
-// These optional source fields are absent from Client rc.7's declarations.
-export type ArticleByline = {
-    author?: PublicPerson;
-    contributors?: PublicPerson[];
-    editHref?: string;
+type ArticleByline = {
+    -readonly [K in 'author' | 'contributors' | 'editHref']?: StaticArticleSource[K];
 };
 
 function publicHref(value: unknown) {

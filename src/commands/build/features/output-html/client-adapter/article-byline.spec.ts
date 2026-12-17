@@ -182,9 +182,18 @@ Body`;
             expect(html).not.toMatch(/private-|vcsPath|sourcePath|vcsUrl|vcsType/);
             const document = parse(html);
             expect(document.querySelector('article')?.text).toContain('Body');
+            expect(document.querySelector('a[href="https://example.org/alice"]')?.text).toContain(
+                'Alice',
+            );
+            expect(document.querySelector('a[href="/bob"]')?.text).toContain('bob');
+            expect(document.querySelector(`a[href="${editHref}"]`)).not.toBeNull();
             const state = document.querySelector('#diplodoc-app-state');
             expect(state).not.toBeNull();
-            expect(state?.text).not.toMatch(/Alice|bob|edit\/guide/);
+            expect(state?.text).not.toMatch(/Alice|bob|alice\.png/);
+            expect(JSON.parse(state?.text ?? '{}')['cli.document']).toMatchObject({
+                editHref,
+                tocTitle: 'Book',
+            });
         } finally {
             source.mockRestore();
         }

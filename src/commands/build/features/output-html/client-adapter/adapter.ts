@@ -3,7 +3,7 @@ import type {Heading} from '@diplodoc/transform/types';
 import type {EntryData} from '~/commands/build';
 import type {Toc} from '~/core/toc';
 import type {PageState} from '../../../services/entry/types';
-import type {ArticleByline, BylineConfig} from './article-byline';
+import type {BylineConfig} from './article-byline';
 
 import {posix} from 'node:path';
 import {sanitize} from '@diplodoc/transform/sanitize';
@@ -113,7 +113,7 @@ function linkedHeadings(headings: Heading[]): Heading[] {
     });
 }
 
-type Breadcrumb = {name: string; url?: string};
+type Breadcrumb = NonNullable<StaticArticleSource['breadcrumbs']>[number];
 
 // Only an explicit trail from a publisher belongs here. A nested TOC alone
 // did not enable article breadcrumbs in v5.
@@ -137,7 +137,7 @@ export function articleSource(
     path: string,
     metadata: StaticArticleSource['metadata'],
     bylineConfig?: BylineConfig,
-): StaticArticleSource & ArticleByline & {tocTitle?: string; breadcrumbs?: Breadcrumb[]} {
+): StaticArticleSource {
     const {title, headings} = state.data;
     const {stage, noIndex, tags} = getPublicMeta(state.data.meta);
     const {toc: requestedToc, gallery} = state.viewerInterface ?? {};
