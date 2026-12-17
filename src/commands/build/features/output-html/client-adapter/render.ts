@@ -215,12 +215,14 @@ export function createClientAdapter(run: Run) {
                 worker: state.search?.provider === 'algolia' ? state.search.api : undefined,
             });
 
+            const bylineConfig = singlePage || pdfPage ? undefined : config;
+
             return client.render({
                 nonce: template.getScriptNonce(),
                 staticContent: config.staticContent,
                 singlePage,
                 source: {
-                    ...articleSource(state, entry, toc, path, articleMetadata),
+                    ...articleSource(state, entry, toc, path, articleMetadata, bylineConfig),
                     structuredPage,
                     markdownHref,
                 },

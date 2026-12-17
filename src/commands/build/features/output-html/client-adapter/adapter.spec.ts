@@ -23,6 +23,7 @@ function makeSource(
     title: string,
     viewerInterface: Hash = {},
     html = '<p>Already transformed.</p>',
+    breadcrumbs?: unknown,
 ) {
     const data = {
         leading: false,
@@ -48,7 +49,7 @@ function makeSource(
         langs: ['ru'],
         router: {base: '../', depth: 1, pathname: path},
         analytics: {},
-        data,
+        data: {...data, breadcrumbs},
         viewerInterface,
     };
 
@@ -70,6 +71,20 @@ describe('CLI publication input', () => {
         expect(source.toc).toBe(toc.items);
         expect(source.headings).toEqual([{title: 'Section', href: '#section', level: 2}]);
         expect(JSON.stringify(source)).not.toMatch(/_system|private-role|restricted-access/);
+    });
+
+    it('uses only explicit publisher breadcrumbs and drops unrelated fields', () => {
+        const source = (trail?: unknown) => makeSource('Child', {}, undefined, trail);
+        expect(source().breadcrumbs).toBeUndefined();
+        expect(source([{name: 'Here'}]).breadcrumbs).toBeUndefined();
+        expect(source([null, {name: 'Here'}]).breadcrumbs).toBeUndefined();
+        expect(
+            source([
+                {name: 'Docs', url: 'en/index.html', internal: 'private'},
+                {name: 'Section', url: 'data:text/plain,unsafe'},
+                {name: 'Child'},
+            ]).breadcrumbs,
+        ).toEqual([{name: 'Docs', url: 'en/index.html'}, {name: 'Section'}, {name: 'Child'}]);
     });
 
     it('passes the complete print preview even when generator state contains just the body', () => {

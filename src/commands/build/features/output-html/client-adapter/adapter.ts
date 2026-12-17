@@ -3,6 +3,7 @@ import type {Heading} from '@diplodoc/transform/types';
 import type {EntryData} from '~/commands/build';
 import type {Toc} from '~/core/toc';
 import type {PageState} from '../../../services/entry/types';
+import type {ArticleByline, BylineConfig} from './article-byline';
 
 import {posix} from 'node:path';
 import {sanitize} from '@diplodoc/transform/sanitize';
@@ -10,6 +11,7 @@ import {sanitize} from '@diplodoc/transform/sanitize';
 import {getPublicMeta} from '~/core/meta';
 import {own} from '~/core/utils';
 
+import {readArticleByline} from './article-byline';
 import {projectStylesheetHref} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
 
@@ -111,13 +113,31 @@ function linkedHeadings(headings: Heading[]): Heading[] {
     });
 }
 
+type Breadcrumb = {name: string; url?: string};
+
+// Only an explicit trail from a publisher belongs here. A nested TOC alone
+// did not enable article breadcrumbs in v5.
+function articleBreadcrumbs(value: unknown): Breadcrumb[] | undefined {
+    if (!Array.isArray(value) || value.length < 2) return undefined;
+
+    const trail: Breadcrumb[] = [];
+    for (const item of value) {
+        if (typeof item?.name !== 'string' || !item.name.trim()) return undefined;
+        const {name, url} = item;
+        trail.push(typeof url === 'string' && isResourceUrl(url) ? {name, url} : {name});
+    }
+
+    return trail;
+}
+
 export function articleSource(
     state: PageState,
     entry: EntryData,
     toc: Toc,
     path: string,
     metadata: StaticArticleSource['metadata'],
-): StaticArticleSource {
+    bylineConfig?: BylineConfig,
+): StaticArticleSource & ArticleByline & {tocTitle?: string; breadcrumbs?: Breadcrumb[]} {
     const {title, headings} = state.data;
     const {stage, noIndex, tags} = getPublicMeta(state.data.meta);
     const {toc: requestedToc, gallery} = state.viewerInterface ?? {};
@@ -132,9 +152,12 @@ export function articleSource(
         html: entry.type === 'md' ? entry.content.toString() : '',
         headings: headings && linkedHeadings(headings),
         toc: toc.items,
+        tocTitle: typeof toc.title === 'string' ? toc.title : undefined,
+        breadcrumbs: state.data.leading ? undefined : articleBreadcrumbs(state.data.breadcrumbs),
         showToc: typeof showToc === 'boolean' ? showToc : undefined,
         galleryEnabled: typeof gallery === 'boolean' ? gallery : undefined,
         stage: typeof stage === 'string' ? stage : undefined,
+        ...(bylineConfig && readArticleByline(state, toc, bylineConfig)),
         metadata: {...metadata, noIndex: noIndex === true, tags},
     };
 }

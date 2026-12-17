@@ -24,6 +24,12 @@ const excludedMetaFields = [
     'updatedAt',
     'sourcePath',
     'vcsPath',
+    'vcs',
+    'vcsToken',
+    'vcsUrl',
+    'vcsType',
+    'editHref',
+    '__system',
     'noIndex',
     'canonical',
     'alternate',
@@ -32,8 +38,9 @@ const excludedMetaFields = [
 
 function isPublicMeta(record: {name?: string; property?: string}) {
     return (
-        (record.name && !excludedMetaFields.includes(record.name)) ||
-        (record.property && !excludedMetaFields.includes(record.property))
+        (record.name || record.property) &&
+        !(record.name && excludedMetaFields.includes(record.name)) &&
+        !(record.property && excludedMetaFields.includes(record.property))
     );
 }
 

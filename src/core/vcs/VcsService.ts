@@ -10,11 +10,18 @@ import {all, bounded, memoize, normalizePath} from '~/core/utils';
 import {getHooks, withHooks} from './hooks';
 import {DefaultVcsConnector} from './connector';
 
+type CreditOptions = {
+    enabled: boolean;
+    ignore: string[];
+    /** Keep credits already supplied by Markdown when collection was not requested. */
+    usePrepared?: boolean;
+};
+
 export type VcsServiceConfig = {
     vcsPath: {enabled: boolean};
     mtimes: {enabled: boolean; timeoutSeconds?: number};
-    authors: {enabled: boolean; ignore: string[]};
-    contributors: {enabled: boolean; ignore: string[]};
+    authors: CreditOptions;
+    contributors: CreditOptions;
     vcs: {
         enabled: boolean;
     } & Hash;
@@ -91,10 +98,18 @@ export class VcsService implements VcsConnector {
         ]);
 
         result.vcsPath = vcsPath || undefined;
-        if (!(this.connector instanceof DefaultVcsConnector)) {
+        const hasHistory = !(this.connector instanceof DefaultVcsConnector);
+        if (hasHistory && !this.config.authors.usePrepared) {
             result.author = author || undefined;
         }
-        result.contributors = contributors.length ? contributors : undefined;
+        // A second build can read contributors from Markdown produced with a VCS
+        // connector. The default connector has no history to replace them with.
+        if (
+            !this.config.contributors.usePrepared &&
+            (hasHistory || !this.config.contributors.enabled)
+        ) {
+            result.contributors = contributors.length ? contributors : undefined;
+        }
         result.updatedAt = updatedAt || undefined;
 
         Object.assign(result, await this.getResources(file, result));
