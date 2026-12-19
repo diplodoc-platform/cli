@@ -205,6 +205,23 @@ export function joinPdfPageResults(
         .join('');
 }
 
+/** The JSON generator resolves images from pdf/, the browser from the publication base. */
+export function pdfPreviewHtml(start: string, articles: string, end: string): string {
+    const html = start + articles + (end ? `<div class="pdf-ending-pages">${end}</div>` : '');
+    if (!/<img\b/i.test(html)) {
+        return html;
+    }
+
+    const root = parse(html);
+    for (const image of elements(root, 'img')) {
+        const src = image.getAttribute('src');
+        if (src?.startsWith('../')) {
+            image.setAttribute('src', src.slice(3));
+        }
+    }
+    return root.toString();
+}
+
 function checkItems(
     toc: Toc,
     entryPath: string,

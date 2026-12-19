@@ -11,10 +11,8 @@ import chroma from 'chroma-js';
 import {generateCodeHighlightCss} from './code-highlight';
 import {
     ALL_COLORS,
-    APP_CSS_PREFIX,
     BASE_BRAND,
     DC_COLORS,
-    RTL_CSS_SUFFIX,
     THEME_CONFIG_FILENAME,
     THEME_VARIANTS,
     UTILITY_COLORS,
@@ -58,16 +56,17 @@ async function loadThemeConfig(run: Run): Promise<ThemeConfig> {
 }
 
 async function loadBaseCss(run: Run) {
-    const appCssFile = run.manifest.app.css.find(
-        (file: string) => file.startsWith(APP_CSS_PREFIX) && !file.includes(RTL_CSS_SUFFIX),
+    const manifest: {css: string[]} = JSON.parse(
+        await run.read(join(run.assetsPath, 'shared-client-manifest.json')),
     );
+    const appCssFile = manifest.css[0];
 
     if (!appCssFile) {
         run.logger.error('Failed to find app CSS file for theme generation');
         return null;
     }
 
-    const cssPath = join(run.assetsPath, appCssFile);
+    const cssPath = join(run.assetsPath, 'new-client', appCssFile);
     const baseCss = await run.read(cssPath);
 
     return parseCSS(baseCss);

@@ -1,12 +1,9 @@
-import type {ConfigData, PreloadParams} from '@diplodoc/client/ssr';
 import type {Build, EntryData, OpenapiCompanionEntry, PageData, Run} from '~/commands/build';
 import type {Toc, TocItem} from '~/core/toc';
-import type {LeadingPage} from '~/core/leading';
 
 import {basename, dirname, extname, join} from 'node:path';
 import {v4 as uuid} from 'uuid';
 import pmap from 'p-map';
-import {preprocess} from '@diplodoc/client/ssr';
 import {isFileExists} from '@diplodoc/transform/utils/fs';
 
 import {Template} from '~/core/template';
@@ -31,20 +28,24 @@ import {getHooks as getRedirectsHooks} from '../../services/redirects';
 import {getHooks as getEntryHooks} from '../../services/entry';
 import {getHooks as getSearchHooks} from '../../services/search';
 import {findAgentPageTargets} from '../../page-audience-links';
-import {getLeadingMarkdown} from '../../leading-markdown';
+import {getLeadingMarkdown, transformLeadingMarkdown} from '../../leading-markdown';
 import {buildLlmsAlternate} from '../output-md/utils';
 
+import {normalizeConstructorBlocks} from './client-adapter/leading-page';
+import {getClientAdapter} from './client-adapter/render';
+import {renderAggregate} from './client-adapter/render-aggregate';
 import {filterBundledExtensionAssets, getBaseMdItPlugins, getCustomMdItPlugins} from './utils';
-
-const tocJS = (path: NormalizedPath) => setExt(path, '.js');
-
-const __Entry__ = Symbol('isEntry');
 
 export class OutputHtml {
     apply(program: Build) {
         getBuildHooks(program)
             .BeforeRun.for('html')
             .tap('Html', async (run) => {
+                const renderer = getClientAdapter(run);
+                getEntryHooks(run.entry).Aggregate.tapPromise('Html', (...args) =>
+                    renderAggregate(run, ...args),
+                );
+
                 const setBaseHref = (template: Template) => {
                     template.setBaseHref(run.config.baseHref);
                 };
@@ -52,6 +53,7 @@ export class OutputHtml {
                 getEntryHooks(run.entry).Page.tap('Html.BaseHref', setBaseHref);
                 getRedirectsHooks(run.redirects).Page.tap('Html.BaseHref', setBaseHref);
                 getSearchHooks(run.search).Page.tap('Html.BaseHref', setBaseHref);
+                getSearchHooks(run.search).Render.tapPromise('Html', renderer.renderSearch);
 
                 getTocHooks(run.toc).Dump.tapPromise('Html', async (vfile) => {
                     if (vfile.data.visibility === 'agent') {
@@ -67,6 +69,15 @@ export class OutputHtml {
                         }
 
                         item.id = uuid();
+
+                        // YAML labels such as 2025.01 are numbers, and entries can omit the name.
+                        if (!('path' in item) && typeof item.name !== 'string') {
+                            const {name, href} = item;
+                            item.name =
+                                typeof name === 'number' || typeof name === 'boolean'
+                                    ? String(name)
+                                    : (href ?? '');
+                        }
 
                         if (own<string, 'href'>(item, 'href') && !isExternalHref(item.href)) {
                             const fileExtension: string = extname(item.href);
@@ -125,17 +136,6 @@ export class OutputHtml {
                     },
                 );
 
-                // Add link to dumped toc.js to html template
-                getEntryHooks(run.entry).Page.tap('Html', (template) => {
-                    if (!template.is(__Entry__)) {
-                        return;
-                    }
-
-                    const toc = run.toc.for(template.path);
-
-                    template.addScript(tocJS(toc.path), {position: 'state'});
-                });
-
                 // Transform any entry to final html page
                 getEntryHooks(run.entry).Dump.tapPromise('Html', async (vfile) => {
                     const sourceToc = run.toc.for(vfile.path);
@@ -147,15 +147,23 @@ export class OutputHtml {
                         !state.data.meta.title && !state.data.title
                             ? getTocItemName(sourceToc, vfile.path)
                             : undefined;
-                    const template = new Template(vfile.path, state.lang, [__Entry__]);
+                    const template = new Template(vfile.path, state.lang);
                     template.setCspDisabled(Boolean(run.config.disableCsp));
 
-                    const html = injectOpenapiCompanionComment(
-                        run,
-                        vfile.path,
-                        await run.entry.page(template, state, toc.data, tocItemName),
+                    const outputPath = setExt(vfile.path, '.html');
+                    const sharedHtml = await renderer.render(
+                        vfile.data,
+                        state,
+                        toc.data,
+                        outputPath,
+                        async () => {
+                            run.entry.prepareHead(template, state, toc.data, tocItemName);
+                            await getEntryHooks(run.entry).Page.promise(template);
+                            return template;
+                        },
                     );
-                    vfile.path = setExt(vfile.path, '.html');
+                    const html = injectOpenapiCompanionComment(run, vfile.path, sharedHtml);
+                    vfile.path = outputPath;
                     vfile.format(() => html);
                     Object.assign(vfile.info, data);
                 });
@@ -181,10 +189,11 @@ export class OutputHtml {
                             return leading;
                         }
 
+                        leading = normalizeConstructorBlocks(leading);
                         const {path, lang, vars} = this;
-                        const options = {lang: fallbackLang(lang)} as PreloadParams;
+                        const language = fallbackLang(lang);
 
-                        const keys = getLeadingMarkdown(leading, options);
+                        const keys = getLeadingMarkdown(leading, language);
                         if (!keys.length) {
                             return leading;
                         }
@@ -207,7 +216,7 @@ export class OutputHtml {
                         const compose = (_lang: string, string: string) =>
                             values[string][0] as string;
 
-                        return preprocess(leading as ConfigData, options, compose) as LeadingPage;
+                        return transformLeadingMarkdown(leading, language, compose);
                     });
                 });
 
@@ -268,12 +277,14 @@ export class OutputHtml {
                     'search-extension/**',
                     'external-search/**',
                     'highlight-styles/**',
+                    'shared-client-manifest.json',
                 ]);
 
                 const assetsPath = join(run.input, '_assets');
                 if (run.exists(assetsPath)) {
                     await run.copy(assetsPath, join(run.output, '_assets'));
                 }
+                await getClientAdapter(run).checkPublishedStyles();
             });
 
         // Generate redirects

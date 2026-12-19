@@ -98,6 +98,25 @@ describe('VcsService', () => {
 
     describe('metadata() method', () => {
         it.each([
+            {history: false, enabled: true, preserve: true},
+            {history: false, enabled: false, preserve: false},
+            {history: true, enabled: true, preserve: false},
+        ])(
+            'merges prepared contributors with history=$history and enabled=$enabled',
+            async ({history, enabled, preserve}) => {
+                const prepared = {contributors: [mockContributor]};
+                vi.mocked(mockMetaService.get).mockReturnValue(prepared);
+                vcsService.config.mtimes.enabled = false;
+                vcsService.config.contributors.enabled = enabled;
+                if (history) vcsService['connector'] = new MockVcsConnector();
+
+                const metadata = await vcsService.metadata(asRelativePath('article.md'));
+                const merged = {...prepared, ...metadata};
+                expect(merged.contributors).toEqual(preserve ? prepared.contributors : undefined);
+            },
+        );
+
+        it.each([
             ['2026-11-12', true],
             ['2026-11-12', false],
             ['2026-11-12T12:00:00+03:00', true],

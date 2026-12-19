@@ -1,5 +1,7 @@
 blocks:
-  - type: card-with-image
-    title: Card title
-    description: |
-      Description with [external link](https://yaml.example.com) inside.
+  - type: card-layout-block
+    children:
+      - type: basic-card
+        title: Card title
+        text: |
+          Description with [external link](https://yaml.example.com) inside.

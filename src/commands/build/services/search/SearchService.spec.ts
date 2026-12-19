@@ -1,38 +1,37 @@
-import type {Run} from '~/commands/build';
-
-import {join} from 'node:path';
-import {describe, expect, it} from 'vitest';
+import {win32} from 'node:path';
+import {describe, expect, it, vi} from 'vitest';
 
 import {resolvePageResources} from '../../../../../tests/fixtures/html';
+import {setupRun} from '../../__tests__';
+import {getClientAdapter} from '../../features/output-html/client-adapter/render';
 
-import {SearchService} from './SearchService';
 import {getHooks} from './hooks';
 
 async function renderPage(lang: string, baseHref?: string, withResources = true) {
-    const service = new SearchService({
-        config: {
-            outputFormat: 'html',
-            search: {enabled: true, provider: 'local'},
-            interface: {'favicon-src': '_assets/favicon.ico'},
-        },
-        output: '/output',
-        manifest: {
-            search: {
-                css: ['search.css', 'search.rtl.css'],
-                js: ['vendor.js', 'search.js'],
-            },
-        },
-        exists: () => true,
-    } as unknown as Run);
+    const provider = withResources ? 'local' : 'external';
+    const run = setupRun({
+        outputFormat: 'html',
+        search: {enabled: true, provider},
+        interface: {'favicon-src': '_assets/favicon.ico'},
+        baseHref,
+    });
+    vi.mocked(run.exists).mockReturnValue(true);
+    const service = run.search;
+    getHooks(service).Render.tapPromise('Html', getClientAdapter(run).renderSearch);
 
     getHooks(service)
-        .Provider.for('local')
+        .Provider.for(provider)
         .tap('Test', () => ({
             add: async () => {},
             release: async () => {},
-            config: () => ({enabled: true}),
+            config: () => ({
+                provider,
+                link: `_search/${lang}/index.html`,
+                api: withResources ? '_search/api.js' : '_search/external-api.js',
+                endpoint: 'https://example.com/search',
+            }),
             ...(withResources && {
-                resourcesLink: (locale: string) => join('_search', locale, 'resources.js'),
+                resourcesLink: (locale: string) => win32.join('_search', locale, 'resources.js'),
             }),
         }));
     getHooks(service).Page.tap('Test.BaseHref', (template) => {
@@ -61,16 +60,19 @@ describe('SearchService page resources', () => {
             const pageUrl = new URL(`_search/${lang}/index.html`, root);
             const {scripts, links} = resolvePageResources(html, pageUrl);
 
+            expect(html).toContain(`src="_search/${lang}/resources.js"`);
             expect(scripts.map((url) => url.href)).toEqual([
                 new URL(`_search/${lang}/resources.js`, root).href,
-                new URL('_bundle/vendor.js', root).href,
-                new URL('_bundle/search.js', root).href,
+                new URL('_bundle/new-client/shared-client-browser.js', root).href,
             ]);
-            expect(links.map((url) => url.href)).toEqual([
-                new URL('_assets/favicon.ico', root).href,
-                new URL(`_bundle/search${lang === 'ar' ? '.rtl' : ''}.css`, root).href,
-                new URL('_assets/style/theme.css', root).href,
-            ]);
+            expect(html).toContain(`dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`);
+            expect(links.map((url) => url.href).sort()).toEqual(
+                [
+                    new URL('_assets/favicon.ico', root).href,
+                    new URL('_bundle/new-client/shared-client-main.css', root).href,
+                    new URL('_assets/style/theme.css', root).href,
+                ].sort(),
+            );
         });
     }
 
@@ -80,8 +82,7 @@ describe('SearchService page resources', () => {
         const {scripts} = resolvePageResources(html, pageUrl);
 
         expect(scripts.map((url) => url.href)).toEqual([
-            'https://example.com/help/docs/_bundle/vendor.js',
-            'https://example.com/help/docs/_bundle/search.js',
+            'https://example.com/help/docs/_bundle/new-client/shared-client-browser.js',
         ]);
     });
 });

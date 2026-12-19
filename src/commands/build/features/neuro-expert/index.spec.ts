@@ -1,5 +1,7 @@
 import type {NeuroExpertConfig} from './index';
 
+import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 import {describe, expect, it, vi} from 'vitest';
 
 import {getNeuroExpertCsp, getNeuroExpertScript, resolveByLang} from './utils';
@@ -37,16 +39,24 @@ function createNeuroExpertConfig(overrides: Partial<NeuroExpertConfig['neuroExpe
 
 describe('NeuroExpert utils', () => {
     describe('getNeuroExpertCsp', () => {
+        const script = getNeuroExpertScript('project', {type: 'widget'});
+        const digest = createHash('sha256').update(script).digest('base64');
+
+        function rules(policy: Hash<string[]> = {}) {
+            return getNeuroExpertCsp(script, {getCspSources: (name) => policy[name]});
+        }
+
         it('should return correct CSP rules', () => {
-            const csp = getNeuroExpertCsp();
+            const csp = rules();
 
             expect(csp).toHaveLength(4);
             expect(csp).toEqual([
                 {
-                    'script-src': ['https://yastatic.net'],
+                    'script-src': ["'self'", 'https://yastatic.net', `'sha256-${digest}'`],
                 },
                 {
                     'connect-src': [
+                        "'self'",
                         'https://browserweb.s3.mdst.yandex.net',
                         'https://expert.yandex.ru',
                     ],
@@ -55,13 +65,39 @@ describe('NeuroExpert utils', () => {
                     'frame-src': ['https://expert.yandex.ru'],
                 },
                 {
-                    'font-src': ['https://yastatic.net'],
+                    'font-src': ["'self'", 'https://yastatic.net', 'data:'],
                 },
             ]);
         });
 
+        it('authorizes only the generated script for the current page', () => {
+            const search = getNeuroExpertScript('project', {type: 'search'});
+            const csp = getNeuroExpertCsp(search, {getCspSources: () => undefined});
+            const sources = csp.find((rule) => rule['script-src'])?.['script-src'];
+
+            expect(sources).toContain(
+                `'sha256-${createHash('sha256').update(search).digest('base64')}'`,
+            );
+            expect(sources).not.toContain(`'sha256-${digest}'`);
+            expect(sources).not.toContain("'unsafe-inline'");
+        });
+
+        it('respects host nonces and explicit restrictions without adding a hash or self', () => {
+            const csp = rules({
+                'script-src': ["'nonce-example'"],
+                'connect-src': ["'none'"],
+                'font-src': ['https://fonts.example'],
+                'child-src': ["'none'"],
+            });
+            expect(csp).toEqual([
+                {'script-src': ['https://yastatic.net']},
+                {'font-src': ['https://yastatic.net']},
+            ]);
+            expect(rules({'default-src': ["'none'"]})).toEqual([]);
+        });
+
         it('should include script-src for yastatic.net', () => {
-            const csp = getNeuroExpertCsp();
+            const csp = rules();
             const scriptSrc = csp.find((rule) => rule['script-src']);
 
             expect(scriptSrc).toBeDefined();
@@ -69,7 +105,7 @@ describe('NeuroExpert utils', () => {
         });
 
         it('should include connect-src for s3.mdst.yandex.net', () => {
-            const csp = getNeuroExpertCsp();
+            const csp = rules();
             const connectSrc = csp.find((rule) => rule['connect-src']);
 
             expect(connectSrc).toBeDefined();
@@ -77,7 +113,7 @@ describe('NeuroExpert utils', () => {
         });
 
         it('should include frame-src for expert.yandex.ru', () => {
-            const csp = getNeuroExpertCsp();
+            const csp = rules();
             const frameSrc = csp.find((rule) => rule['frame-src']);
 
             expect(frameSrc).toBeDefined();
@@ -85,7 +121,7 @@ describe('NeuroExpert utils', () => {
         });
 
         it('should include font-src for yastatic.net', () => {
-            const csp = getNeuroExpertCsp();
+            const csp = rules();
             const fontSrc = csp.find((rule) => rule['font-src']);
 
             expect(fontSrc).toBeDefined();
@@ -94,6 +130,58 @@ describe('NeuroExpert utils', () => {
     });
 
     describe('getNeuroExpertScript', () => {
+        it.each(['widget', 'search'] as const)(
+            'starts %s once after hydration and preserves quoted values',
+            (type) => {
+                const projectId = 'docs"demo';
+                const parentId = 'widget"label';
+                const customLabel = 'Ask </script> about "docs"';
+                const script = getNeuroExpertScript(projectId, {type, parentId}, customLabel);
+                const nodes: {tag: string; src?: string; onload?: () => void}[] = [];
+                const widgets = {appendChild: vi.fn()};
+                const initNeuroexpert = vi.fn();
+                const document = Object.assign(new EventTarget(), {
+                    createElement: (tag: string) => ({
+                        tag,
+                        style: {},
+                        setAttribute: vi.fn(),
+                        addEventListener: vi.fn(),
+                    }),
+                    getElementById: (id: string) => (id === 'dc-widgets' ? widgets : null),
+                    body: {appendChild: (node: {tag: string}) => nodes.push(node)},
+                });
+
+                expect(script).not.toContain('</script>');
+                runInNewContext(script, {
+                    document,
+                    window: {initNeuroexpert, addEventListener: vi.fn()},
+                });
+                expect(nodes).toHaveLength(0);
+
+                document.dispatchEvent(new Event('diplodoc:neuroexpert-ready'));
+                document.dispatchEvent(new Event('diplodoc:neuroexpert-ready'));
+
+                if (type === 'widget') {
+                    expect(nodes.map(({tag}) => tag)).toEqual(['script']);
+                    nodes[0].onload?.();
+                    expect(widgets.appendChild).toHaveBeenCalledWith(
+                        expect.objectContaining({id: parentId}),
+                    );
+                    expect(initNeuroexpert).toHaveBeenCalledWith({
+                        projectId,
+                        parentId,
+                        customLabel,
+                    });
+                } else {
+                    expect(nodes.map(({tag}) => tag)).toEqual(['iframe', 'script']);
+                    expect(nodes[0].src).toBe(
+                        `https://expert.yandex.ru/expert/projects/${projectId}/iframe`,
+                    );
+                    expect(initNeuroexpert).not.toHaveBeenCalled();
+                }
+            },
+        );
+
         it('should generate script with correct projectId', () => {
             const projectId = 'test-project-id';
             const config = createNeuroExpertConfig({projectId: {default: projectId}});

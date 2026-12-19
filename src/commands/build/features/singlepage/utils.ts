@@ -3,7 +3,7 @@ import type HTMLElement from 'node-html-parser/dist/nodes/html';
 import {dirname, join} from 'node:path';
 import {parse} from 'node-html-parser';
 
-import {normalizePath} from '~/core/utils';
+import {normalizePath, shortLink} from '~/core/utils';
 
 const HEADERS_SELECTOR = 'h1, h2, h3, h4, h5, h6';
 
@@ -19,6 +19,7 @@ export interface PreprocessSinglePageOptions {
     path: string;
     tocDir: string;
     title?: string;
+    skipHtmlExtension?: boolean;
 }
 
 function dropExt(path: string) {
@@ -53,6 +54,20 @@ export function getSinglePageUrl(tocDir: string, path: string, pageName: string)
     }
 
     return normalizePath(join(prefix, `${pageName}#` + suffix));
+}
+
+/** The document uses a publication-wide base, including in the root directory. */
+export function getSinglePageHref(
+    tocDir: string,
+    href: string,
+    skipHtmlExtension = false,
+): NormalizedPath {
+    const path =
+        skipHtmlExtension && (href === '.' || href.endsWith('/')) ? join(href, 'index.html') : href;
+    const url = getSinglePageUrl(tocDir, path, SINGLE_PAGE_FILENAME);
+    const target = url.startsWith('#') ? SINGLE_PAGE_FILENAME + url : url;
+
+    return normalizePath(skipHtmlExtension ? shortLink(target) : target);
 }
 
 function elements(root: HTMLElement, selector: string): HTMLElement[] {
@@ -96,7 +111,7 @@ export function replaceLinks(root: HTMLElement, options: PreprocessSinglePageOpt
             return;
         }
 
-        node.setAttribute('href', getSinglePageUrl(tocDir, href, SINGLE_PAGE_FILENAME));
+        node.setAttribute('href', getSinglePageHref(tocDir, href, options.skipHtmlExtension));
     }
 }
 
@@ -116,7 +131,7 @@ function prepareAnchorAttrs(node: HTMLElement, pathname: string, page: string) {
 export function addPagePrefixToAnchors(root: HTMLElement, options: PreprocessSinglePageOptions) {
     const {path, tocDir} = options;
 
-    const url = getSinglePageUrl(tocDir, path, SINGLE_PAGE_FILENAME);
+    const url = getSinglePageHref(tocDir, path, options.skipHtmlExtension);
     const [pathname, anchor] = url.split('#');
 
     for (const node of elements(root, HEADERS_SELECTOR)) {
@@ -129,13 +144,21 @@ export function addPagePrefixToAnchors(root: HTMLElement, options: PreprocessSin
     }
 
     const mainHeader = root.querySelector('h1');
-    if (mainHeader) {
-        const node = parse(
-            `<a class="yfm-anchor" aria-hidden="true" href="${url}" id="${anchor}"></a>`,
-        );
+    const pageAnchor = parse('<a class="yfm-anchor" aria-hidden="true"></a>')
+        .firstChild as HTMLElement;
+    pageAnchor.setAttribute('href', url);
+    pageAnchor.setAttribute('id', anchor);
 
-        mainHeader.setAttribute('data-original-article', `${dropExt(path)}.html`);
-        mainHeader.appendChild(node);
+    if (mainHeader) {
+        const originalPage = `${dropExt(path)}.html`;
+        mainHeader.setAttribute(
+            'data-original-article',
+            options.skipHtmlExtension ? shortLink(originalPage) : originalPage,
+        );
+        mainHeader.appendChild(pageAnchor);
+    } else {
+        // Headingless pages still have a link in the aggregate table of contents.
+        root.insertAdjacentHTML('afterbegin', pageAnchor.toString());
     }
 }
 
@@ -148,6 +171,7 @@ export function addMainTitle(root: HTMLElement, options: PreprocessSinglePageOpt
 export function joinSinglePageResults(
     singlePageResults: SinglePageResult[],
     tocDir: NormalizedPath,
+    skipHtmlExtension = false,
 ): string {
     const delimeter = `<hr class="yfm-page__delimeter">`;
 
@@ -155,7 +179,7 @@ export function joinSinglePageResults(
         .filter(({content}) => content)
         .map(({content, path, title}) => {
             const root = parse(content);
-            const options = {path, tocDir, title};
+            const options = {path, tocDir, title, skipHtmlExtension};
 
             addMainTitle(root, options);
             tryFixFirstPageHeader(root);

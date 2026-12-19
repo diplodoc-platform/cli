@@ -45,12 +45,6 @@ type TransformOptions = {
     pageDiagnostics?: boolean;
 };
 
-type Manifest = Hash<{
-    js: string[];
-    css: string[];
-    async: string[];
-}>;
-
 const TMP_INPUT_FOLDER = '.tmp_input';
 const MAX_MERGE_SOURCE_INSPECTIONS = 2048;
 
@@ -117,10 +111,6 @@ export class Run extends BaseRun<BuildConfig> {
 
     get assetsPath() {
         return join(ASSETS_FOLDER);
-    }
-
-    get manifest() {
-        return require(join(__dirname, 'manifest.json')) as Manifest;
     }
 
     constructor(config: BuildConfig, sendPageDeprecation?: (message: string) => void) {
