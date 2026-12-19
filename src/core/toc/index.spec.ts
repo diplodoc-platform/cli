@@ -1177,6 +1177,41 @@ describe('toc-loader', () => {
     });
 
     describe('navigation header items filtering', () => {
+        it.each([
+            {extra: '', expected: undefined},
+            {extra: 'logo: {url: ./}', expected: {logo: {url: './'}}},
+            {extra: 'footer: {copyright: Docs}', expected: {footer: {copyright: 'Docs'}}},
+        ])(
+            'keeps only applicable navigation after filtering both sides ($extra)',
+            async ({extra, expected}) => {
+                const {run, toc} = setupService();
+                const content = dedent`
+                    title: Test
+                    navigation:
+                      ${extra}
+                      header:
+                        leftItems:
+                          - type: link
+                            text: Private
+                            url: ./private.md
+                            when: stage == 'private'
+                        rightItems:
+                          - type: controls
+                            when: false
+                `;
+                mockData(run, content, {stage: 'public'}, {}, []);
+                const path = normalizePath('toc.yaml');
+                await toc.init([path]);
+
+                const {data} = await toc.dump(path);
+                if (expected) {
+                    expect(data.navigation).toMatchObject(expected);
+                } else {
+                    expect(data.navigation).toBeUndefined();
+                }
+            },
+        );
+
         it(
             'should filter navigation header leftItems by when condition',
             test(
