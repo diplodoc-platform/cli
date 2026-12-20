@@ -1,0 +1,3860 @@
+{
+  "schema": 3,
+  "trainId": "e551c6c0c9bcd82e",
+  "toolSha": "5d702b38429c447f6f6a94e38687f2b827734fb6",
+  "packages": [
+    {
+      "repo": "mermaid-extension",
+      "name": "@diplodoc/mermaid-extension",
+      "sourceSha": "8e2d2b4e5f12acc35a52bc6fb59e5f2d30a8b17b",
+      "archiveSha256": "61ef816589ce84c1b65fe2de6150fc7fe946674ba74bbb202bed15160369f649",
+      "sourceLockSha256": "3d3c79deb60563020c2d97fe8ff135cd3020ff2331e1168594629fc229587304",
+      "resolutions": [
+        {
+          "path": "node_modules/@gravity-ui/icons",
+          "version": "2.24.1"
+        },
+        {
+          "path": "node_modules/@gravity-ui/icons/node_modules/tslib",
+          "version": "2.8.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk",
+          "version": "0.2.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3",
+          "version": "7.9.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-axis",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-chord",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-chord/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-contour",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-contour/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-contour/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator/node_modules/robust-predicates",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-fetch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-force",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-force/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-force/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-force/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-geo",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-geo/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-geo/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-hierarchy",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-polygon",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-random",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-shape",
+          "version": "3.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-shape/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/elkjs",
+          "version": "0.9.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid",
+          "version": "11.17.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@braintree/sanitize-url",
+          "version": "7.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/@antfu/install-pkg",
+          "version": "1.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/@antfu/install-pkg/node_modules/package-manager-detector",
+          "version": "1.6.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/@antfu/install-pkg/node_modules/tinyexec",
+          "version": "1.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/@iconify/types",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly",
+          "version": "1.8.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/acorn",
+          "version": "8.15.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pathe",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types",
+          "version": "1.3.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types/node_modules/confbox",
+          "version": "0.1.8"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types/node_modules/mlly",
+          "version": "1.8.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types/node_modules/pathe",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/ufo",
+          "version": "1.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@mermaid-js/parser",
+          "version": "1.2.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@mermaid-js/parser/node_modules/@chevrotain/types",
+          "version": "11.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3",
+          "version": "7.4.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-array",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-axis",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-axis/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-brush",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-brush/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-chord",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-color",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-contour",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-contour/node_modules/@types/d3-array",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-contour/node_modules/@types/geojson",
+          "version": "7946.0.16"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-dispatch",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-drag",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-drag/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-dsv",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-ease",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-fetch",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-fetch/node_modules/@types/d3-dsv",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-force",
+          "version": "3.0.10"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-format",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-geo",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-geo/node_modules/@types/geojson",
+          "version": "7946.0.16"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-hierarchy",
+          "version": "3.1.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-interpolate",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-interpolate/node_modules/@types/d3-color",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-path",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-polygon",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-quadtree",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-random",
+          "version": "3.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-scale",
+          "version": "4.0.9"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-scale/node_modules/@types/d3-time",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-shape",
+          "version": "3.1.8"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-shape/node_modules/@types/d3-path",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-time",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-time-format",
+          "version": "4.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-timer",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-transition",
+          "version": "3.0.9"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-transition/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom",
+          "version": "3.0.8"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom/node_modules/@types/d3-interpolate",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom/node_modules/@types/d3-interpolate/node_modules/@types/d3-color",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape",
+          "version": "3.34.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-cose-bilkent",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-cose-bilkent/node_modules/cose-base",
+          "version": "1.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-cose-bilkent/node_modules/cose-base/node_modules/layout-base",
+          "version": "1.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-cose-bilkent/node_modules/cytoscape",
+          "version": "3.34.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-fcose",
+          "version": "2.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-fcose/node_modules/cose-base",
+          "version": "2.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-fcose/node_modules/cose-base/node_modules/layout-base",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/cytoscape-fcose/node_modules/cytoscape",
+          "version": "3.34.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3",
+          "version": "7.9.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-axis",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-chord",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-chord/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-contour",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-contour/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-contour/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator/node_modules/robust-predicates",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-fetch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-force",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-force/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-force/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-force/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-geo",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-geo/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-geo/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-hierarchy",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-polygon",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-random",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-shape",
+          "version": "3.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-shape/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3-sankey",
+          "version": "0.12.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-array",
+          "version": "2.12.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-array/node_modules/internmap",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-shape",
+          "version": "1.3.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-shape/node_modules/d3-path",
+          "version": "1.0.9"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es",
+          "version": "7.0.14"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3",
+          "version": "7.9.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-axis",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-chord",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-chord/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-contour",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-contour/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-contour/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator/node_modules/robust-predicates",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-geo",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-geo/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-geo/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-hierarchy",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-polygon",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-random",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-shape",
+          "version": "3.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-shape/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dagre-d3-es/node_modules/lodash-es",
+          "version": "4.18.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dayjs",
+          "version": "1.11.23"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dompurify",
+          "version": "3.4.14"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/dompurify/node_modules/@types/trusted-types",
+          "version": "2.0.7"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/es-toolkit",
+          "version": "1.47.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/fastdom",
+          "version": "1.0.12"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/fastdom/node_modules/strictdom",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/katex",
+          "version": "0.16.47"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/katex/node_modules/commander",
+          "version": "8.3.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/khroma",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/marked",
+          "version": "16.4.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs",
+          "version": "4.6.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs/node_modules/hachure-fill",
+          "version": "0.5.2"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs/node_modules/path-data-parser",
+          "version": "0.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs/node_modules/points-on-curve",
+          "version": "0.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs/node_modules/points-on-path",
+          "version": "0.2.1"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs/node_modules/points-on-path/node_modules/path-data-parser",
+          "version": "0.1.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/roughjs/node_modules/points-on-path/node_modules/points-on-curve",
+          "version": "0.2.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/stylis",
+          "version": "4.3.6"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/ts-dedent",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/@mermaid-js/layout-elk/node_modules/mermaid/node_modules/uuid",
+          "version": "11.1.0"
+        },
+        {
+          "path": "node_modules/d3",
+          "version": "7.9.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-axis",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-chord",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-chord/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-contour",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-contour/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-contour/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator/node_modules/robust-predicates",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-fetch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-force",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-force/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-force/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-force/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-geo",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-geo/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-geo/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-hierarchy",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-polygon",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-random",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-shape",
+          "version": "3.2.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-shape/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid",
+          "version": "11.17.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@braintree/sanitize-url",
+          "version": "7.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/@antfu/install-pkg",
+          "version": "1.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/@antfu/install-pkg/node_modules/package-manager-detector",
+          "version": "1.6.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/@antfu/install-pkg/node_modules/tinyexec",
+          "version": "1.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/@iconify/types",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly",
+          "version": "1.8.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/acorn",
+          "version": "8.15.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pathe",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types",
+          "version": "1.3.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types/node_modules/confbox",
+          "version": "0.1.8"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types/node_modules/mlly",
+          "version": "1.8.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/pkg-types/node_modules/pathe",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@iconify/utils/node_modules/mlly/node_modules/ufo",
+          "version": "1.6.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@mermaid-js/parser",
+          "version": "1.2.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@mermaid-js/parser/node_modules/@chevrotain/types",
+          "version": "11.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3",
+          "version": "7.4.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-array",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-axis",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-axis/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-brush",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-brush/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-chord",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-color",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-contour",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-contour/node_modules/@types/d3-array",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-contour/node_modules/@types/geojson",
+          "version": "7946.0.16"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-dispatch",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-drag",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-drag/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-dsv",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-ease",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-fetch",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-fetch/node_modules/@types/d3-dsv",
+          "version": "3.0.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-force",
+          "version": "3.0.10"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-format",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-geo",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-geo/node_modules/@types/geojson",
+          "version": "7946.0.16"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-hierarchy",
+          "version": "3.1.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-interpolate",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-interpolate/node_modules/@types/d3-color",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-path",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-polygon",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-quadtree",
+          "version": "3.0.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-random",
+          "version": "3.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-scale",
+          "version": "4.0.9"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-scale/node_modules/@types/d3-time",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-shape",
+          "version": "3.1.8"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-shape/node_modules/@types/d3-path",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-time",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-time-format",
+          "version": "4.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-timer",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-transition",
+          "version": "3.0.9"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-transition/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom",
+          "version": "3.0.8"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom/node_modules/@types/d3-interpolate",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom/node_modules/@types/d3-interpolate/node_modules/@types/d3-color",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@types/d3/node_modules/@types/d3-zoom/node_modules/@types/d3-selection",
+          "version": "3.0.11"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/@upsetjs/venn.js/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape",
+          "version": "3.34.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-cose-bilkent",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-cose-bilkent/node_modules/cose-base",
+          "version": "1.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-cose-bilkent/node_modules/cose-base/node_modules/layout-base",
+          "version": "1.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-cose-bilkent/node_modules/cytoscape",
+          "version": "3.34.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-fcose",
+          "version": "2.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-fcose/node_modules/cose-base",
+          "version": "2.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-fcose/node_modules/cose-base/node_modules/layout-base",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/cytoscape-fcose/node_modules/cytoscape",
+          "version": "3.34.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3",
+          "version": "7.9.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-axis",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-chord",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-chord/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-contour",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-contour/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-contour/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator/node_modules/robust-predicates",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-fetch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-force",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-force/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-force/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-force/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-geo",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-geo/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-geo/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-hierarchy",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-polygon",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-random",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-shape",
+          "version": "3.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-shape/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3-sankey",
+          "version": "0.12.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-array",
+          "version": "2.12.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-array/node_modules/internmap",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-shape",
+          "version": "1.3.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/d3-sankey/node_modules/d3-shape/node_modules/d3-path",
+          "version": "1.0.9"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es",
+          "version": "7.0.14"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3",
+          "version": "7.9.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-axis",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-brush/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-chord",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-chord/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-contour",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-contour/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-contour/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-delaunay",
+          "version": "6.0.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-delaunay/node_modules/delaunator/node_modules/robust-predicates",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/commander",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-fetch/node_modules/d3-dsv/node_modules/rw",
+          "version": "1.3.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-force/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-geo",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-geo/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-geo/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-hierarchy",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-polygon",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-quadtree",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-random",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-format",
+          "version": "3.1.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-scale-chromatic/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-shape",
+          "version": "3.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-shape/node_modules/d3-path",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array",
+          "version": "3.2.4"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-time-format/node_modules/d3-time/node_modules/d3-array/node_modules/internmap",
+          "version": "2.0.3"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-drag/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-dispatch",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-ease",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-interpolate/node_modules/d3-color",
+          "version": "3.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-selection",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/d3/node_modules/d3-zoom/node_modules/d3-transition/node_modules/d3-timer",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dagre-d3-es/node_modules/lodash-es",
+          "version": "4.18.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dayjs",
+          "version": "1.11.23"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dompurify",
+          "version": "3.4.14"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/dompurify/node_modules/@types/trusted-types",
+          "version": "2.0.7"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/es-toolkit",
+          "version": "1.47.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/fastdom",
+          "version": "1.0.12"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/fastdom/node_modules/strictdom",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/katex",
+          "version": "0.16.47"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/katex/node_modules/commander",
+          "version": "8.3.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/khroma",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/marked",
+          "version": "16.4.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs",
+          "version": "4.6.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs/node_modules/hachure-fill",
+          "version": "0.5.2"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs/node_modules/path-data-parser",
+          "version": "0.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs/node_modules/points-on-curve",
+          "version": "0.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs/node_modules/points-on-path",
+          "version": "0.2.1"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs/node_modules/points-on-path/node_modules/path-data-parser",
+          "version": "0.1.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/roughjs/node_modules/points-on-path/node_modules/points-on-curve",
+          "version": "0.2.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/stylis",
+          "version": "4.3.6"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/ts-dedent",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/mermaid/node_modules/uuid",
+          "version": "11.1.0"
+        },
+        {
+          "path": "node_modules/ts-dedent",
+          "version": "2.3.0"
+        }
+      ]
+    },
+    {
+      "repo": "openapi-extension",
+      "name": "@diplodoc/openapi-extension",
+      "sourceSha": "12de6af3da28367dc5be64f85bbf6a96cd09983d",
+      "archiveSha256": "25f93b4b74bdba80a205d265b88bd19dc236de63637ca320496cc0c3c67f4f71",
+      "sourceLockSha256": "9c902ef859fb2d6a792500b3e88d5194df27d0828e389752e7a42599288a2eb0",
+      "resolutions": [
+        {
+          "path": "node_modules/@apidevtools/swagger-parser",
+          "version": "12.1.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/@apidevtools/json-schema-ref-parser",
+          "version": "14.0.1"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/@apidevtools/json-schema-ref-parser/node_modules/@types/json-schema",
+          "version": "7.0.15"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/@apidevtools/json-schema-ref-parser/node_modules/js-yaml",
+          "version": "4.3.2"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/@apidevtools/json-schema-ref-parser/node_modules/js-yaml/node_modules/argparse",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/@apidevtools/openapi-schemas",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/@apidevtools/swagger-methods",
+          "version": "3.0.2"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv",
+          "version": "8.20.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv/node_modules/fast-deep-equal",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv/node_modules/fast-uri",
+          "version": "3.1.9"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv/node_modules/json-schema-traverse",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv/node_modules/require-from-string",
+          "version": "2.0.2"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv-draft-04",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv-draft-04/node_modules/ajv",
+          "version": "8.20.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv-draft-04/node_modules/ajv/node_modules/fast-deep-equal",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv-draft-04/node_modules/ajv/node_modules/fast-uri",
+          "version": "3.1.9"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv-draft-04/node_modules/ajv/node_modules/json-schema-traverse",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/ajv-draft-04/node_modules/ajv/node_modules/require-from-string",
+          "version": "2.0.2"
+        },
+        {
+          "path": "node_modules/@apidevtools/swagger-parser/node_modules/call-me-maybe",
+          "version": "1.0.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid",
+          "version": "1.5.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/chalk",
+          "version": "4.1.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/chalk/node_modules/ansi-styles",
+          "version": "4.3.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/chalk/node_modules/ansi-styles/node_modules/color-convert",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/chalk/node_modules/ansi-styles/node_modules/color-convert/node_modules/color-name",
+          "version": "1.1.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/chalk/node_modules/supports-color",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/chalk/node_modules/supports-color/node_modules/has-flag",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/js-yaml",
+          "version": "4.3.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/liquid/node_modules/js-yaml/node_modules/argparse",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/bem-cn-lite",
+          "version": "4.1.0"
+        },
+        {
+          "path": "node_modules/bem-cn-lite/node_modules/bem-cn",
+          "version": "3.0.1"
+        },
+        {
+          "path": "node_modules/http-status-codes",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/js-yaml",
+          "version": "4.3.2"
+        },
+        {
+          "path": "node_modules/js-yaml/node_modules/argparse",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/json-stringify-safe",
+          "version": "5.0.1"
+        },
+        {
+          "path": "node_modules/lodash",
+          "version": "4.18.1"
+        },
+        {
+          "path": "node_modules/slugify",
+          "version": "1.6.9"
+        }
+      ]
+    },
+    {
+      "repo": "client",
+      "name": "@diplodoc/client",
+      "sourceSha": "632e852c15496b1eb3caa50f107003a9c60a3de3",
+      "archiveSha256": "39a057569429bdfe26d541d3303fccccde291c2460d6ef899f5628a3367d4b1d",
+      "sourceLockSha256": "fc5a6d8f4dbf9e2c2dd68ab8b0dacd93046f654caaf0752c55a5e55078be915f",
+      "resolutions": []
+    }
+  ],
+  "hostPeers": [
+    {
+      "repo": "mermaid-extension",
+      "context": "",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "mermaid-extension",
+      "context": "",
+      "name": "react"
+    },
+    {
+      "repo": "mermaid-extension",
+      "context": "node_modules/@gravity-ui/icons",
+      "name": "react"
+    },
+    {
+      "repo": "openapi-extension",
+      "context": "",
+      "name": "@gravity-ui/uikit"
+    },
+    {
+      "repo": "openapi-extension",
+      "context": "",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "openapi-extension",
+      "context": "",
+      "name": "react"
+    },
+    {
+      "repo": "openapi-extension",
+      "context": "",
+      "name": "react-dom"
+    },
+    {
+      "repo": "openapi-extension",
+      "context": "node_modules/@apidevtools/swagger-parser",
+      "name": "openapi-types"
+    }
+  ],
+  "cliBaseLockSha256": "36b54181cb3649cab4cc95a4d80eff757ee65a6fafd71f6e1434e78bca9cfe34",
+  "builds": [
+    {
+      "scope": "package-build",
+      "repo": "components",
+      "sourceSha": "b8f0431e1878df4d6c9631d546e7cef842b0481e",
+      "sourceLockSha256": "b4b763578131812427c2250921e35a6ac257416085874226a3dcb051c01151fe",
+      "archiveSha256": "0bbb7a8d11ee5068a049e7cc2c086d7aad806b22eae79fba3afa0572486b350c",
+      "inputs": [],
+      "cohortInput": {
+        "name": "@gravity-ui/icons",
+        "version": "2.24.1"
+      }
+    },
+    {
+      "scope": "package-build",
+      "repo": "mermaid-extension",
+      "sourceSha": "8e2d2b4e5f12acc35a52bc6fb59e5f2d30a8b17b",
+      "sourceLockSha256": "3d3c79deb60563020c2d97fe8ff135cd3020ff2331e1168594629fc229587304",
+      "archiveSha256": "61ef816589ce84c1b65fe2de6150fc7fe946674ba74bbb202bed15160369f649",
+      "inputs": [],
+      "cohortInput": {
+        "name": "@gravity-ui/icons",
+        "version": "2.24.1"
+      }
+    },
+    {
+      "scope": "package-build",
+      "repo": "openapi-extension",
+      "sourceSha": "12de6af3da28367dc5be64f85bbf6a96cd09983d",
+      "sourceLockSha256": "9c902ef859fb2d6a792500b3e88d5194df27d0828e389752e7a42599288a2eb0",
+      "archiveSha256": "25f93b4b74bdba80a205d265b88bd19dc236de63637ca320496cc0c3c67f4f71",
+      "inputs": [],
+      "cohortInput": {
+        "name": "@gravity-ui/icons",
+        "version": "2.24.1"
+      }
+    },
+    {
+      "scope": "package-build",
+      "repo": "client",
+      "sourceSha": "632e852c15496b1eb3caa50f107003a9c60a3de3",
+      "sourceLockSha256": "fc5a6d8f4dbf9e2c2dd68ab8b0dacd93046f654caaf0752c55a5e55078be915f",
+      "archiveSha256": "39a057569429bdfe26d541d3303fccccde291c2460d6ef899f5628a3367d4b1d",
+      "inputs": [
+        {
+          "repo": "components",
+          "sourceSha": "b8f0431e1878df4d6c9631d546e7cef842b0481e",
+          "archiveSha256": "0bbb7a8d11ee5068a049e7cc2c086d7aad806b22eae79fba3afa0572486b350c"
+        },
+        {
+          "repo": "mermaid-extension",
+          "sourceSha": "8e2d2b4e5f12acc35a52bc6fb59e5f2d30a8b17b",
+          "archiveSha256": "61ef816589ce84c1b65fe2de6150fc7fe946674ba74bbb202bed15160369f649"
+        },
+        {
+          "repo": "openapi-extension",
+          "sourceSha": "12de6af3da28367dc5be64f85bbf6a96cd09983d",
+          "archiveSha256": "25f93b4b74bdba80a205d265b88bd19dc236de63637ca320496cc0c3c67f4f71"
+        }
+      ],
+      "cohortInput": {
+        "name": "@gravity-ui/icons",
+        "version": "2.24.1"
+      }
+    }
+  ],
+  "integrations": [],
+  "cliBaseSha": "364245b4eb71bc39b158364ccee4fad1906d7cf3"
+}
