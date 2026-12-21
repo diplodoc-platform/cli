@@ -10,15 +10,19 @@ describe('Build allow patterns', () => {
         const output = outputPath + '-allow';
 
         await TestAdapter.testBuildPass(inputPath, output, {
-            md2html: false,
             args: '--allow subdoc/',
         });
 
-        expect(existsSync(resolve(output, 'index.md'))).toBe(false);
+        for (const [dir, ext] of [
+            [output, 'md'],
+            [`${output}-html`, 'html'],
+        ]) {
+            expect(existsSync(resolve(dir, `index.${ext}`))).toBe(false);
 
-        const content = readFileSync(resolve(output, 'subdoc/index.md'), 'utf8');
-        expect(content).toContain('Sub var: subValue');
-        expect(content).toContain('Top level var: {{topLevelVar}}');
+            const content = readFileSync(resolve(dir, `subdoc/index.${ext}`), 'utf8');
+            expect(content).toContain('Sub var: subValue');
+            expect(content).toContain('Top level var: {{topLevelVar}}');
+        }
     });
 
     test('should match both direct and nested TOCs with a wildcard', async () => {

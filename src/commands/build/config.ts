@@ -4,7 +4,7 @@ import type {ExtendedOption} from '~/core/config';
 import {ok} from 'node:assert';
 import {extname} from 'node:path';
 import {bold, underline} from 'chalk';
-import {intersection} from 'lodash';
+import {intersectionBy, trimEnd} from 'lodash';
 import {Minimatch} from 'minimatch';
 
 import {options as globalOptions} from '~/commands/config';
@@ -118,8 +118,9 @@ const sanitizeHtml = option({
 const allow = option({
     flags: '--allow <glob...>',
     desc: `
-        Specify one or more glob patterns for paths to include in the build.
-        This option replaces the allow list in .yfm.
+        Limit discovery of toc.yaml and presets.yaml during the build to paths matching these globs.
+        This option replaces the allow list in .yfm. Ignore patterns take precedence.
+        Add a trailing slash to directory names containing a dot (e.g. v1.0/).
 
         Example:
             {{PROGRAM}} -i ./input -o ./output --allow draft/
@@ -133,10 +134,11 @@ const allow = option({
 const ignore = option({
     flags: '--ignore <glob...>',
     desc: `
-        Do not process paths matched by glob.
+        Skip matching toc.yaml and presets.yaml files during build discovery.
+        Add a trailing slash to directory names containing a dot (e.g. v1.0/).
 
         Example:
-            {{PROGRAM}} -i ./input -o ./output --ignore *.bad.md
+            {{PROGRAM}} -i ./input -o ./output --ignore '**/presets.yaml'
 
             or
 
@@ -518,8 +520,8 @@ export function normalize<C extends BuildConfig>(
     warn?: (message: string) => void,
 ) {
     const ignoreStage = defined('ignoreStage', args, config) || [];
-    const allow = [].concat(defined('allow', args, config) || []);
-    const ignore = [].concat(defined('ignore', args, config) || []);
+    const allow = [defined('allow', args, config) || []].flat();
+    const ignore = [defined('ignore', args, config) || []].flat();
     const langs = defined('langs', args, config) || [];
     const lang = defined('lang', config);
     const viewerInterface = getInterfaceProps(config, args);
@@ -541,7 +543,7 @@ export function normalize<C extends BuildConfig>(
         langs.push(Lang.RU);
     }
 
-    for (const rule of intersection(allow, ignore)) {
+    for (const rule of intersectionBy(allow, ignore, normalizeGlob)) {
         warn?.(`Pattern "${rule}" is specified in both allow and ignore. Ignore takes precedence.`);
     }
 
@@ -602,7 +604,7 @@ function normalizeGlob(rule: string) {
 
     // Add /** to directory patterns and wildcard patterns ending with *
     // Examples: 'build' → 'build/**', 'en/_api-ref/*' → 'en/_api-ref/*/**'
-    return rule.replace(/\/*$/, '/**');
+    return `${trimEnd(rule, '/')}/**`;
 }
 
 export function createInputFilter(allow: string[], ignore: string[] = []) {

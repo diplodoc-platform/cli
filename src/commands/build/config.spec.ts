@@ -23,21 +23,25 @@ describe('normalize', () => {
         expect(result.ignore).toEqual(['./ru/**', 'v1.0/draft/**', '**/*.yaml']);
     });
 
-    it('warns once for each exact match between allow and ignore', () => {
+    it('warns once for each matching pattern after normalization', () => {
         const warn = vi.fn();
 
         normalize(
             {
                 ...config(),
-                allow: ['ru/', 'ru/aaa/*', 'ru/aaa/*'],
-                ignore: ['ru/draft/', 'ru/aaa/*'],
+                allow: ['ru/', 'ru/aaa/*', 'ru/aaa/*', 'draft'],
+                ignore: ['ru/draft/', 'ru/aaa/*', 'draft/'],
             },
             args(),
             warn,
         );
 
-        expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect(warn).toHaveBeenCalledTimes(2);
+        expect(warn).toHaveBeenCalledWith(
             'Pattern "ru/aaa/*" is specified in both allow and ignore. Ignore takes precedence.',
+        );
+        expect(warn).toHaveBeenCalledWith(
+            'Pattern "draft" is specified in both allow and ignore. Ignore takes precedence.',
         );
     });
 });
