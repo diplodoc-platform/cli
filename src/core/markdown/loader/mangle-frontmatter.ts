@@ -39,7 +39,9 @@ export function mangleFrontMatter(this: LoaderContext, rawContent: string) {
 
     if (!rawFrontmatter) {
         this.api.meta.set({});
-        return rawContent;
+
+        // A leading BOM would become indentation on every line of a merged include.
+        return this.mode === 'build' ? rawContent.replace(/^\uFEFF/, '') : rawContent;
     }
 
     if (disableLiquid) {

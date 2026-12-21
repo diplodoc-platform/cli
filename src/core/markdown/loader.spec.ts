@@ -129,6 +129,36 @@ describe('Markdown loader', () => {
     });
 
     describe('mangleFrontMatter', () => {
+        it('removes a leading BOM before computing include offsets', async () => {
+            const marker = '{% include [part](part.md) %}';
+            const body = marker + '\n\nA\uFEFFB';
+            const content = '\uFEFF' + body;
+            const context = loaderContext(content);
+
+            const result = await loader.call(context, content);
+
+            expect(result).toBe(body);
+            expect(context.api.deps.get()[0].location).toEqual([0, marker.length]);
+        });
+
+        it('preserves the source BOM for translation without front matter', async () => {
+            const content = '\uFEFF# Test';
+            const context = loaderContext(content);
+            context.mode = 'translate';
+
+            expect(await loader.call(context, content)).toBe(content);
+        });
+
+        it('keeps BOM-prefixed front matter out of the Markdown body', async () => {
+            const content = '\uFEFF---\nvcsPath: docs/test.md\n---\n# Test';
+            const context = loaderContext(content);
+
+            const result = await loader.call(context, content);
+
+            expect(context.api.meta.get()).toEqual({vcsPath: 'docs/test.md'});
+            expect(result).toBe('# Test');
+        });
+
         it('should extract frontmatter', async () => {
             const content = dedent`
                 ---

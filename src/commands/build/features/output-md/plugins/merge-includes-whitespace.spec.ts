@@ -63,7 +63,9 @@ describe('standalone include padding during Markdown merging', () => {
     it.each(['\u00a0', '\ufeff', '\u000b', '\u000c', '\u2003', '   \u00a0  '])(
         'preserves renderer parity for padding %j on either edge',
         async (padding) => {
-            for (const source of [padding + marker, marker + padding, padding + marker + padding]) {
+            // U+FEFF is padding only away from the start of the document.
+            const prefix = padding === '\ufeff' ? '\n' + padding : padding;
+            for (const source of [prefix + marker, marker + padding, prefix + marker + padding]) {
                 const dep = dependency(source);
                 const expected = '<p>Included body.</p>\n';
                 for (const sourceMaps of [false, true]) {
