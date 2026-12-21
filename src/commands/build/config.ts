@@ -2,7 +2,10 @@ import type {AiConfig, BuildArgs, BuildConfig, ContentConfig, ViewerInterfaceCon
 import type {ExtendedOption} from '~/core/config';
 
 import {ok} from 'node:assert';
+import {extname} from 'node:path';
 import {bold, underline} from 'chalk';
+import {intersection} from 'lodash';
+import {Minimatch} from 'minimatch';
 
 import {options as globalOptions} from '~/commands/config';
 import {defined, option, toggleable, valuable} from '~/core/config';
@@ -26,6 +29,7 @@ export const buildConfigDefaults = (): Partial<BuildConfig> =>
         outputFormat: OutputFormat.html,
         varsPreset: 'default',
         vars: {},
+        allow: [],
         ignore: [],
         allowHtml: true,
         sanitizeHtml: true,
@@ -109,6 +113,21 @@ const sanitizeHtml = option({
     flags: '--sanitize-html',
     desc: 'Toggle transformed HTML sanitizing. (Slow but secure feature)',
     defaultInfo: true,
+});
+
+const allow = option({
+    flags: '--allow <glob...>',
+    desc: `
+        Specify one or more glob patterns for paths to include in the build.
+        This option replaces the allow list in .yfm.
+
+        Example:
+            {{PROGRAM}} -i ./input -o ./output --allow draft/
+
+            or
+
+            {{PROGRAM}} -i ./input -o ./output --allow draft/ 'aa/*'
+    `,
 });
 
 const ignore = option({
@@ -493,9 +512,14 @@ export function fileSizeConverter(opts: Hash) {
     };
 }
 
-export function normalize<C extends BuildConfig>(config: C, args: BuildArgs) {
+export function normalize<C extends BuildConfig>(
+    config: C,
+    args: BuildArgs,
+    warn?: (message: string) => void,
+) {
     const ignoreStage = defined('ignoreStage', args, config) || [];
-    const ignore = defined('ignore', args, config) || [];
+    const allow = [].concat(defined('allow', args, config) || []);
+    const ignore = [].concat(defined('ignore', args, config) || []);
     const langs = defined('langs', args, config) || [];
     const lang = defined('lang', config);
     const viewerInterface = getInterfaceProps(config, args);
@@ -517,19 +541,15 @@ export function normalize<C extends BuildConfig>(config: C, args: BuildArgs) {
         langs.push(Lang.RU);
     }
 
+    for (const rule of intersection(allow, ignore)) {
+        warn?.(`Pattern "${rule}" is specified in both allow and ignore. Ignore takes precedence.`);
+    }
+
     config.deprecationWarnings = defined('deprecationWarnings', args, config) ?? true;
     config.ignoreStage = [].concat(ignoreStage);
-    config.ignore = [].concat(ignore).map((rule: string) => {
-        // Don't add /** to file patterns with extensions that don't end with *
-        // We want: '**/*.md' to stay '**/*.md' (not become '**/*.md/**')
-        // We want: 'file.txt' to stay 'file.txt' (not become 'file.txt/**')
-        if (rule.includes('.') && !rule.endsWith('*')) {
-            return rule;
-        }
-        // Add /** to directory patterns and wildcard patterns ending with *
-        // Examples: 'build' → 'build/**', 'en/_api-ref/*' → 'en/_api-ref/*/**'
-        return rule.replace(/\/*$/g, '/**');
-    });
+    config.allow = allow.map(normalizeGlob);
+    config.ignore = ignore.map(normalizeGlob);
+
     config.langs = langs;
     config.lang = lang || langs[0];
     config.baseHref = normalizeBaseHref(baseHref);
@@ -572,6 +592,38 @@ export function normalize<C extends BuildConfig>(config: C, args: BuildArgs) {
     return config;
 }
 
+function normalizeGlob(rule: string) {
+    // Don't add /** to file patterns with extensions that don't end with *
+    // We want: '**/*.md' to stay '**/*.md' (not become '**/*.md/**')
+    // We want: 'file.txt' to stay 'file.txt' (not become 'file.txt/**')
+    if (!rule.endsWith('/') && !rule.endsWith('*') && extname(rule)) {
+        return rule;
+    }
+
+    // Add /** to directory patterns and wildcard patterns ending with *
+    // Examples: 'build' → 'build/**', 'en/_api-ref/*' → 'en/_api-ref/*/**'
+    return rule.replace(/\/*$/, '/**');
+}
+
+export function createInputFilter(allow: string[], ignore: string[] = []) {
+    const compile = (rule: string) =>
+        new Minimatch(rule.replace(/^\.\//, ''), {
+            dot: true,
+            nocase: process.platform === 'darwin' || process.platform === 'win32',
+            nocomment: true,
+            nonegate: true,
+        });
+
+    const allowed = allow.map(compile);
+    const ignored = ignore.map(compile);
+
+    return (path: NormalizedPath) => {
+        const matches = (rule: Minimatch) => rule.match(path) || rule.match(`${path}/`);
+
+        return (!allowed.length || allowed.some(matches)) && !ignored.some(matches);
+    };
+}
+
 export function normalizeBaseHref(baseHref: string | null | undefined): string | undefined {
     if (!baseHref) {
         return undefined;
@@ -602,6 +654,7 @@ export const options = {
     sanitizeHtml,
     addMapFile,
     staticContent,
+    allow,
     ignore,
     ignoreStage,
     addSystemMeta,

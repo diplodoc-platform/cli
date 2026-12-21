@@ -121,6 +121,7 @@ type BaseConfig = {
     linkify?: boolean;
     linkifyTlds?: string | string[];
     ignoreStage: string[];
+    allow: string[];
     ignore: string[];
     rawAddMeta: boolean;
     addSystemMeta: boolean;

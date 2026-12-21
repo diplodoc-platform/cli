@@ -7,7 +7,7 @@ import {getTocItemName} from '~/core/toc';
 import {Graph, bounded, normalizePath} from '~/core/utils';
 import {getHooks as getBuildHooks} from '~/commands/build/hooks';
 
-import {OutputFormat} from '../../config';
+import {OutputFormat, createInputFilter} from '../../config';
 
 type TocTitleSource = Pick<Toc, 'path' | 'title'> & {itemName?: string};
 
@@ -33,12 +33,15 @@ export class WatchState {
 
     private program: Build;
 
+    private readonly matchesInput: (path: NormalizedPath) => boolean;
+
     private readonly tocTitleSources?: Map<NormalizedPath, TocTitleSource>;
 
     constructor(program: Build, run: Run) {
         this.program = program;
         this.run = run;
         this.logger = run.logger;
+        this.matchesInput = createInputFilter(run.config.allow, run.config.ignore);
 
         if (run.config.outputFormat === OutputFormat.html) {
             this.tocTitleSources = new Map();
@@ -124,11 +127,11 @@ export class WatchState {
     }
 
     @bounded isToc(path: NormalizedPath) {
-        return Boolean(path.match(/(^|\/|\\)toc.yaml$/));
+        return /(^|\/|\\)toc\.yaml$/.test(path) && this.matchesInput(path);
     }
 
     @bounded isPreset(path: NormalizedPath) {
-        return Boolean(path.match(/(^|\/|\\)presets.yaml$/));
+        return /(^|\/|\\)presets\.yaml$/.test(path) && this.matchesInput(path);
     }
 
     @bounded isEntrySource(path: NormalizedPath) {
