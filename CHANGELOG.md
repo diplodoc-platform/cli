@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.74.1](https://github.com/diplodoc-platform/cli/compare/v5.74.0...v5.74.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update Diplodoc packages and handle a leading BOM before includes ([a77f506](https://github.com/diplodoc-platform/cli/commit/a77f5064cc9acd6aabab310a3b01b83dd0ee15a1))
+
 ## [5.74.0](https://github.com/diplodoc-platform/cli/compare/v5.73.3...v5.74.0) (2026-12-21)
 
 
