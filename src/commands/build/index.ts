@@ -24,7 +24,14 @@ import {
 } from '~/core/program';
 
 import {getHooks, withHooks} from './hooks';
-import {OutputFormat, buildConfigDefaults, normalize, options, validate} from './config';
+import {
+    OutputFormat,
+    buildConfigDefaults,
+    createInputFilter,
+    normalize,
+    options,
+    validate,
+} from './config';
 import {Run} from './run';
 import {handler} from './handler';
 import {Templating} from './features/templating';
@@ -143,6 +150,7 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
         options.staticContent,
         options.addSystemMeta,
         options.addAlternateMeta,
+        options.allow,
         options.ignore,
         options.ignoreStage,
         options.vcs,
@@ -215,7 +223,9 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
 
     apply(program?: BaseProgram) {
         getBaseHooks(this).RawConfig.tap('Build', validate);
-        getBaseHooks(this).Config.tap({name: 'Build', stage: -1}, normalize);
+        getBaseHooks(this).Config.tap({name: 'Build', stage: -1}, (config, args) =>
+            normalize(config, args, isMainThread ? this.logger.warn : undefined),
+        );
 
         super.apply(program);
     }
@@ -245,10 +255,7 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
         await threads.setup((message) => this.run.reportPageDeprecation(message));
 
         console.log('Collect project files info');
-        const paths = await this.run.glob('**/toc.yaml', {
-            cwd: this.run.input,
-            ignore: this.run.config.ignore,
-        });
+        const paths = await this.collectInputFiles('**/toc.yaml');
 
         // Regenerate toc entry names from md titles
         getTocHooks(this.run.toc).Loaded.tapPromise('Build', async (toc) => {
@@ -477,8 +484,17 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
         await this.run.copy(originalInput, input, ignore);
     }
 
+    private async collectInputFiles(pattern: string) {
+        const {allow, ignore} = this.run.config;
+        const paths = await this.run.glob(pattern, {cwd: this.run.input, ignore});
+
+        return allow.length ? paths.filter(createInputFilter(allow)) : paths;
+    }
+
     private async prepareRun() {
-        await this.run.vars.init();
+        const presets = await this.collectInputFiles('**/presets.yaml');
+
+        await this.run.vars.init(presets);
         await this.run.leading.init();
         await this.run.markdown.init();
         await this.run.vcs.init();

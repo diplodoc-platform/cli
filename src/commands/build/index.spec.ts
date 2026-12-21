@@ -269,6 +269,38 @@ describe('Build command', () => {
             );
         });
 
+        describe('allow', () => {
+            test('should handle default', '', {
+                allow: [],
+            });
+
+            test(
+                'should replace config with arg',
+                '--allow ru',
+                {
+                    allow: ['en', 'draft'],
+                },
+                {
+                    allow: ['ru/**'],
+                },
+            );
+
+            test('should handle args', '--allow toc.yaml --allow presets.yaml', {
+                allow: ['toc.yaml', 'presets.yaml'],
+            });
+
+            test(
+                'should handle config',
+                '',
+                {
+                    allow: ['draft', 'aa/*'],
+                },
+                {
+                    allow: ['draft/**', 'aa/*/**'],
+                },
+            );
+        });
+
         describe('ignore', () => {
             test('should handle default', '', {
                 ignore: [],
