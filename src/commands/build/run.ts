@@ -13,6 +13,7 @@ import {createIDGeneratorByStrategy} from '@diplodoc/utils';
 
 import {configPath} from '~/core/config';
 import {ASSETS_FOLDER, YFM_CONFIG_FILENAME} from '~/constants';
+import {LogLevel} from '~/core/logger';
 import {Run as BaseRun} from '~/core/run';
 import {VarsService} from '~/core/vars';
 import {MetaService} from '~/core/meta';
@@ -37,7 +38,7 @@ import {HIGHLIGHT_STYLES_ROOT} from './features/themer/constants';
 import {configureTransform} from './transform-configuration';
 import {inspectMergeSourceSyntax} from './footnote-inspection';
 
-export type PageDiagnostic = {level: 'deprecation' | 'info'; message: string};
+export type PageLogLevel = typeof LogLevel.DEPRECATION | typeof LogLevel.INFO;
 
 type TransformOptions = {
     deps: IncludeInfo[];
@@ -105,7 +106,7 @@ export class Run extends BaseRun<BuildConfig> {
 
     private titlesRevision = -1;
 
-    private seenPageDiagnostics?: Set<string>;
+    private seenPageDiagnostics: Partial<Record<PageLogLevel, Set<string>>> = {};
 
     private readonly pageLog: typeof this.logger;
 
@@ -125,13 +126,15 @@ export class Run extends BaseRun<BuildConfig> {
         return require(join(__dirname, 'manifest.json')) as Manifest;
     }
 
-    constructor(config: BuildConfig, sendPageDiagnostic?: (diagnostic: PageDiagnostic) => void) {
+    constructor(
+        config: BuildConfig,
+        sendPageDeprecation?: (message: string) => void,
+        sendPageInfo = (message: string) => this.reportPageInfo(message),
+    ) {
         super(config);
-        const report =
-            sendPageDiagnostic ??
-            ((diagnostic: PageDiagnostic) => this.reportPageDiagnostic(diagnostic));
-        this.pageLog = createPageLogger(this.logger, (message) =>
-            report({level: 'deprecation', message}),
+        this.pageLog = createPageLogger(
+            this.logger,
+            sendPageDeprecation ?? ((message) => this.reportPageDeprecation(message)),
         );
 
         this.originalInput = this.realpathSync(config.input);
@@ -158,7 +161,7 @@ export class Run extends BaseRun<BuildConfig> {
         this.markdown = new MarkdownService(this, {
             mode: 'build',
             skipMissingVars: false,
-            reportPageInfo: (message) => report({level: 'info', message}),
+            reportPageInfo: sendPageInfo,
         });
         this.anchors = new AnchorsService(this);
         this.search = new SearchService(this);
@@ -186,20 +189,22 @@ export class Run extends BaseRun<BuildConfig> {
         }
     }
 
-    reportPageDiagnostic({level, message}: PageDiagnostic) {
-        if (level === 'deprecation' && !this.logger.deprecationWarnings) {
-            return;
-        }
-        this.seenPageDiagnostics ??= new Set();
-        const key = `${level}:${message}`;
-        if (!this.seenPageDiagnostics.has(key)) {
-            this.seenPageDiagnostics.add(key);
-            this.logger[level](message);
+    reportPageDeprecation(message: string) {
+        if (this.logger.deprecationWarnings) {
+            this.reportPageDiagnostic(LogLevel.DEPRECATION, message);
         }
     }
 
+    resetPageDeprecations() {
+        this.seenPageDiagnostics[LogLevel.DEPRECATION] = undefined;
+    }
+
+    reportPageInfo(message: string) {
+        this.reportPageDiagnostic(LogLevel.INFO, message);
+    }
+
     resetPageDiagnostics() {
-        this.seenPageDiagnostics = undefined;
+        this.seenPageDiagnostics = {};
     }
 
     async transform(file: NormalizedPath, markdown: string, options: TransformOptions) {
@@ -321,6 +326,14 @@ export class Run extends BaseRun<BuildConfig> {
         }
 
         return alternates[base] || [];
+    }
+
+    private reportPageDiagnostic(level: PageLogLevel, message: string) {
+        const seen = (this.seenPageDiagnostics[level] ??= new Set<string>());
+        if (!seen.has(message)) {
+            seen.add(message);
+            this.logger[level](message);
+        }
     }
 
     private async render(
