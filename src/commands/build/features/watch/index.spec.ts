@@ -256,6 +256,26 @@ describe('Build watch feature', () => {
         },
     );
 
+    it.each(['--allow ru/*', '--ignore en/', '--allow ru/ en/ --ignore en/*'])(
+        'respects %s when discovering TOCs and presets',
+        async (flags) => {
+            watch.end();
+            await promise;
+            watch.reset();
+            await setup(flags);
+
+            await change('./en/toc.yaml', '{}');
+            await create('./en/presets.yaml', '{}');
+            await create('./ru/toc.yaml', '{}');
+            await change('./ru/presets.yaml', '{}');
+
+            hasNode('toc', 'en/toc.yaml', false);
+            hasNode('vars', 'en/presets.yaml', false);
+            hasNode('toc', 'ru/toc.yaml');
+            hasNode('vars', 'ru/presets.yaml');
+        },
+    );
+
     describe('toc', () => {
         it.each([
             {edit: 'fragment contents', flags: ''},

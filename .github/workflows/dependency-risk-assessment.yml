@@ -85,9 +85,26 @@ jobs:
             '${{ github.event.pull_request.number }}' \
             '${{ github.event.pull_request.head.sha }}' \
             > artifacts/dependency-risk/metadata.json
+      - name: Identify the prepared group branch
+        id: prepared
+        if: >-
+          github.repository_owner == 'diplodoc-platform' &&
+          (github.event.pull_request.user.login == 'diplodoc-bot' ||
+           (github.event.pull_request.user.login == 'diplodoc-app[bot]' &&
+            github.event.pull_request.user.id == 238451397)) &&
+          github.event.pull_request.base.ref == 'master' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if [[ "$HEAD_REF" =~ ^codex/dependency-group-[a-f0-9]{24}$ ]]; then
+            echo 'eligible=true' >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
       - name: Export deep verification decision
         id: decision
-        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        if: >-
+          github.event.pull_request.user.login == 'dependabot[bot]' ||
+          steps.prepared.outputs.eligible == 'true'
         run: node trusted-infra/scripts/dependency-verification-decision.js artifacts/dependency-risk/assessment.json
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
@@ -109,7 +126,7 @@ jobs:
   deep-verification:
     name: Run Selected Deep Profile
     needs: dependency-risk-assessment
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && needs.dependency-risk-assessment.outputs.run-deep == 'true'
+    if: needs.dependency-risk-assessment.outputs.run-deep == 'true'
     permissions:
       contents: read
     uses: diplodoc-platform/testpack/.github/workflows/downstream-check.yml@master

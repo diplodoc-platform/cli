@@ -1,6 +1,6 @@
 {
   "name": "@diplodoc/cli",
-  "version": "5.73.3",
+  "version": "5.74.1",
   "description": "Make documentation using yfm-docs in Markdown and HTML formats",
   "keywords": [
     "markdown",
@@ -84,15 +84,15 @@
     ]
   },
   "dependencies": {
-    "@diplodoc/ajv": "^0.15.0",
+    "@diplodoc/ajv": "^0.16.0",
     "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.0",
     "@diplodoc/directive": "^1.0.0",
-    "@diplodoc/liquid": "^1.5.3",
-    "@diplodoc/notes-extension": "^1.0.0",
-    "@diplodoc/tabs-extension": "^4.0.1",
-    "@diplodoc/transform": "^5.0.2",
-    "@diplodoc/translation": "^2.0.1",
+    "@diplodoc/liquid": "^1.5.4",
+    "@diplodoc/notes-extension": "^1.0.1",
+    "@diplodoc/tabs-extension": "^4.0.2",
+    "@diplodoc/transform": "^5.0.4",
+    "@diplodoc/translation": "^2.0.2",
     "@diplodoc/utils": "^3.0.0",
     "@gravity-ui/uikit-themer": "^2.1.0",
     "@inquirer/prompts": "^8.3.2",
@@ -134,8 +134,8 @@
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.758.0",
     "@aws-sdk/lib-storage": "^3.758.0",
-    "@diplodoc/client": ">=6.0.0-rc.11 <6.0.0",
-    "@diplodoc/infra": "2.5.0",
+    "@diplodoc/client": ">=6.0.0-rc.12 <6.0.0",
+    "@diplodoc/infra": "2.6.0",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/mermaid-extension": "^3.0.1",
     "@diplodoc/openapi-extension": "^7.3.1",

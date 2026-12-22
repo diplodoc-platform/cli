@@ -5,8 +5,8 @@
 # substitute for cooldown. Security updates are evaluated independently and
 # are not delayed by these version-update cooldowns.
 #
-# Development-tool patch/minor updates may be grouped. Runtime dependencies and
-# major updates stay in individual pull requests for isolated review/rollback.
+# Keep known host and adapter updates together for review. Other major updates
+# stay in individual pull requests for isolated review and rollback.
 # Ignore entries are generated from dependency-policy.yml.
 
 version: 2
@@ -34,6 +34,19 @@ updates:
         dependency-type: 'development'
         patterns: ['eslint', 'eslint-*', 'prettier', 'prettier-*']
         update-types: ['minor', 'patch']
+      # Keep the runner and its version-locked adapters together, even across majors.
+      vitest-major:
+        dependency-type: 'development'
+        patterns: ['vitest', '@vitest/coverage-v8', '@vitest/ui']
+        update-types: ['major']
+      mermaid-layout:
+        patterns: ['mermaid', '@mermaid-js/layout-elk']
+      rspack:
+        patterns: ['@rspack/core', '@rspack/cli']
+      eslint-typescript:
+        patterns: ['@typescript-eslint/parser', '@typescript-eslint/eslint-plugin']
+      stylelint-gravity:
+        patterns: ['stylelint', '@gravity-ui/stylelint-config']
       vitest-coverage:
         dependency-type: 'development'
         patterns:

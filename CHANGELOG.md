@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.74.1](https://github.com/diplodoc-platform/cli/compare/v5.74.0...v5.74.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update Diplodoc packages and handle a leading BOM before includes ([a77f506](https://github.com/diplodoc-platform/cli/commit/a77f5064cc9acd6aabab310a3b01b83dd0ee15a1))
+
+## [5.74.0](https://github.com/diplodoc-platform/cli/compare/v5.73.3...v5.74.0) (2026-12-21)
+
+
+### Features
+
+* support allow patterns for TOCs and presets ([#2528](https://github.com/diplodoc-platform/cli/issues/2528)) ([d22d9af](https://github.com/diplodoc-platform/cli/commit/d22d9afec122e18797bfbfdea67e816507980841))
+
 ## [5.73.3](https://github.com/diplodoc-platform/cli/compare/v5.73.2...v5.73.3) (2026-12-08)
 
 
