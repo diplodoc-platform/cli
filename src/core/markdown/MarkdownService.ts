@@ -56,6 +56,7 @@ type Run = BaseRun<MarkdownServiceConfig> & {
 };
 
 type Options = {
+    reportPageInfo?: (message: string) => void;
     mode: 'build' | 'translate';
     skipMissingVars: boolean;
 };
@@ -734,6 +735,7 @@ export class MarkdownService {
             path,
             vars,
             logger: this.logger,
+            reportPageInfo: this.options.reportPageInfo,
             readFile: (path: RelativePath) => {
                 return this.run.read(join(this.run.input, path));
             },
