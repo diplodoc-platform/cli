@@ -116,10 +116,11 @@ export function resolveAssets(this: LoaderContext, content: string) {
     const assets: AssetInfo[] = [];
     const assetSizes = new Map<RelativePath, number>();
 
+    const included = findIncludedBlockRanges(content);
     const exclude = [
         ...this.api.deps.get().map(({location}) => location),
         ...this.api.comments.get(),
-        ...findIncludedBlockRanges(content),
+        ...included,
     ];
 
     const pageConstructorImages = new Set(findPcImages(content));
@@ -131,7 +132,7 @@ export function resolveAssets(this: LoaderContext, content: string) {
         ...findHtmlDownloadLinks(content),
     ]);
     const codeRanges = candidates.length
-        ? findAssetCodeRanges(content, this.options.mergeContentParts, this.options)
+        ? findAssetCodeRanges(content, this.options, included.length > 0)
         : [];
 
     for (const info of excludeCodeRanges(content, candidates, codeRanges, pageConstructorImages)) {

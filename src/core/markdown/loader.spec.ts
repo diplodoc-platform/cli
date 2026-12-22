@@ -278,6 +278,58 @@ describe('Markdown loader', () => {
     });
 
     describe('resolveBlockCodes', () => {
+        it.each(['\n', '\r\n'])(
+            'isolates fences in embedded sources from page downloads with line ending %j',
+            async (newline) => {
+                const content = [
+                    '[Download](before.txt)',
+                    '',
+                    '{% included (_includes/cached.md) %}',
+                    '~~~md',
+                    '[Example](cached.txt)',
+                    '{% endincluded %}',
+                    '{% included (another.md) %}',
+                    'Extra content.',
+                    '{% endincluded %}',
+                    '',
+                    '[Download](after.txt)',
+                    '',
+                    '~~~md',
+                    '[Example](literal.txt)',
+                    '~~~',
+                    '',
+                    '[Download](last.txt)',
+                ].join(newline);
+                const context = loaderContext(content, {options: {mergeContentParts: false}});
+
+                expect(await loader.call(context, content)).toBe(content);
+                const assets = context.api.assets.get();
+                expect(assets.map(({path}) => path)).toEqual([
+                    'before.txt',
+                    'after.txt',
+                    'last.txt',
+                ]);
+                expect(inspectMarkdown.call(context, content).assets).toEqual(assets);
+            },
+        );
+
+        it('keeps an outer fence open across embedded sources', async () => {
+            const content = [
+                '~~~md',
+                '{% included (part.md) %}',
+                '~~~',
+                '{% endincluded %}',
+                '[Example](literal.txt)',
+                '~~~',
+                '',
+                '![Image](real.svg)',
+            ].join('\n');
+            const context = loaderContext(content);
+
+            expect(await loader.call(context, content)).toBe(content);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual(['real.svg']);
+        });
+
         it.each([false, true])(
             'ignores links in fenced examples with mergeContentParts=%s',
             async (mergeContentParts) => {
@@ -1938,7 +1990,7 @@ describe('Markdown loader', () => {
             expect(result).toEqual(content);
         });
 
-        it.skip('should skip in code content', async () => {
+        it('keeps a linked image but skips a download inside a fence', async () => {
             const content = dedent`
                 Simple text
                 [![img](./some.png)](./some-big.png)
@@ -1949,7 +2001,10 @@ describe('Markdown loader', () => {
             const context = loaderContext(content, {});
 
             const result = await loader.call(context, content);
-            expect(context.api.assets.set).toBeCalledWith(['some.png', 'some-big.png']);
+            expect(context.api.assets.get().map(({path}) => path)).toEqual([
+                'some.png',
+                'some-big.png',
+            ]);
             expect(result).toEqual(content);
         });
 

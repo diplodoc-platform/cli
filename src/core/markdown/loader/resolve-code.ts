@@ -21,6 +21,7 @@ import {visibility} from '@diplodoc/transform/plugins/visibility';
 import {sortedIndex, sortedLastIndex} from 'lodash';
 import {parseDocument, parse as parseYaml, visit} from 'yaml';
 
+import {stripIncludedBlocks} from '../included';
 import {createColorPlugin, createNoTranslatePlugin, cut, notes, tabs} from '../render-plugins';
 import {MarkdownItConstructor, observeInlineBackticks} from '../parser';
 
@@ -939,8 +940,29 @@ function collectAssetCodeRanges(
 
 export function findAssetCodeRanges(
     content: string,
-    mergeContentParts: boolean,
-    syntax: AssetCodeSyntax,
+    syntax: AssetCodeSyntax & {mergeContentParts: boolean},
+    hasIncludedBlocks: boolean,
 ): Location[] {
-    return collectAssetCodeRanges(content, mergeContentParts && content.includes('!['), syntax);
+    const includeInlineCode = syntax.mergeContentParts && content.includes('![');
+    if (!hasIncludedBlocks) {
+        return collectAssetCodeRanges(content, includeInlineCode, syntax);
+    }
+
+    // The renderer parses embedded sources separately. A fence in one source must
+    // not open or close a code block on the page. Asset positions still refer to the original.
+    const lines = content.split('\n');
+    const starts = computeLineStarts(lines);
+    const boundaries: number[] = [];
+    const removedLengths = [0];
+    const page = stripIncludedBlocks(lines, (_key, start, end) => {
+        const skipped = removedLengths[boundaries.length];
+        boundaries.push(starts[start] - skipped);
+        removedLengths.push(skipped + (starts[end + 1] ?? content.length) - starts[start]);
+    });
+    const original = (offset: number) =>
+        offset + removedLengths[sortedLastIndex(boundaries, offset)];
+    return collectAssetCodeRanges(page, includeInlineCode, syntax).map(([start, end]) => [
+        original(start),
+        original(end),
+    ]);
 }
