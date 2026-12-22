@@ -188,9 +188,23 @@ describe('CLI owned document rendering', () => {
         await run.transform(file, source, options);
         expect(messages).toHaveLength(6);
 
-        run.resetPageDeprecations();
+        run.resetPageDiagnostics();
         await run.transform(file, source, page);
         expect(messages).toHaveLength(8);
+    });
+
+    it('reports page info once per build or watch batch even with deprecations muted', () => {
+        const {run} = setupDocumentRun();
+        const info = vi.spyOn(run.logger, 'info');
+        const diagnostic = {level: 'info' as const, message: 'file.md:2'};
+        run.logger.setup({deprecationWarnings: false});
+        run.reportPageDiagnostic(diagnostic);
+        run.reportPageDiagnostic(diagnostic);
+        run.reportPageDiagnostic({...diagnostic, message: 'other.md:2'});
+        expect(info).toHaveBeenCalledTimes(2);
+        run.resetPageDiagnostics();
+        run.reportPageDiagnostic(diagnostic);
+        expect(info).toHaveBeenCalledTimes(3);
     });
 
     it('preserves ordinary logger topics and unlocated plugin deprecations', () => {

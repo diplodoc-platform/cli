@@ -13,7 +13,16 @@ type YamlError = {
 
 function safeExtractFrontmatter(this: LoaderContext, content: string) {
     try {
-        return extractFrontMatter(content);
+        // Translation runs liquidDocument on the body, which owns its diagnostic.
+        if (this.mode === 'translate' && !this.options.disableLiquid) {
+            return extractFrontMatter(content);
+        }
+        return extractFrontMatter(content, {
+            onInvalidFrontMatter: (line: number) => {
+                const message = `[POSSIBLE_INVALID_FRONT_MATTER] ${this.path}:${line} — This block looks like YAML front matter but contains a syntax error.`;
+                (this.reportPageInfo ?? this.logger.info)(message);
+            },
+        });
     } catch (error) {
         const err = error as YamlError;
         if (err.reason === 'duplicated mapping key') {

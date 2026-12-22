@@ -1,3 +1,4 @@
+import type * as Liquid from '@diplodoc/liquid';
 import type {Mock} from 'vitest';
 import type {AssetInfo, Collect} from './types';
 import type {LoaderContext} from './loader';
@@ -5,7 +6,7 @@ import type * as CoreUtils from '~/core/utils';
 
 import {describe, expect, it, vi} from 'vitest';
 import {dedent} from 'ts-dedent';
-import {SourceMap} from '@diplodoc/liquid';
+import {SourceMap, extractFrontMatter} from '@diplodoc/liquid';
 
 import {Logger} from '~/core/logger';
 
@@ -14,6 +15,10 @@ import {extractIncludedBlocks} from './included';
 import {resolveNoTranslate} from './loader/resolve-no-translate';
 
 vi.mock('~/core/logger');
+vi.mock('@diplodoc/liquid', async (importOriginal) => {
+    const actual = await importOriginal<typeof Liquid>();
+    return {...actual, extractFrontMatter: vi.fn(actual.extractFrontMatter)};
+});
 vi.mock('~/core/utils', async (importOriginal) => {
     const actual = (await importOriginal()) as typeof CoreUtils;
     return {
@@ -129,6 +134,33 @@ describe('Markdown loader', () => {
     });
 
     describe('mangleFrontMatter', () => {
+        it.each([true, false])(
+            'forwards only likely YAML errors as page info (build: %s)',
+            async (build) => {
+                const content = '---\ntitle: [broken\n---\nBody';
+                const context = loaderContext(content);
+                const info = vi.fn();
+                if (build) {
+                    context.reportPageInfo = info;
+                } else {
+                    context.logger.info = Object.assign(info, {count: 0});
+                }
+                vi.mocked(extractFrontMatter).mockImplementationOnce((source, options) => {
+                    const {onInvalidFrontMatter} = options as {
+                        onInvalidFrontMatter: (line: number) => void;
+                    };
+                    onInvalidFrontMatter(2);
+                    return [{}, source, ''];
+                });
+
+                expect(await loader.call(context, content)).toBe(content);
+                expect(info).toHaveBeenCalledOnce();
+                expect(info).toHaveBeenCalledWith(
+                    '[POSSIBLE_INVALID_FRONT_MATTER] file.md:2 — This block looks like YAML front matter but contains a syntax error.',
+                );
+            },
+        );
+
         it('removes a leading BOM before computing include offsets', async () => {
             const marker = '{% include [part](part.md) %}';
             const body = marker + '\n\nA\uFEFFB';

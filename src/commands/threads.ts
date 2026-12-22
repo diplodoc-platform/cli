@@ -1,3 +1,4 @@
+import type {PageDiagnostic} from './build/run';
 import type {LogConsumer, LogRecord} from '~/core/logger';
 import type {WorkerOptions} from 'worker_threads';
 
@@ -23,11 +24,11 @@ let argv: string[] = [];
 
 const MAX_TASKS_PER_WORKER = 50;
 
-// Page deprecations are merged by the owning build, across all workers.
-type ThreadLog = LogRecord | {pageDeprecation: string};
+// Page diagnostics are merged by the owning build, across all workers.
+type ThreadLog = LogRecord | {pageDiagnostic: PageDiagnostic};
 const workerLog = isMainThread ? undefined : new Subject<ThreadLog>();
-export const sendPageDeprecation = workerLog
-    ? (message: string) => workerLog.next({pageDeprecation: message})
+export const sendPageDiagnostic = workerLog
+    ? (pageDiagnostic: PageDiagnostic) => workerLog.next({pageDiagnostic})
     : undefined;
 
 type ThreadAPI = {
@@ -185,7 +186,7 @@ export async function init(_program: Program, runargv: string[]) {
     }
 }
 
-export async function setup(onPageDeprecation?: (message: string) => void) {
+export async function setup(onPageDiagnostic?: (diagnostic: PageDiagnostic) => void) {
     if (!threads.length) {
         return;
     }
@@ -208,12 +209,13 @@ export async function setup(onPageDeprecation?: (message: string) => void) {
                 program.logger.subscribe({
                     subscribe: (receive) =>
                         records.subscribe((record: ThreadLog) => {
-                            if ('pageDeprecation' in record) {
-                                (onPageDeprecation ?? program.logger.deprecation)(
-                                    record.pageDeprecation,
-                                );
-                            } else {
+                            if (!('pageDiagnostic' in record)) {
                                 receive(record);
+                            } else if (onPageDiagnostic) {
+                                onPageDiagnostic(record.pageDiagnostic);
+                            } else {
+                                const {level, message} = record.pageDiagnostic;
+                                program.logger[level](message);
                             }
                         }),
                 });
