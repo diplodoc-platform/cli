@@ -1,0 +1,3 @@
+# faq/article
+
+Example article.

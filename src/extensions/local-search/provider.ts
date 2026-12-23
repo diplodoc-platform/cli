@@ -7,6 +7,8 @@ import {createHash} from 'node:crypto';
 
 import {shortLink} from '@diplodoc/cli/lib/utils';
 
+import {collectSearchGroups} from './groups';
+
 export type ProviderConfig = Pick<WorkerConfig, 'tolerance' | 'confidence'> & {
     enabled: boolean;
 };
@@ -17,6 +19,8 @@ export class LocalSearchProvider implements SearchProvider {
     private _config: ProviderConfig;
 
     private indexer: Indexer;
+
+    private scope?: ReturnType<typeof collectSearchGroups>;
 
     private outputDir: string;
 
@@ -44,7 +48,10 @@ export class LocalSearchProvider implements SearchProvider {
         const url = path.replace(extname(path), '') + '.html';
         const prettyUrl = skipHtmlExtension ? shortLink(url) : url;
 
-        this.indexer.add(lang, prettyUrl, info);
+        this.scope ??= collectSearchGroups(this.run.toc.tocs);
+        const searchGroup = this.scope.pages.get(path);
+
+        this.indexer.add(lang, prettyUrl, searchGroup ? {...info, searchGroup} : info);
     }
 
     async release() {
@@ -68,7 +75,7 @@ export class LocalSearchProvider implements SearchProvider {
             await this.run.write(join(this.run.output, registryLink), registry as string, true);
             await this.run.write(
                 join(this.run.output, resourcesLink),
-                this.resources(indexLink, registryLink, languageLink),
+                this.resources(lang, indexLink, registryLink, languageLink),
                 true,
             );
             await this.run.write(
@@ -109,8 +116,13 @@ export class LocalSearchProvider implements SearchProvider {
         return join(this.outputDir, lang, `${this.nocache}-resources.js`);
     }
 
-    private resources(indexLink: string, registryLink: string, languageLink: string) {
+    private resources(lang: string, indexLink: string, registryLink: string, languageLink: string) {
+        // Header pages share the same resource script as the results page.
+        const ids = this.scope?.groups.length ? this.indexer.getGroupIds(lang) : undefined;
+        const groups = this.scope?.groups.filter(({value}) => ids?.has(value));
+
         const resources = {
+            groups: groups?.length ? groups : undefined,
             index: indexLink,
             registry: registryLink,
             language: languageLink || undefined,

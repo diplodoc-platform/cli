@@ -1,0 +1,27 @@
+title: Guides
+href: index.md
+items:
+  - name: Readers
+    labeled: true
+    items:
+      - name: Disk
+        searchGroup: true
+        include:
+          mode: link
+          path: disk/toc.yaml
+      - name: Not installed
+        searchGroup: true
+        when: false
+        href: absent.md
+  - name: Private
+    hidden: true
+    searchGroup: true
+    href: hidden.md
+  - name: Mail
+    searchGroup:
+      title: Mail support
+    items:
+      - include: {mode: link, path: support/toc.yaml}
+      - include: {mode: link, path: faq/toc.yaml}
+  - include: {mode: link, path: news/toc.yaml}
+    searchGroup: {title: Updates}
