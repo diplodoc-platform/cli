@@ -151,10 +151,11 @@ items:
 `true` uses the resolved item name. Use `searchGroup.title` to provide a
 different filter label or to mark an unnamed include. The closest marked
 ancestor supplies the group for each page, including linked TOCs. A nested
-marker overrides that choice for its subtree. A labeled ancestor supplies
-the menu heading. Groups with the same title under the same heading in one
-root TOC share an option. If a page occurs in multiple groups, the first
-grouped occurrence wins.
+marker overrides that choice for its subtree. Both search menus show a flat
+list. Labeled TOC headings stay in the navigation. Use distinct titles for
+guides in different sections, for example `Disk API` and `Mail API`. Groups
+with the same title under the same labeled ancestor in one root TOC share
+an option. If a page occurs in multiple groups, the first grouped occurrence wins.
 
 The menu follows TOC order after conditions and includes resolve. Only groups
 with indexed pages in the current language appear. Ungrouped pages remain

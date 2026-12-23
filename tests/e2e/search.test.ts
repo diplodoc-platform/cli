@@ -16,7 +16,7 @@ describe('Local search', () => {
         await compareDirectories(outputPath);
     });
 
-    it('uses the resolved TOC order and emits only groups with indexed pages', async () => {
+    it('emits a flat list of indexed groups in resolved TOC order, without labeled headings', async () => {
         const {inputPath, outputPath} = getTestPaths('mocks/search-groups');
         await TestAdapter.testBuildPass(inputPath, outputPath, {
             md2md: false,
@@ -36,8 +36,8 @@ describe('Local search', () => {
         };
         const {groups} = await resource('-resources.js');
         expect(groups).toEqual([
-            {value: expect.any(String), section: 'Readers', title: 'Disk'},
-            {value: expect.any(String), section: 'Readers', title: 'Disk API'},
+            {value: expect.any(String), title: 'Disk'},
+            {value: expect.any(String), title: 'Disk API'},
             {value: expect.any(String), title: 'Mail support'},
             {value: expect.any(String), title: 'Updates'},
         ]);
