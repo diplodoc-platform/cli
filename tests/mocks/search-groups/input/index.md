@@ -1,0 +1,3 @@
+# index
+
+Example article.

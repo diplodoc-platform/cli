@@ -1,0 +1,3 @@
+# hidden
+
+Example article.

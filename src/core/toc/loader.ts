@@ -283,6 +283,9 @@ async function templateFields(this: LoaderContext, toc: RawToc): Promise<RawToc>
         for (const field of ['name', 'href'] as const) {
             interpolate(item, field);
         }
+        if (item.searchGroup && typeof item.searchGroup === 'object') {
+            interpolate(item.searchGroup, 'title');
+        }
 
         return item;
     });
@@ -453,6 +456,17 @@ function mergeIncludedItems(
         item.items = (item.items || []).concat(toc.items || []);
 
         return item;
+    }
+
+    // An unnamed include is expanded inline, so keep its explicit group on the children.
+    if (item.searchGroup) {
+        const marker = item.searchGroup;
+        if (marker === true) {
+            throw new Error(`Unnamed include in ${this.path} requires searchGroup.title`);
+        }
+        toc.items?.forEach((child) => {
+            child.searchGroup ??= marker;
+        });
     }
 
     if (noIndex) {
