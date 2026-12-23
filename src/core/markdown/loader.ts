@@ -49,6 +49,7 @@ export type LoaderContext = LiquidContext & {
     path: NormalizedPath;
     vars: Hash;
     logger: Logger;
+    reportPageInfo?: (message: string) => void;
     emitFile(path: NormalizedPath, content: string): Promise<void>;
     readFile(path: NormalizedPath): Promise<string>;
     fullPath(path: RelativePath): AbsolutePath;

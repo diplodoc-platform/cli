@@ -98,6 +98,7 @@ export function readCliHostFeatures(
                   url: state.feedback.url,
                   page: state.router.pathname,
                   ...(state.viewerInterface?.['feedback-comment'] === true && {showComment: true}),
+                  ...(state.viewerInterface?.['feedback-aside'] === false && {showAside: false}),
               }
             : undefined;
 

@@ -233,7 +233,7 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
     async action() {
         const {outputFormat} = this.config;
 
-        this.run = new Run(this.config, threads.sendPageDeprecation);
+        this.run = new Run(this.config, threads.sendPageDeprecation, threads.sendPageInfo);
 
         this.run.logger.pipe(this.logger);
 
@@ -252,7 +252,10 @@ export class Build extends BaseProgram<BuildConfig, BuildArgs> {
             return;
         }
 
-        await threads.setup((message) => this.run.reportPageDeprecation(message));
+        await threads.setup({
+            deprecation: (message) => this.run.reportPageDeprecation(message),
+            info: (message) => this.run.reportPageInfo(message),
+        });
 
         console.log('Collect project files info');
         const paths = await this.collectInputFiles('**/toc.yaml');

@@ -1,8 +1,73 @@
+import type {Run} from '~/commands/build';
+
 import {describe, expect, it} from 'vitest';
+import {renderStaticPage} from '@diplodoc/client/static';
+import {parse} from 'node-html-parser';
 
 import {Template} from '~/core/template';
+import {normalizePath} from '~/core/utils';
+
+import {EntryService} from '../../../services/entry';
 
 import {readCliDocumentHead} from './document-head';
+
+describe('static document favicon', () => {
+    async function renderIcons(projectIcon?: string, pageIcon?: string) {
+        const config = {
+            langs: ['en'],
+            interface: projectIcon ? {'favicon-src': projectIcon} : {},
+        };
+        const entry = new EntryService({config} as Run);
+        const path = normalizePath('en/guide.md');
+        const html = '<p>Guide</p>';
+        const state = await entry.state(path, {
+            leading: false,
+            title: 'Guide',
+            html,
+            headings: [],
+            meta: pageIcon === undefined ? {} : {interface: {'favicon-src': pageIcon}},
+        });
+        const template = new Template(path, state.lang);
+
+        entry.prepareHead(template, state, {id: 'book', path: normalizePath('en/toc.yaml')});
+        const {articleMetadata, ...head} = readCliDocumentHead(template);
+        const document = await renderStaticPage({
+            source: {path: 'en/guide.html', html, metadata: articleMetadata},
+            document: {
+                ...head,
+                lang: state.lang,
+                baseHref: '../',
+                manifest: {styles: [], headScripts: [], bodyScripts: [], preload: []},
+            },
+        });
+
+        return parse(document)
+            .querySelectorAll('head link[rel~="icon"]')
+            .map((link) => link.attributes);
+    }
+
+    it('leaves icon discovery to the browser by default', async () => {
+        expect(await renderIcons()).toEqual([]);
+    });
+
+    it('keeps the project icon relative to the publication root', async () => {
+        const href = '_assets/brand.ico';
+
+        expect(await renderIcons(href)).toEqual([{rel: 'icon', href, type: 'image/x-icon'}]);
+    });
+
+    it('replaces the project icon with the page icon exactly once', async () => {
+        const href = '/guide.svg?v=2#logo';
+
+        expect(await renderIcons('_assets/brand.ico', href)).toEqual([
+            {rel: 'icon', href, type: 'image/svg+xml'},
+        ]);
+    });
+
+    it('omits the project icon when the page explicitly clears favicon-src', async () => {
+        expect(await renderIcons('_assets/brand.ico', '')).toEqual([]);
+    });
+});
 
 describe('CLI host document metadata', () => {
     it('leaves title decoding to the static renderer', () => {

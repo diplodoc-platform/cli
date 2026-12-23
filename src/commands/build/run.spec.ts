@@ -193,6 +193,51 @@ describe('CLI owned document rendering', () => {
         expect(messages).toHaveLength(8);
     });
 
+    it('keeps the BuildRun callback string-only and specific to deprecations', () => {
+        const {run: base} = setupDocumentRun();
+        const messages: string[] = [];
+        const run = new Run(base.config, (message: string) => messages.push(message));
+        const info = vi.spyOn(run.logger, 'info').mockImplementation(() => {});
+        const {log} = run['transformConfig'](normalizePath('a.md'), {}, true);
+        const message =
+            '[DEPRECATED CODE] Feature at a.md:2:3. Use replacement. Removal: version 6.';
+
+        log.deprecation(message);
+        run.reportPageInfo('file.md:2');
+        expect(messages).toEqual([message]);
+        expect(info).toHaveBeenCalledWith('file.md:2');
+        run.logger.setup({deprecationWarnings: false});
+        log.deprecation(message);
+        expect(messages).toEqual([message]);
+    });
+
+    it('keeps the legacy reset scoped to deprecations, even with identical messages', () => {
+        const {run} = setupDocumentRun();
+        for (let i = 0; i < 2; i++) {
+            run.reportPageDeprecation('a.md:2');
+            run.reportPageInfo('a.md:2');
+        }
+        expect(run.logger.deprecation).toHaveBeenCalledTimes(1);
+        expect(run.logger.info).toHaveBeenCalledTimes(1);
+        run.resetPageDeprecations();
+        run.reportPageDeprecation('a.md:2');
+        run.reportPageInfo('a.md:2');
+        expect(run.logger.deprecation).toHaveBeenCalledTimes(2);
+        expect(run.logger.info).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports page info once per build or watch batch even with deprecations muted', () => {
+        const {run} = setupDocumentRun();
+        run.logger.setup({deprecationWarnings: false});
+        run.reportPageInfo('file.md:2');
+        run.reportPageInfo('file.md:2');
+        run.reportPageInfo('other.md:2');
+        expect(run.logger.info).toHaveBeenCalledTimes(2);
+        run.resetPageDiagnostics();
+        run.reportPageInfo('file.md:2');
+        expect(run.logger.info).toHaveBeenCalledTimes(3);
+    });
+
     it('preserves ordinary logger topics and unlocated plugin deprecations', () => {
         const {run} = setupDocumentRun();
         const {log} = run['transformConfig'](normalizePath('a.md'), {}, true);

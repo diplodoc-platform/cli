@@ -174,6 +174,11 @@ describe('Pdf page with custom icon', () => {
         const html = parse(await readFile(join(outputPath, 'index.html'), 'utf8'));
         const payload = html.querySelector('script#diplodoc-app-state')?.rawText;
         if (!payload) throw new Error('Missing article state');
+        const control = html.querySelector('a[href="pdf/output.pdf"][aria-label="PDF"]');
+        expect(control?.querySelector('img')?.getAttribute('src')).toBe(
+            '_assets/custom-pdf-icon.svg',
+        );
+
         expect(JSON.parse(payload)['cli.document'].features.pdf).toEqual({
             href: 'pdf/output.pdf',
             position: 'header',

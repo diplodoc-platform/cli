@@ -45,6 +45,10 @@ describe('standard client features', () => {
             feedback: {url: '/feedback', page: 'ru/guide', showComment: true},
         });
         expect(readCliHostFeatures(disabled, {})).toBeUndefined();
+        const footerOnly = page({feedback, viewerInterface: {'feedback-aside': false}});
+        expect(readCliHostFeatures(footerOnly, {})).toEqual({
+            feedback: {url: '/feedback', page: 'ru/guide', showAside: false},
+        });
     });
 
     it('forwards PDF settings and labels even when the reader hides the TOC', () => {

@@ -13,6 +13,7 @@ import {createIDGeneratorByStrategy} from '@diplodoc/utils';
 
 import {configPath} from '~/core/config';
 import {ASSETS_FOLDER, YFM_CONFIG_FILENAME} from '~/constants';
+import {LogLevel} from '~/core/logger';
 import {Run as BaseRun} from '~/core/run';
 import {VarsService} from '~/core/vars';
 import {MetaService} from '~/core/meta';
@@ -36,6 +37,8 @@ import {getPageLinkPlugins} from './features/output-html/utils';
 import {HIGHLIGHT_STYLES_ROOT} from './features/themer/constants';
 import {configureTransform} from './transform-configuration';
 import {inspectMergeSourceSyntax} from './footnote-inspection';
+
+export type PageLogLevel = typeof LogLevel.DEPRECATION | typeof LogLevel.INFO;
 
 type TransformOptions = {
     deps: IncludeInfo[];
@@ -97,7 +100,7 @@ export class Run extends BaseRun<BuildConfig> {
 
     private titlesRevision = -1;
 
-    private seenPageDeprecations?: Set<string>;
+    private seenPageDiagnostics: Partial<Record<PageLogLevel, Set<string>>> = {};
 
     private readonly pageLog: typeof this.logger;
 
@@ -113,7 +116,11 @@ export class Run extends BaseRun<BuildConfig> {
         return join(ASSETS_FOLDER);
     }
 
-    constructor(config: BuildConfig, sendPageDeprecation?: (message: string) => void) {
+    constructor(
+        config: BuildConfig,
+        sendPageDeprecation?: (message: string) => void,
+        sendPageInfo = (message: string) => this.reportPageInfo(message),
+    ) {
         super(config);
         this.pageLog = createPageLogger(
             this.logger,
@@ -141,7 +148,11 @@ export class Run extends BaseRun<BuildConfig> {
         this.entry = new EntryService(this);
         this.vcs = new VcsService(this);
         this.leading = new LeadingService(this);
-        this.markdown = new MarkdownService(this);
+        this.markdown = new MarkdownService(this, {
+            mode: 'build',
+            skipMissingVars: false,
+            reportPageInfo: sendPageInfo,
+        });
         this.anchors = new AnchorsService(this);
         this.search = new SearchService(this);
         this.redirects = new RedirectsService(this);
@@ -169,18 +180,21 @@ export class Run extends BaseRun<BuildConfig> {
     }
 
     reportPageDeprecation(message: string) {
-        if (!this.logger.deprecationWarnings) {
-            return;
-        }
-        this.seenPageDeprecations ??= new Set();
-        if (!this.seenPageDeprecations.has(message)) {
-            this.seenPageDeprecations.add(message);
-            this.logger.deprecation(message);
+        if (this.logger.deprecationWarnings) {
+            this.reportPageDiagnostic(LogLevel.DEPRECATION, message);
         }
     }
 
     resetPageDeprecations() {
-        this.seenPageDeprecations = undefined;
+        this.seenPageDiagnostics[LogLevel.DEPRECATION] = undefined;
+    }
+
+    reportPageInfo(message: string) {
+        this.reportPageDiagnostic(LogLevel.INFO, message);
+    }
+
+    resetPageDiagnostics() {
+        this.seenPageDiagnostics = {};
     }
 
     async transform(file: NormalizedPath, markdown: string, options: TransformOptions) {
@@ -302,6 +316,14 @@ export class Run extends BaseRun<BuildConfig> {
         }
 
         return alternates[base] || [];
+    }
+
+    private reportPageDiagnostic(level: PageLogLevel, message: string) {
+        const seen = (this.seenPageDiagnostics[level] ??= new Set<string>());
+        if (!seen.has(message)) {
+            seen.add(message);
+            this.logger[level](message);
+        }
     }
 
     private async render(
