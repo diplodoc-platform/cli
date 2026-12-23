@@ -5,7 +5,7 @@ import {dirname, join} from 'node:path';
 
 import {isExternalHref, normalizePath} from '@diplodoc/cli/lib/utils';
 
-type Group = {value: string; title: string; section?: string};
+type Group = {value: string; title: string};
 
 // Walk the resolved tree so conditions, includes and rebased links follow the TOC.
 // A page has a single registry entry. The first grouped occurrence owns it.
@@ -31,7 +31,7 @@ export function collectSearchGroups(tocs: Toc[]) {
                     // Keep deep links stable when unrelated products are disabled.
                     const key = JSON.stringify([toc.path, section, title]);
                     group = createHash('sha256').update(key).digest('hex').slice(0, 12);
-                    groups.set(group, {value: group, title, section});
+                    groups.set(group, {value: group, title});
                 }
 
                 if (group && item.href && !isExternalHref(item.href)) {
