@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.75.1](https://github.com/diplodoc-platform/cli/compare/v5.75.0...v5.75.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** Update dev:@diplodoc/search-extension@3.2.1 ([#2554](https://github.com/diplodoc-platform/cli/issues/2554)) ([584639e](https://github.com/diplodoc-platform/cli/commit/584639ebd36fccd9a94804300c428fa44ff6d89d))
+
 ## [5.75.0](https://github.com/diplodoc-platform/cli/compare/v5.74.1...v5.75.0) (2026-12-24)
 
 
