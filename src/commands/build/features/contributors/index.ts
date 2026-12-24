@@ -36,8 +36,13 @@ export class Contributors {
         getBaseHooks(program).Config.tap('Contributors', (config, args) => {
             config.vcsPath = toggleable('vcsPath', args, config);
             config.mtimes = toggleable('mtimes', args, config);
-            config.authors = toggleable('authors', args, config);
-            config.contributors = toggleable('contributors', args, config);
+
+            // Missing flags disable history lookup only. Explicit opt-outs also hide
+            // credits supplied by front matter or a previous Markdown build.
+            for (const field of ['authors', 'contributors'] as const) {
+                const usePrepared = !(field in args) && !(field in config);
+                config[field] = {...toggleable(field, args, config), usePrepared};
+            }
 
             if (defined('ignoreAuthor', args)) {
                 config.authors.ignore = args.ignoreAuthor as string[];

@@ -1,9 +1,11 @@
 import {access, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {describe, expect, test} from 'vitest';
+import {parse} from 'node-html-parser';
 import {extractFrontMatter} from '@diplodoc/transform/frontmatter';
 
 import {TestAdapter, cleanupDirectory, getTestPaths} from '../fixtures';
+import {readArticle} from '../fixtures/article';
 
 const PAGE_PATHS = ['index.md', 'nested/article.md', 'landing.yaml'];
 
@@ -45,9 +47,26 @@ describe('static Markdown companions', () => {
         expect(html).toContain('https://example.com/custom.css');
         expect(html).toContain('https://example.com/custom.js');
         expect(html).toContain('https://api.example.com');
-        expect(html).toContain(
-            '<link rel="alternate" href="https://example.com/docs/index.md" type="text/markdown" title="Markdown version" />',
+        const document = parse(html);
+        const alternate = document.querySelectorAll(
+            'head link[rel="alternate"][type="text/markdown"]',
         );
+        expect(alternate).toHaveLength(1);
+        expect(alternate[0].attributes).toMatchObject({
+            href: 'https://example.com/docs/index.md',
+            title: 'Markdown version',
+        });
+        expect(
+            document.querySelectorAll('link[href="https://example.com/custom.css"]'),
+        ).toHaveLength(1);
+        expect(
+            document.querySelectorAll('script[src="https://example.com/custom.js"]'),
+        ).toHaveLength(1);
+
+        const nested = await readFile(join(`${outputPath}-html`, 'nested/article.html'), 'utf8');
+        const article = readArticle(nested);
+        expect(article.markdownHref).toBe('nested/article.md');
+        expect(nested).toMatch(/<a\b[^>]*href="nested\/article\.md"/);
 
         const llms = await readFile(join(`${outputPath}-html`, 'llms.txt'), 'utf8');
         expect(llms).toContain('(https://example.com/docs/index.md)');
@@ -109,6 +128,10 @@ describe('static Markdown companions', () => {
         await expect(access(join(outputPath, 'audience.md'))).rejects.toThrow();
 
         const html = await readFile(join(outputPath, 'index.html'), 'utf8');
-        expect(html).toContain('"markdownActions":"none"');
+        const article = readArticle(html);
+
+        expect(html).not.toContain('type="text/markdown"');
+        expect(article).not.toHaveProperty('markdownHref');
+        expect(html).not.toMatch(/<a\b[^>]*href="index\.md"/);
     });
 });

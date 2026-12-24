@@ -4,6 +4,8 @@ import {join, resolve} from 'node:path';
 import {execa} from 'execa';
 import {expect, test} from 'vitest';
 
+import {readArticle} from '../fixtures/article';
+
 test.each([true, false])(
     'actual configured attrs=%s keeps renderer and local-anchor lint aligned',
     async (enabled) => {
@@ -43,15 +45,7 @@ test.each([true, false])(
             expect(result.signal).toBeUndefined();
             expect(result.exitCode, result.stderr).toBe(0);
             const page = await readFile(join(output, 'index.html'), 'utf8');
-            const payload = page.match(
-                /<script type="application\/json" id="diplodoc-state">\s*([\s\S]*?)\s*<\/script>/,
-            )?.[1];
-            if (payload === undefined) {
-                throw new Error('Diplodoc state not found');
-            }
-            const html = JSON.parse(
-                payload.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'),
-            ).data.html;
+            const {html} = readArticle(page);
             expect(html.includes('id="paragraph"')).toBe(enabled);
             expect(html.includes('class="extra"')).toBe(enabled);
             expect(html.includes('Hello { name }')).toBe(!enabled);

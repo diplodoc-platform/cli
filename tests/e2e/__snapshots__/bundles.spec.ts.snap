@@ -3,27 +3,272 @@
 exports[`Check bundles > bundles list is correct > filelist 1`] = `
 "[
   ".yfm",
-  "_bundle/app-css",
-  "_bundle/app-js",
-  "_bundle/app-rtl-css",
+  "_bundle/KaTeX_AMS-Regular-CYEKBG2K.woff",
+  "_bundle/KaTeX_AMS-Regular-JKX5W2C4.ttf",
+  "_bundle/KaTeX_AMS-Regular-U6PRYMIZ.woff2",
+  "_bundle/KaTeX_Caligraphic-Bold-5QL5CMTE.woff2",
+  "_bundle/KaTeX_Caligraphic-Bold-WZ3QSGD3.woff",
+  "_bundle/KaTeX_Caligraphic-Bold-ZTS3R3HK.ttf",
+  "_bundle/KaTeX_Caligraphic-Regular-3LKEU76G.woff",
+  "_bundle/KaTeX_Caligraphic-Regular-A7XRTZ5Q.ttf",
+  "_bundle/KaTeX_Caligraphic-Regular-KX5MEWCF.woff2",
+  "_bundle/KaTeX_Fraktur-Bold-2QVFK6NQ.woff2",
+  "_bundle/KaTeX_Fraktur-Bold-T4SWXBMT.woff",
+  "_bundle/KaTeX_Fraktur-Bold-WGHVTYOR.ttf",
+  "_bundle/KaTeX_Fraktur-Regular-2PEIFJSJ.woff2",
+  "_bundle/KaTeX_Fraktur-Regular-5U4OPH2X.ttf",
+  "_bundle/KaTeX_Fraktur-Regular-PQMHCIK6.woff",
+  "_bundle/KaTeX_Main-Bold-2GA4IZIN.woff",
+  "_bundle/KaTeX_Main-Bold-W5FBVCZM.ttf",
+  "_bundle/KaTeX_Main-Bold-YP5VVQRP.woff2",
+  "_bundle/KaTeX_Main-BoldItalic-4P4C7HJH.woff",
+  "_bundle/KaTeX_Main-BoldItalic-N4V3DX7S.woff2",
+  "_bundle/KaTeX_Main-BoldItalic-ODMLBJJQ.ttf",
+  "_bundle/KaTeX_Main-Italic-I43T2HSR.ttf",
+  "_bundle/KaTeX_Main-Italic-RELBIK7M.woff2",
+  "_bundle/KaTeX_Main-Italic-SASNQFN2.woff",
+  "_bundle/KaTeX_Main-Regular-ARRPAO67.woff2",
+  "_bundle/KaTeX_Main-Regular-P5I74A2A.woff",
+  "_bundle/KaTeX_Main-Regular-W74P5G27.ttf",
+  "_bundle/KaTeX_Math-BoldItalic-6EBV3DK5.woff",
+  "_bundle/KaTeX_Math-BoldItalic-K4WTGH3J.woff2",
+  "_bundle/KaTeX_Math-BoldItalic-VB447A4D.ttf",
+  "_bundle/KaTeX_Math-Italic-6KGCHLFN.woff2",
+  "_bundle/KaTeX_Math-Italic-KKK3USB2.woff",
+  "_bundle/KaTeX_Math-Italic-SON4MRCA.ttf",
+  "_bundle/KaTeX_SansSerif-Bold-RRNVJFFW.woff2",
+  "_bundle/KaTeX_SansSerif-Bold-STQ6RXC7.ttf",
+  "_bundle/KaTeX_SansSerif-Bold-X5M5EMOD.woff",
+  "_bundle/KaTeX_SansSerif-Italic-HMPFTM52.woff2",
+  "_bundle/KaTeX_SansSerif-Italic-PSN4QKYX.woff",
+  "_bundle/KaTeX_SansSerif-Italic-WTBAZBGY.ttf",
+  "_bundle/KaTeX_SansSerif-Regular-2TL3USAE.ttf",
+  "_bundle/KaTeX_SansSerif-Regular-OQCII6EP.woff",
+  "_bundle/KaTeX_SansSerif-Regular-XIQ62X4E.woff2",
+  "_bundle/KaTeX_Script-Regular-72OLXYNA.ttf",
+  "_bundle/KaTeX_Script-Regular-A5IFOEBS.woff",
+  "_bundle/KaTeX_Script-Regular-APUWIHLP.woff2",
+  "_bundle/KaTeX_Size1-Regular-4HRHTS65.woff",
+  "_bundle/KaTeX_Size1-Regular-5LRUTBFT.woff2",
+  "_bundle/KaTeX_Size1-Regular-7K6AASVL.ttf",
+  "_bundle/KaTeX_Size2-Regular-222HN3GT.ttf",
+  "_bundle/KaTeX_Size2-Regular-K5ZHAIS6.woff",
+  "_bundle/KaTeX_Size2-Regular-LELKET5D.woff2",
+  "_bundle/KaTeX_Size3-Regular-TLFPAHDE.woff",
+  "_bundle/KaTeX_Size3-Regular-UFCO6WCA.ttf",
+  "_bundle/KaTeX_Size3-Regular-WQRQ47UD.woff2",
+  "_bundle/KaTeX_Size4-Regular-7PGNVPQK.ttf",
+  "_bundle/KaTeX_Size4-Regular-CDMV7U5C.woff2",
+  "_bundle/KaTeX_Size4-Regular-PKMWZHNC.woff",
+  "_bundle/KaTeX_Typewriter-Regular-3F5K6SQ6.ttf",
+  "_bundle/KaTeX_Typewriter-Regular-MJMFSK64.woff",
+  "_bundle/KaTeX_Typewriter-Regular-VBYJ4NRC.woff2",
   "_bundle/latex-extension.css",
   "_bundle/latex-extension.js",
   "_bundle/mermaid-extension.js",
+  "_bundle/new-client/shared-client-ActionTooltip-hash.css",
+  "_bundle/new-client/shared-client-ActionTooltip-hash.js",
+  "_bundle/new-client/shared-client-ArrowRotateLeft-hash.js",
+  "_bundle/new-client/shared-client-ChevronRight-hash.js",
+  "_bundle/new-client/shared-client-ChevronsExpandUpRight-hash.js",
+  "_bundle/new-client/shared-client-ClipboardButton-hash.css",
+  "_bundle/new-client/shared-client-ClipboardButton-hash.js",
+  "_bundle/new-client/shared-client-DailyMotion-hash.js",
+  "_bundle/new-client/shared-client-Dialog-hash.css",
+  "_bundle/new-client/shared-client-Dialog-hash.js",
+  "_bundle/new-client/shared-client-Ellipsis-hash.js",
+  "_bundle/new-client/shared-client-Facebook-hash.js",
+  "_bundle/new-client/shared-client-FilePlayer-hash.js",
+  "_bundle/new-client/shared-client-Gallery-hash.css",
+  "_bundle/new-client/shared-client-Gallery-hash.js",
+  "_bundle/new-client/shared-client-HTML-hash.js",
+  "_bundle/new-client/shared-client-KaTeX_AMS-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_AMS-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_AMS-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Caligraphic-Bold-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Caligraphic-Bold-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Caligraphic-Bold-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Caligraphic-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Caligraphic-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Caligraphic-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Fraktur-Bold-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Fraktur-Bold-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Fraktur-Bold-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Fraktur-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Fraktur-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Fraktur-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Main-Bold-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Main-Bold-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Main-Bold-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Main-BoldItalic-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Main-BoldItalic-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Main-BoldItalic-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Main-Italic-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Main-Italic-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Main-Italic-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Main-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Main-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Main-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Math-BoldItalic-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Math-BoldItalic-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Math-BoldItalic-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Math-Italic-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Math-Italic-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Math-Italic-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Bold-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Bold-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Bold-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Italic-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Italic-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Italic-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_SansSerif-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Script-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Script-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Script-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Size1-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Size1-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Size1-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Size2-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Size2-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Size2-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Size3-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Size3-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Size4-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Size4-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Size4-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-KaTeX_Typewriter-Regular-hash.ttf",
+  "_bundle/new-client/shared-client-KaTeX_Typewriter-Regular-hash.woff",
+  "_bundle/new-client/shared-client-KaTeX_Typewriter-Regular-hash.woff2",
+  "_bundle/new-client/shared-client-Kaltura-hash.js",
+  "_bundle/new-client/shared-client-Loader-hash.css",
+  "_bundle/new-client/shared-client-Loader-hash.js",
+  "_bundle/new-client/shared-client-Mixcloud-hash.js",
+  "_bundle/new-client/shared-client-Modal-hash.css",
+  "_bundle/new-client/shared-client-Modal-hash.js",
+  "_bundle/new-client/shared-client-Mux-hash.js",
+  "_bundle/new-client/shared-client-Preview-hash.js",
+  "_bundle/new-client/shared-client-SearchProjectFilter-hash.css",
+  "_bundle/new-client/shared-client-SearchProjectFilter-hash.js",
+  "_bundle/new-client/shared-client-Sheet-hash.css",
+  "_bundle/new-client/shared-client-Sheet-hash.js",
+  "_bundle/new-client/shared-client-SoundCloud-hash.js",
+  "_bundle/new-client/shared-client-Spin-hash.css",
+  "_bundle/new-client/shared-client-Spin-hash.js",
+  "_bundle/new-client/shared-client-Streamable-hash.js",
+  "_bundle/new-client/shared-client-TextArea-hash.css",
+  "_bundle/new-client/shared-client-TextArea-hash.js",
+  "_bundle/new-client/shared-client-ToggleArrow-hash.css",
+  "_bundle/new-client/shared-client-ToggleArrow-hash.js",
+  "_bundle/new-client/shared-client-Tooltip-hash.css",
+  "_bundle/new-client/shared-client-Tooltip-hash.js",
+  "_bundle/new-client/shared-client-Twitch-hash.js",
+  "_bundle/new-client/shared-client-Vidyard-hash.js",
+  "_bundle/new-client/shared-client-Vimeo-hash.js",
+  "_bundle/new-client/shared-client-Wistia-hash.js",
+  "_bundle/new-client/shared-client-YouTube-hash.js",
+  "_bundle/new-client/shared-client-_flatRest-hash.css",
+  "_bundle/new-client/shared-client-_flatRest-hash.js",
+  "_bundle/new-client/shared-client-abnfDiagram-VCTEODGH-hash.js",
+  "_bundle/new-client/shared-client-architectureDiagram-5GKGNRK7-hash.js",
+  "_bundle/new-client/shared-client-blockDiagram-I7D4REHJ-hash.js",
+  "_bundle/new-client/shared-client-browser-hash.css",
+  "_bundle/new-client/shared-client-browser-hash.js",
+  "_bundle/new-client/shared-client-buttons.esm-hash.js",
+  "_bundle/new-client/shared-client-c4Diagram-7LVT6UL2-hash.js",
+  "_bundle/new-client/shared-client-channel-hash.js",
+  "_bundle/new-client/shared-client-chunk-2Q5K7J3B-hash.js",
+  "_bundle/new-client/shared-client-chunk-5VM5RSS4-hash.js",
+  "_bundle/new-client/shared-client-chunk-F27PBJKO-hash.js",
+  "_bundle/new-client/shared-client-chunk-IMKFNOWR-hash.js",
+  "_bundle/new-client/shared-client-chunk-JWPE2WC7-hash.js",
+  "_bundle/new-client/shared-client-chunk-POPQ4Y6H-hash.js",
+  "_bundle/new-client/shared-client-chunk-SVP7TREG-hash.js",
+  "_bundle/new-client/shared-client-chunk-TICWLB2K-hash.js",
+  "_bundle/new-client/shared-client-chunk-XXDRQBXY-hash.js",
+  "_bundle/new-client/shared-client-classDiagram-ZZMXUADV-hash.js",
+  "_bundle/new-client/shared-client-classDiagram-v2-VYDZK3BY-hash.js",
+  "_bundle/new-client/shared-client-cn-hash.js",
+  "_bundle/new-client/shared-client-components-runtime-hash.css",
+  "_bundle/new-client/shared-client-components-runtime-hash.js",
+  "_bundle/new-client/shared-client-constructor-content-hash.css",
+  "_bundle/new-client/shared-client-constructor-content-hash.js",
+  "_bundle/new-client/shared-client-cose-bilkent-JH36ORCC-hash.js",
+  "_bundle/new-client/shared-client-cynefin-OW5HDTMX-hash.js",
+  "_bundle/new-client/shared-client-cynefinDiagram-5FMLGOSQ-hash.js",
+  "_bundle/new-client/shared-client-cytoscape.esm-hash.js",
+  "_bundle/new-client/shared-client-d3-scale-hash.js",
+  "_bundle/new-client/shared-client-dagre-GXQ25YYZ-hash.js",
+  "_bundle/new-client/shared-client-diagram-S7CK7UJ4-hash.js",
+  "_bundle/new-client/shared-client-diagram-UQ7AKVKN-hash.js",
+  "_bundle/new-client/shared-client-diagram-VSXAHHWV-hash.js",
+  "_bundle/new-client/shared-client-diagram-VX7I27RA-hash.js",
+  "_bundle/new-client/shared-client-diagram-Z3DM3KII-hash.js",
+  "_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css",
+  "_bundle/new-client/shared-client-drawer-LETQGYVW-hash.js",
+  "_bundle/new-client/shared-client-ebnfDiagram-PWID7BFC-hash.js",
+  "_bundle/new-client/shared-client-erDiagram-RLTQ6QDP-hash.js",
+  "_bundle/new-client/shared-client-file-hash.js",
+  "_bundle/new-client/shared-client-file-mermaid-hash.js",
+  "_bundle/new-client/shared-client-flowDiagram-HODETNUW-hash.js",
+  "_bundle/new-client/shared-client-gallery-component-hash.css",
+  "_bundle/new-client/shared-client-gallery-component-hash.js",
+  "_bundle/new-client/shared-client-ganttDiagram-EL5Y4UJY-hash.js",
+  "_bundle/new-client/shared-client-gitGraphDiagram-WWUBYQGX-hash.js",
+  "_bundle/new-client/shared-client-index-browser-hash.css",
+  "_bundle/new-client/shared-client-index-browser-hash.js",
+  "_bundle/new-client/shared-client-index-hash.css",
+  "_bundle/new-client/shared-client-index-hash.css",
+  "_bundle/new-client/shared-client-index-hash.js",
+  "_bundle/new-client/shared-client-index-hash.js",
+  "_bundle/new-client/shared-client-index.min-hash.js",
+  "_bundle/new-client/shared-client-infoDiagram-27XIBGKW-hash.js",
+  "_bundle/new-client/shared-client-ishikawaDiagram-5VMMS53U-hash.js",
+  "_bundle/new-client/shared-client-journeyDiagram-3NMN7TZE-hash.js",
+  "_bundle/new-client/shared-client-kanban-definition-UXKFOSKX-hash.js",
+  "_bundle/new-client/shared-client-katex-hash.js",
+  "_bundle/new-client/shared-client-layout-hash.js",
+  "_bundle/new-client/shared-client-leading-content-hash.css",
+  "_bundle/new-client/shared-client-leading-content-hash.js",
+  "_bundle/new-client/shared-client-loader-hash.js",
+  "_bundle/new-client/shared-client-mindmap-definition-YA3MSWOX-hash.js",
+  "_bundle/new-client/shared-client-pegDiagram-XKGWAZYB-hash.js",
+  "_bundle/new-client/shared-client-pick-hash.js",
+  "_bundle/new-client/shared-client-pieDiagram-E7YTZNPT-hash.js",
+  "_bundle/new-client/shared-client-quadrantDiagram-AXDQQJYC-hash.js",
+  "_bundle/new-client/shared-client-railroadDiagram-O6MQD6OU-hash.js",
+  "_bundle/new-client/shared-client-render-latex-hash.js",
+  "_bundle/new-client/shared-client-render-mermaid-hash.css",
+  "_bundle/new-client/shared-client-render-mermaid-hash.js",
+  "_bundle/new-client/shared-client-requirementDiagram-BXWQKSXE-hash.js",
+  "_bundle/new-client/shared-client-sankeyDiagram-P5KCCOFB-hash.js",
+  "_bundle/new-client/shared-client-search-runtime-hash.css",
+  "_bundle/new-client/shared-client-search-runtime-hash.js",
+  "_bundle/new-client/shared-client-sequenceDiagram-WJ2MYXX4-hash.js",
+  "_bundle/new-client/shared-client-sizeCapture-INFHLROL-hash.js",
+  "_bundle/new-client/shared-client-stateDiagram-D77RDMKH-hash.js",
+  "_bundle/new-client/shared-client-stateDiagram-v2-MP3YSRHH-hash.js",
+  "_bundle/new-client/shared-client-swimlanes-42K2YHIH-hash.js",
+  "_bundle/new-client/shared-client-swimlanesDiagram-VR7AAH4N-hash.js",
+  "_bundle/new-client/shared-client-theme-hash.js",
+  "_bundle/new-client/shared-client-timeline-definition-24CTP7MA-hash.js",
+  "_bundle/new-client/shared-client-useAnalytics-hash.js",
+  "_bundle/new-client/shared-client-useFocusWithin-hash.js",
+  "_bundle/new-client/shared-client-useInterface-hash.js",
+  "_bundle/new-client/shared-client-useMobile-hash.js",
+  "_bundle/new-client/shared-client-vennDiagram-4TSXK5OY-hash.js",
+  "_bundle/new-client/shared-client-wardleyDiagram-VM6X3IG4-hash.js",
+  "_bundle/new-client/shared-client-xychartDiagram-S5SC5T6Z-hash.js",
   "_bundle/page-constructor-extension.css",
   "_bundle/page-constructor-extension.js",
-  "_bundle/react-js",
-  "_bundle/search-css",
-  "_bundle/search-js",
-  "_bundle/search-rtl-css",
-  "_bundle/vendor-css",
-  "_bundle/vendor-js",
-  "_bundle/vendor-rtl-css",
   "_search/api.js",
   "_search/ru/hash-index.js",
   "_search/ru/hash-registry.js",
   "_search/ru/hash-resources.js",
   "_search/ru/index.html",
   "_search/ru/language.js",
+  "_search/worker.js",
   "index.html",
   "page1.html",
   "page2.html",
@@ -49,124 +294,24 @@ search:
 `;
 
 exports[`Check bundles > bundles list is correct 2`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="./" />
-        <title>Header | Skip html extension</title>
-        
-        
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta name="availableLangs" content="en,ru">
-        <meta http-equiv="Content-Security-Policy" content="worker-src 'self';">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-        <link rel="icon" type="image/x-icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico">
-        
-        <link type="text/css" rel="stylesheet" href="_bundle/app-css"/>
-        <link type="text/css" rel="stylesheet" href="_bundle/vendor-css"/>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;Content&lt;/p&gt;/n&lt;p&gt;&lt;a href=\\"page1.html\\"&gt;Link 1&lt;/a&gt;&lt;br /&gt;/n&lt;a href=\\"page2.html\\"&gt;Link 2&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"availableLangs":["en","ru"],"vcsPath":"index.md"},"headings":[],"title":"Header"},"router":{"pathname":"index","depth":1,"base":"./"},"lang":"ru","langs":["ru"],"viewerInterface":{"toc-header":false,"favicon-src":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"},"search":{"provider":"local","tolerance":2,"confidense":"phrased","enabled":true,"hiddenPolicy":false,"api":"_search/api.js","link":"_search/ru/index.html","tags":[]}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="toc.js"></script>
-        <script type="application/javascript" defer src="_search/ru/hash-resources.js"></script>
-        <script type="application/javascript" defer src="_bundle/app-js"></script>
-        <script type="application/javascript" defer src="_bundle/react-js"></script>
-        <script type="application/javascript" defer src="_bundle/vendor-js"></script>
-        
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli" data-toc-title="true"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="worker-src &#x27;self&#x27;;"/><base href="./"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><meta name="availableLangs" content="en,ru"/><link rel="icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico" type="image/x-icon"/><link rel="stylesheet" href="_bundle/new-client/shared-client-browser-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Tooltip-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ActionTooltip-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ClipboardButton-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Spin-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Sheet-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-gallery-component-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-_flatRest-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-TextArea-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Loader-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Modal-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Dialog-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-SearchProjectFilter-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-components-runtime-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ToggleArrow-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-search-runtime-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-browser-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Gallery-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css"/><script src="_search/ru/hash-resources.js"></script><script src="_bundle/new-client/shared-client-theme-hash.js"></script><title>Header | Skip html extension</title></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_search_1ci45_1"><form action="_search/ru/index.html" method="get" class="_form_1pqab_1" role="search" aria-label="Поиск по документации"><span class="g-text-input g-text-input_view_normal g-text-input_size_m g-text-input_pin_round-round _input_1pqab_11"><span class="g-text-input__content"><input aria-label="Поиск по документации" required="" class="g-text-input__control g-text-input__control_type_input" type="search" name="query" placeholder="Поиск по документации"/></span></span><button type="submit" class="g-button g-button_view_normal g-button_size_m g-button_pin_round-round" tabindex="0"><span class="g-button__text">Найти</span></button></form></div><div class="dc-reader-tools" data-reading-mode="false" data-article-tools="true"><div class="dc-controls"><details class="_settings_1nlrn_1" data-compact="true"><summary aria-label="Настройки чтения" title="Настройки чтения"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.199 2H8.8a.2.2 0 0 1 .2.2c0 1.808 1.958 2.939 3.524 2.034a.2.2 0 0 1 .271.073l.802 1.388a.2.2 0 0 1-.073.272c-1.566.904-1.566 3.164 0 4.069a.2.2 0 0 1 .073.271l-.802 1.388a.2.2 0 0 1-.271.073C10.958 10.863 9 11.993 9 13.8a.2.2 0 0 1-.199.2H7.2a.2.2 0 0 1-.2-.2c0-1.808-1.958-2.938-3.524-2.034a.2.2 0 0 1-.272-.073l-.8-1.388a.2.2 0 0 1 .072-.271c1.566-.905 1.566-3.165 0-4.07a.2.2 0 0 1-.073-.27l.801-1.389a.2.2 0 0 1 .272-.072C5.042 5.138 7 4.007 7 2.199c0-.11.089-.199.199-.199M5.5 2.2c0-.94.76-1.7 1.699-1.7H8.8c.94 0 1.7.76 1.7 1.7a.85.85 0 0 0 1.274.735 1.7 1.7 0 0 1 2.32.622l.802 1.388c.469.813.19 1.851-.622 2.32a.85.85 0 0 0 0 1.472 1.7 1.7 0 0 1 .622 2.32l-.802 1.388a1.7 1.7 0 0 1-2.32.622.85.85 0 0 0-1.274.735c0 .939-.76 1.7-1.699 1.7H7.2a1.7 1.7 0 0 1-1.699-1.7.85.85 0 0 0-1.274-.735 1.7 1.7 0 0 1-2.32-.622l-.802-1.388a1.7 1.7 0 0 1 .622-2.32.85.85 0 0 0 0-1.471 1.7 1.7 0 0 1-.622-2.32l.801-1.389a1.7 1.7 0 0 1 2.32-.622A.85.85 0 0 0 5.5 2.2m4 5.8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0" clip-rule="evenodd"></path></svg>Настройки чтения</summary><div class="_panel_1nlrn_48"><fieldset><legend>Тема</legend><label><input type="radio" name=":Rj4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":Rj4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":Rj4p:" value="s"/>Мелкий</label><label><input type="radio" name=":Rj4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":Rj4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox" checked=""/>Широкая статья</label><label><input type="checkbox" checked=""/>Мини-оглавление</label></div></details></div></div><div class="_page_1ne8l_1 dc-doc-layout dc-doc-page _withNavigation_1ne8l_126 _collapsible_1ne8l_204 _wide_1ne8l_12 document-mode"><a class="_skipLink_1ne8l_16" href="index.html#article-content">Перейти к содержимому</a><div class="_navigation_1ne8l_100"><div class="_toolbar_1ne8l_105" data-document-toolbar=""><details name=":R1c4p:" class="_disclosure_1ne8l_259"><summary aria-controls=":R1c4p:" aria-label="Skip html extension"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1.25 3.25A.75.75 0 0 1 2 2.5h12A.75.75 0 0 1 14 4H2a.75.75 0 0 1-.75-.75m0 4.75A.75.75 0 0 1 2 7.25h12a.75.75 0 0 1 0 1.5H2A.75.75 0 0 1 1.25 8M2 12a.75.75 0 0 0 0 1.5h12a.75.75 0 0 0 0-1.5z" clip-rule="evenodd"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.47 3.47a.75.75 0 0 1 1.06 0L8 6.94l3.47-3.47a.75.75 0 1 1 1.06 1.06L9.06 8l3.47 3.47a.75.75 0 1 1-1.06 1.06L8 9.06l-3.47 3.47a.75.75 0 0 1-1.06-1.06L6.94 8 3.47 4.53a.75.75 0 0 1 0-1.06" clip-rule="evenodd"></path></svg>Skip html extension</summary></details><span class="_pageTitle_1ne8l_294">Header</span><button type="button" class="_share_1ne8l_242" aria-label="Поделиться"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 9v2.665a.335.335 0 0 0 .55.257l4.72-3.934a.635.635 0 0 0 0-.976L9.55 3.078a.335.335 0 0 0-.55.257V6H7.5c-1.584 0-3.182.571-4.241 1.692-.9.951-1.549 2.446-1.31 4.723.65-1.026 1.365-1.837 2.201-2.413C5.198 9.279 6.323 9 7.5 9zm-3 1.731c-1.162.396-2.165 1.337-3.151 3.106-.223.4-.64.663-1.098.663-.552 0-1.04-.376-1.143-.917C-.598 7.237 3.678 4.5 7.499 4.5V3.335a1.835 1.835 0 0 1 3.01-1.41l4.722 3.935a2.135 2.135 0 0 1 0 3.28l-4.721 3.935a1.835 1.835 0 0 1-3.01-1.41V10.5c-.533 0-1.03.07-1.5.231" clip-rule="evenodd"></path></svg><span role="status"></span></button></div><div id=":R1c4p:" class="_panel_1ne8l_165"><nav aria-label="Skip html extension" class="_toc_1x3zj_2 dc-toc"><ul class="_list_1x3zj_16 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1x3zj_30 dc-toc-item__text dc-toc-item__text_clicable"><a href="page1.html" class="_link_1x3zj_50 dc-toc-item__link">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1x3zj_30 dc-toc-item__text dc-toc-item__text_clicable"><a href="page2.html" class="_link_1x3zj_50 dc-toc-item__link">Title 2</a></div></li></ul></nav><div class="dc-doc-page__toc-footer"></div></div></div><main class="_content_1ne8l_73 dc-doc-page__main" id="article-content" tabindex="-1"><article class="_article_f6wxy_1 dc-doc-page__content text-size_m" aria-label="Header"><div data-html-id="main" class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="index.html"><h1 class="dc-doc-page__title">Header</h1>
+<p>Content</p>
+<p><a href="page1.html">Link 1</a><br />
+<a href="page2.html">Link 2</a></p>
+</div></article></main></div></div><script defer="" src="_bundle/new-client/shared-client-loader-hash.js"></script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Tooltip-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ActionTooltip-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ClipboardButton-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Sheet-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-gallery-component-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-TextArea-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Loader-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Modal-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Dialog-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-SearchProjectFilter-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ToggleArrow-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-search-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css"}],"preload":[],"headScripts":[{"src":"_search/ru/hash-resources.js"},{"src":"_bundle/new-client/shared-client-theme-hash.js"}],"bodyScripts":[{"defer":true,"src":"_bundle/new-client/shared-client-loader-hash.js"}]},"cli.document":{"lang":"ru","langs":["ru"],"baseHref":"./","contentSecurityPolicies":["worker-src 'self';"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"},{"name":"availableLangs","content":"en,ru"}],"extraLinks":[{"rel":"icon","href":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","type":"image/x-icon"}],"direction":"ltr","pdfPage":false,"search":{"link":"_search/ru/index.html","worker":"_search/worker.js","api":"_search/api.js","tolerance":2},"tocTitle":"Skip html extension"},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"index.html","title":"Header","headings":[],"galleryEnabled":true,"metadata":{"title":"Header | Skip html extension","alternates":[]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"page1.html"},{"id":"UUID","text":"Title 2","href":"page2.html"}]}},"staticContent":true},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Check bundles > bundles list is correct 3`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="./" />
-        <title>Page 1 | Skip html extension</title>
-        
-        
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="worker-src 'self';">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-        <link rel="icon" type="image/x-icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico">
-        
-        <link type="text/css" rel="stylesheet" href="_bundle/app-css"/>
-        <link type="text/css" rel="stylesheet" href="_bundle/vendor-css"/>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;p&gt;&lt;a href=\\"page2.html#hash\\"&gt;Link&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"vcsPath":"page1.md"},"headings":[],"title":"Page 1"},"router":{"pathname":"page1","depth":1,"base":"./"},"lang":"ru","langs":["ru"],"viewerInterface":{"toc-header":false,"favicon-src":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"},"search":{"provider":"local","tolerance":2,"confidense":"phrased","enabled":true,"hiddenPolicy":false,"api":"_search/api.js","link":"_search/ru/index.html","tags":[]}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="toc.js"></script>
-        <script type="application/javascript" defer src="_search/ru/hash-resources.js"></script>
-        <script type="application/javascript" defer src="_bundle/app-js"></script>
-        <script type="application/javascript" defer src="_bundle/react-js"></script>
-        <script type="application/javascript" defer src="_bundle/vendor-js"></script>
-        
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli" data-toc-title="true"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="worker-src &#x27;self&#x27;;"/><base href="./"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><link rel="icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico" type="image/x-icon"/><link rel="stylesheet" href="_bundle/new-client/shared-client-browser-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Tooltip-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ActionTooltip-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ClipboardButton-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Spin-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Sheet-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-gallery-component-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-_flatRest-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-TextArea-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Loader-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Modal-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Dialog-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-SearchProjectFilter-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-components-runtime-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ToggleArrow-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-search-runtime-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-browser-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Gallery-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css"/><script src="_search/ru/hash-resources.js"></script><script src="_bundle/new-client/shared-client-theme-hash.js"></script><title>Page 1 | Skip html extension</title></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_search_1ci45_1"><form action="_search/ru/index.html" method="get" class="_form_1pqab_1" role="search" aria-label="Поиск по документации"><span class="g-text-input g-text-input_view_normal g-text-input_size_m g-text-input_pin_round-round _input_1pqab_11"><span class="g-text-input__content"><input aria-label="Поиск по документации" required="" class="g-text-input__control g-text-input__control_type_input" type="search" name="query" placeholder="Поиск по документации"/></span></span><button type="submit" class="g-button g-button_view_normal g-button_size_m g-button_pin_round-round" tabindex="0"><span class="g-button__text">Найти</span></button></form></div><div class="dc-reader-tools" data-reading-mode="false" data-article-tools="true"><div class="dc-controls"><details class="_settings_1nlrn_1" data-compact="true"><summary aria-label="Настройки чтения" title="Настройки чтения"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.199 2H8.8a.2.2 0 0 1 .2.2c0 1.808 1.958 2.939 3.524 2.034a.2.2 0 0 1 .271.073l.802 1.388a.2.2 0 0 1-.073.272c-1.566.904-1.566 3.164 0 4.069a.2.2 0 0 1 .073.271l-.802 1.388a.2.2 0 0 1-.271.073C10.958 10.863 9 11.993 9 13.8a.2.2 0 0 1-.199.2H7.2a.2.2 0 0 1-.2-.2c0-1.808-1.958-2.938-3.524-2.034a.2.2 0 0 1-.272-.073l-.8-1.388a.2.2 0 0 1 .072-.271c1.566-.905 1.566-3.165 0-4.07a.2.2 0 0 1-.073-.27l.801-1.389a.2.2 0 0 1 .272-.072C5.042 5.138 7 4.007 7 2.199c0-.11.089-.199.199-.199M5.5 2.2c0-.94.76-1.7 1.699-1.7H8.8c.94 0 1.7.76 1.7 1.7a.85.85 0 0 0 1.274.735 1.7 1.7 0 0 1 2.32.622l.802 1.388c.469.813.19 1.851-.622 2.32a.85.85 0 0 0 0 1.472 1.7 1.7 0 0 1 .622 2.32l-.802 1.388a1.7 1.7 0 0 1-2.32.622.85.85 0 0 0-1.274.735c0 .939-.76 1.7-1.699 1.7H7.2a1.7 1.7 0 0 1-1.699-1.7.85.85 0 0 0-1.274-.735 1.7 1.7 0 0 1-2.32-.622l-.802-1.388a1.7 1.7 0 0 1 .622-2.32.85.85 0 0 0 0-1.471 1.7 1.7 0 0 1-.622-2.32l.801-1.389a1.7 1.7 0 0 1 2.32-.622A.85.85 0 0 0 5.5 2.2m4 5.8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0" clip-rule="evenodd"></path></svg>Настройки чтения</summary><div class="_panel_1nlrn_48"><fieldset><legend>Тема</legend><label><input type="radio" name=":Rj4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":Rj4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":Rj4p:" value="s"/>Мелкий</label><label><input type="radio" name=":Rj4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":Rj4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox" checked=""/>Широкая статья</label><label><input type="checkbox" checked=""/>Мини-оглавление</label></div></details></div></div><div class="_page_1ne8l_1 dc-doc-layout dc-doc-page _withNavigation_1ne8l_126 _collapsible_1ne8l_204 _wide_1ne8l_12 document-mode"><a class="_skipLink_1ne8l_16" href="page1.html#article-content">Перейти к содержимому</a><div class="_navigation_1ne8l_100"><div class="_toolbar_1ne8l_105" data-document-toolbar=""><details name=":R1c4p:" class="_disclosure_1ne8l_259"><summary aria-controls=":R1c4p:" aria-label="Skip html extension"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1.25 3.25A.75.75 0 0 1 2 2.5h12A.75.75 0 0 1 14 4H2a.75.75 0 0 1-.75-.75m0 4.75A.75.75 0 0 1 2 7.25h12a.75.75 0 0 1 0 1.5H2A.75.75 0 0 1 1.25 8M2 12a.75.75 0 0 0 0 1.5h12a.75.75 0 0 0 0-1.5z" clip-rule="evenodd"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.47 3.47a.75.75 0 0 1 1.06 0L8 6.94l3.47-3.47a.75.75 0 1 1 1.06 1.06L9.06 8l3.47 3.47a.75.75 0 1 1-1.06 1.06L8 9.06l-3.47 3.47a.75.75 0 0 1-1.06-1.06L6.94 8 3.47 4.53a.75.75 0 0 1 0-1.06" clip-rule="evenodd"></path></svg>Skip html extension</summary></details><span class="_pageTitle_1ne8l_294">Page 1</span><button type="button" class="_share_1ne8l_242" aria-label="Поделиться"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 9v2.665a.335.335 0 0 0 .55.257l4.72-3.934a.635.635 0 0 0 0-.976L9.55 3.078a.335.335 0 0 0-.55.257V6H7.5c-1.584 0-3.182.571-4.241 1.692-.9.951-1.549 2.446-1.31 4.723.65-1.026 1.365-1.837 2.201-2.413C5.198 9.279 6.323 9 7.5 9zm-3 1.731c-1.162.396-2.165 1.337-3.151 3.106-.223.4-.64.663-1.098.663-.552 0-1.04-.376-1.143-.917C-.598 7.237 3.678 4.5 7.499 4.5V3.335a1.835 1.835 0 0 1 3.01-1.41l4.722 3.935a2.135 2.135 0 0 1 0 3.28l-4.721 3.935a1.835 1.835 0 0 1-3.01-1.41V10.5c-.533 0-1.03.07-1.5.231" clip-rule="evenodd"></path></svg><span role="status"></span></button></div><div id=":R1c4p:" class="_panel_1ne8l_165"><nav aria-label="Skip html extension" class="_toc_1x3zj_2 dc-toc"><ul class="_list_1x3zj_16 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1x3zj_30 dc-toc-item__text dc-toc-item__text_clicable dc-toc-item__text_active"><a href="page1.html" class="_link_1x3zj_50 dc-toc-item__link" aria-current="page">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1x3zj_30 dc-toc-item__text dc-toc-item__text_clicable"><a href="page2.html" class="_link_1x3zj_50 dc-toc-item__link">Title 2</a></div></li></ul></nav><div class="dc-doc-page__toc-footer"></div></div></div><main class="_content_1ne8l_73 dc-doc-page__main" id="article-content" tabindex="-1"><article class="_article_f6wxy_1 dc-doc-page__content text-size_m" aria-label="Page 1"><div data-html-id="main" class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="page1.html"><h1 class="dc-doc-page__title">Page 1</h1>
+<p><a href="page2.html#hash">Link</a></p>
+</div></article><nav class="_navigation_1nbfe_1" aria-label="Соседние статьи"><a class="_next_1nbfe_13" href="page2.html" data-adjacent-article="next" rel="next"><span class="_direction_1nbfe_36">Следующая</span> <span class="_title_1nbfe_50"><span>Title 2</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1.25 8A.75.75 0 0 1 2 7.25h10.19L9.47 4.53a.75.75 0 0 1 1.06-1.06l4 4a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 1 1-1.06-1.06l2.72-2.72H2A.75.75 0 0 1 1.25 8" clip-rule="evenodd"></path></svg></span></a></nav></main></div></div><script defer="" src="_bundle/new-client/shared-client-loader-hash.js"></script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Tooltip-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ActionTooltip-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ClipboardButton-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Sheet-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-gallery-component-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-TextArea-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Loader-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Modal-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Dialog-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-SearchProjectFilter-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ToggleArrow-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-search-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css"}],"preload":[],"headScripts":[{"src":"_search/ru/hash-resources.js"},{"src":"_bundle/new-client/shared-client-theme-hash.js"}],"bodyScripts":[{"defer":true,"src":"_bundle/new-client/shared-client-loader-hash.js"}]},"cli.document":{"lang":"ru","langs":["ru"],"baseHref":"./","contentSecurityPolicies":["worker-src 'self';"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[{"rel":"icon","href":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","type":"image/x-icon"}],"direction":"ltr","pdfPage":false,"search":{"link":"_search/ru/index.html","worker":"_search/worker.js","api":"_search/api.js","tolerance":2},"tocTitle":"Skip html extension"},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"page1.html","title":"Page 1","headings":[],"galleryEnabled":true,"metadata":{"title":"Page 1 | Skip html extension","alternates":[]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"page1.html"},{"id":"UUID","text":"Title 2","href":"page2.html"}],"activeItemId":"UUID"}},"staticContent":true},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Check bundles > bundles list is correct 4`] = `
-"<!DOCTYPE html>
-<html lang="ru" dir="ltr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <base href="./" />
-        <title>Page 2 | Skip html extension</title>
-        
-        
-        <meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION">
-        <meta http-equiv="Content-Security-Policy" content="worker-src 'self';">
-        <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-        <link rel="icon" type="image/x-icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico">
-        
-        <link type="text/css" rel="stylesheet" href="_bundle/app-css"/>
-        <link type="text/css" rel="stylesheet" href="_bundle/vendor-css"/>
-    </head>
-    <body class="g-root g-root_theme_light">
-        <div id="root"></div>
-        <script type="application/json" id="diplodoc-state">
-            {"data":{"leading":false,"html":"&lt;h2 id=\\"hash\\"&gt;&lt;a href=\\"page2.html#hash\\" class=\\"yfm-anchor yfm-clipboard-anchor\\" aria-hidden=\\"true\\"&gt;&lt;span class=\\"visually-hidden\\" data-no-index=\\"true\\"&gt;hash&lt;/span&gt;&lt;/a&gt;hash&lt;/h2&gt;/n&lt;p&gt;&lt;a href=\\"https://example.com\\" target=\\"_blank\\" rel=\\"noreferrer noopener\\"&gt;External link&lt;/a&gt;&lt;/p&gt;/n","meta":{"metadata":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"vcsPath":"page2.md"},"headings":[{"title":"hash","href":"page2.html#hash","level":2}],"title":"Page 2"},"router":{"pathname":"page2","depth":1,"base":"./"},"lang":"ru","langs":["ru"],"viewerInterface":{"toc-header":false,"favicon-src":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","toc":true,"search":true,"feedback":true,"gallery":true,"markdownActions":"none"},"search":{"provider":"local","tolerance":2,"confidense":"phrased","enabled":true,"hiddenPolicy":false,"api":"_search/api.js","link":"_search/ru/index.html","tags":[]}}
-        </script>
-        <script type="application/javascript">
-            const data = document.querySelector('script#diplodoc-state');
-            window.__DATA__ = JSON.parse((function unescape(string) {
-                return string.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-              })(data.innerText));
-            window.STATIC_CONTENT = false;
-        </script>
-        <script type="application/javascript" defer src="toc.js"></script>
-        <script type="application/javascript" defer src="_search/ru/hash-resources.js"></script>
-        <script type="application/javascript" defer src="_bundle/app-js"></script>
-        <script type="application/javascript" defer src="_bundle/react-js"></script>
-        <script type="application/javascript" defer src="_bundle/vendor-js"></script>
-        
-    </body>
-</html>"
+"<!DOCTYPE html><html dir="ltr" lang="ru" data-client-renderer="new-cli" data-toc-title="true"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Security-Policy" content="worker-src &#x27;self&#x27;;"/><base href="./"/><meta name="generator" content="Diplodoc Platform vDIPLODOC-VERSION"/><link rel="icon" href="https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico" type="image/x-icon"/><link rel="stylesheet" href="_bundle/new-client/shared-client-browser-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Tooltip-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ActionTooltip-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ClipboardButton-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Spin-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Sheet-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-gallery-component-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-_flatRest-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-TextArea-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Loader-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Modal-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Dialog-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-SearchProjectFilter-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-components-runtime-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-ToggleArrow-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-search-runtime-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-index-browser-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-Gallery-hash.css"/><link rel="stylesheet" href="_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css"/><script src="_search/ru/hash-resources.js"></script><script src="_bundle/new-client/shared-client-theme-hash.js"></script><title>Page 2 | Skip html extension</title></head><body class="g-root g-root_theme_light"><div style="flex-direction:column" class="g-box g-flex diplodoc-app__content"><div class="_search_1ci45_1"><form action="_search/ru/index.html" method="get" class="_form_1pqab_1" role="search" aria-label="Поиск по документации"><span class="g-text-input g-text-input_view_normal g-text-input_size_m g-text-input_pin_round-round _input_1pqab_11"><span class="g-text-input__content"><input aria-label="Поиск по документации" required="" class="g-text-input__control g-text-input__control_type_input" type="search" name="query" placeholder="Поиск по документации"/></span></span><button type="submit" class="g-button g-button_view_normal g-button_size_m g-button_pin_round-round" tabindex="0"><span class="g-button__text">Найти</span></button></form></div><div class="dc-reader-tools" data-reading-mode="false" data-article-tools="true"><div class="dc-controls"><details class="_settings_1nlrn_1" data-compact="true"><summary aria-label="Настройки чтения" title="Настройки чтения"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.199 2H8.8a.2.2 0 0 1 .2.2c0 1.808 1.958 2.939 3.524 2.034a.2.2 0 0 1 .271.073l.802 1.388a.2.2 0 0 1-.073.272c-1.566.904-1.566 3.164 0 4.069a.2.2 0 0 1 .073.271l-.802 1.388a.2.2 0 0 1-.271.073C10.958 10.863 9 11.993 9 13.8a.2.2 0 0 1-.199.2H7.2a.2.2 0 0 1-.2-.2c0-1.808-1.958-2.938-3.524-2.034a.2.2 0 0 1-.272-.073l-.8-1.388a.2.2 0 0 1 .072-.271c1.566-.905 1.566-3.165 0-4.07a.2.2 0 0 1-.073-.27l.801-1.389a.2.2 0 0 1 .272-.072C5.042 5.138 7 4.007 7 2.199c0-.11.089-.199.199-.199M5.5 2.2c0-.94.76-1.7 1.699-1.7H8.8c.94 0 1.7.76 1.7 1.7a.85.85 0 0 0 1.274.735 1.7 1.7 0 0 1 2.32.622l.802 1.388c.469.813.19 1.851-.622 2.32a.85.85 0 0 0 0 1.472 1.7 1.7 0 0 1 .622 2.32l-.802 1.388a1.7 1.7 0 0 1-2.32.622.85.85 0 0 0-1.274.735c0 .939-.76 1.7-1.699 1.7H7.2a1.7 1.7 0 0 1-1.699-1.7.85.85 0 0 0-1.274-.735 1.7 1.7 0 0 1-2.32-.622l-.802-1.388a1.7 1.7 0 0 1 .622-2.32.85.85 0 0 0 0-1.471 1.7 1.7 0 0 1-.622-2.32l.801-1.389a1.7 1.7 0 0 1 2.32-.622A.85.85 0 0 0 5.5 2.2m4 5.8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0" clip-rule="evenodd"></path></svg>Настройки чтения</summary><div class="_panel_1nlrn_48"><fieldset><legend>Тема</legend><label><input type="radio" name=":Rj4p:-theme" checked="" value="light"/>Светлая</label><label><input type="radio" name=":Rj4p:-theme" value="dark"/>Тёмная</label></fieldset><fieldset><legend>Размер текста</legend><label><input type="radio" name=":Rj4p:" value="s"/>Мелкий</label><label><input type="radio" name=":Rj4p:" checked="" value="m"/>Обычный</label><label><input type="radio" name=":Rj4p:" value="l"/>Крупный</label></fieldset><label><input type="checkbox" checked=""/>Широкая статья</label><label><input type="checkbox" checked=""/>Мини-оглавление</label></div></details></div></div><div class="_page_1ne8l_1 dc-doc-layout dc-doc-page _withNavigation_1ne8l_126 _collapsible_1ne8l_204 _withAside_1ne8l_144 _wide_1ne8l_12 document-mode"><a class="_skipLink_1ne8l_16" href="page2.html#article-content">Перейти к содержимому</a><div class="_navigation_1ne8l_100"><div class="_toolbar_1ne8l_105" data-document-toolbar=""><details name=":R1c4p:" class="_disclosure_1ne8l_259"><summary aria-controls=":R1c4p:" aria-label="Skip html extension"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1.25 3.25A.75.75 0 0 1 2 2.5h12A.75.75 0 0 1 14 4H2a.75.75 0 0 1-.75-.75m0 4.75A.75.75 0 0 1 2 7.25h12a.75.75 0 0 1 0 1.5H2A.75.75 0 0 1 1.25 8M2 12a.75.75 0 0 0 0 1.5h12a.75.75 0 0 0 0-1.5z" clip-rule="evenodd"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.47 3.47a.75.75 0 0 1 1.06 0L8 6.94l3.47-3.47a.75.75 0 1 1 1.06 1.06L9.06 8l3.47 3.47a.75.75 0 1 1-1.06 1.06L8 9.06l-3.47 3.47a.75.75 0 0 1-1.06-1.06L6.94 8 3.47 4.53a.75.75 0 0 1 0-1.06" clip-rule="evenodd"></path></svg>Skip html extension</summary></details><span class="_pageTitle_1ne8l_294">Page 2</span><button type="button" class="_share_1ne8l_242" aria-label="Поделиться"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 9v2.665a.335.335 0 0 0 .55.257l4.72-3.934a.635.635 0 0 0 0-.976L9.55 3.078a.335.335 0 0 0-.55.257V6H7.5c-1.584 0-3.182.571-4.241 1.692-.9.951-1.549 2.446-1.31 4.723.65-1.026 1.365-1.837 2.201-2.413C5.198 9.279 6.323 9 7.5 9zm-3 1.731c-1.162.396-2.165 1.337-3.151 3.106-.223.4-.64.663-1.098.663-.552 0-1.04-.376-1.143-.917C-.598 7.237 3.678 4.5 7.499 4.5V3.335a1.835 1.835 0 0 1 3.01-1.41l4.722 3.935a2.135 2.135 0 0 1 0 3.28l-4.721 3.935a1.835 1.835 0 0 1-3.01-1.41V10.5c-.533 0-1.03.07-1.5.231" clip-rule="evenodd"></path></svg><span role="status"></span></button></div><div id=":R1c4p:" class="_panel_1ne8l_165"><nav aria-label="Skip html extension" class="_toc_1x3zj_2 dc-toc"><ul class="_list_1x3zj_16 dc-toc__list"><li class="dc-toc__list-item dc-toc__list-item_main"><div class="_row_1x3zj_30 dc-toc-item__text dc-toc-item__text_clicable"><a href="page1.html" class="_link_1x3zj_50 dc-toc-item__link">Title 1</a></div></li><li class="dc-toc__list-item dc-toc__list-item_main dc-toc__list-item_active"><div class="_row_1x3zj_30 dc-toc-item__text dc-toc-item__text_clicable dc-toc-item__text_active"><a href="page2.html" class="_link_1x3zj_50 dc-toc-item__link" aria-current="page">Title 2</a></div></li></ul></nav><div class="dc-doc-page__toc-footer"></div></div></div><main class="_content_1ne8l_73 dc-doc-page__main" id="article-content" tabindex="-1"><article class="_article_f6wxy_1 dc-doc-page__content text-size_m" aria-label="Page 2"><div data-html-id="main" class="yfm dc-doc-page__body dc-doc-page__body_text-size_m" data-article-content="" data-article-id="page2.html"><h1 class="dc-doc-page__title">Page 2</h1>
+<h2 id="hash"><a href="page2.html#hash" class="yfm-anchor yfm-clipboard-anchor" aria-hidden="true"><span class="visually-hidden" data-no-index="true">hash</span></a>hash</h2>
+<p><a href="https://example.com" target="_blank" rel="noreferrer noopener">External link</a></p>
+</div></article><nav class="_navigation_1nbfe_1" aria-label="Соседние статьи"><a class="_previous_1nbfe_12" href="page1.html" data-adjacent-article="prev" rel="prev"><span class="_direction_1nbfe_36">Предыдущая</span> <span class="_title_1nbfe_50"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M14.75 8a.75.75 0 0 1-.75.75H3.81l2.72 2.72a.75.75 0 1 1-1.06 1.06l-4-4a.75.75 0 0 1 0-1.06l4-4a.75.75 0 0 1 1.06 1.06L3.81 7.25H14a.75.75 0 0 1 .75.75" clip-rule="evenodd"></path></svg><span>Title 1</span></span></a></nav></main><aside id=":R44p:" class="_aside_1ne8l_109 dc-doc-page__aside"><nav aria-label="Навигация по статье" class="_miniToc_leouv_1 dc-mini-toc dc-doc-page__content-mini-toc dc-mini-toc_single"><h2 class="_title_leouv_17 dc-mini-toc__title">В этой статье<!-- -->:</h2><ul class="_list_leouv_25 dc-mini-toc__sections dc-mini-toc__bottom"><li data-hash="hash" class="dc-mini-toc__section dc-mini-toc__section_active"><a href="page2.html#hash" data-router-shallow="" class="_link_leouv_36 dc-mini-toc__section-link" aria-current="location">hash</a></li></ul></nav></aside></div></div><script defer="" src="_bundle/new-client/shared-client-loader-hash.js"></script><script type="application/json" id="diplodoc-app-state">{"application.manifest":{"styles":[{"rel":"stylesheet","href":"_bundle/new-client/shared-client-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Tooltip-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ActionTooltip-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ClipboardButton-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Spin-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Sheet-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-gallery-component-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-_flatRest-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-TextArea-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Loader-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Modal-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Dialog-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-SearchProjectFilter-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-components-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-ToggleArrow-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-search-runtime-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-index-browser-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-Gallery-hash.css"},{"rel":"stylesheet","href":"_bundle/new-client/shared-client-drawer-LETQGYVW-hash.css"}],"preload":[],"headScripts":[{"src":"_search/ru/hash-resources.js"},{"src":"_bundle/new-client/shared-client-theme-hash.js"}],"bodyScripts":[{"defer":true,"src":"_bundle/new-client/shared-client-loader-hash.js"}]},"cli.document":{"lang":"ru","langs":["ru"],"baseHref":"./","contentSecurityPolicies":["worker-src 'self';"],"extraMeta":[{"name":"generator","content":"Diplodoc Platform vDIPLODOC-VERSION"}],"extraLinks":[{"rel":"icon","href":"https://storage.yandexcloud.net/diplodoc-www-assets/favicon/favicon.ico","type":"image/x-icon"}],"direction":"ltr","pdfPage":false,"search":{"link":"_search/ru/index.html","worker":"_search/worker.js","api":"_search/api.js","tolerance":2},"tocTitle":"Skip html extension"},"application.router":{"loaderData":{"cli-article":null},"actionData":null,"errors":null},"application.queries":{"mutations":[],"queries":[{"dehydratedAt":0,"state":{"data":{"kind":"page","data":{"article":{"id":"page2.html","title":"Page 2","headings":[{"id":"hash","text":"hash","href":"page2.html#hash","level":2}],"galleryEnabled":true,"metadata":{"title":"Page 2 | Skip html extension","alternates":[]}},"navigation":{"items":[{"id":"UUID","text":"Title 1","href":"page1.html"},{"id":"UUID","text":"Title 2","href":"page2.html"}],"activeItemId":"UUID"}},"staticContent":true},"dataUpdateCount":1,"dataUpdatedAt":0,"error":null,"errorUpdateCount":0,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null,"fetchMeta":null,"isInvalidated":false,"status":"success","fetchStatus":"idle"},"queryKey":["diplodoc.page","cli-article","{\\"document\\":\\"current\\"}"],"queryHash":"[\\"diplodoc.page\\",\\"cli-article\\",\\"{/\\"document/\\":/\\"current/\\"}\\"]"}]}}</script></body></html>"
 `;
 
 exports[`Check bundles > bundles list is correct 5`] = `"window.__DATA__.data.toc = {"title":"Skip html extension","href":"index.html","items":[{"name":"Title 1","href":"page1.html","id":"UUID"},{"name":"Title 2","href":"page2.html","id":"UUID"}],"path":"toc.yaml","id":"UUID"};"`;

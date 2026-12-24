@@ -1,4 +1,5 @@
 import {defineConfig} from 'vitest/config';
+import {availableParallelism} from 'node:os';
 import path from 'node:path';
 
 const resolveTestPaths = (paths: string | undefined) => {
@@ -21,6 +22,9 @@ export default defineConfig({
         ],
         exclude: ['node_modules'],
         root: __dirname,
+        // Each suite starts CLI subprocesses, some of which also launch build workers.
+        minWorkers: 1,
+        maxWorkers: Math.min(4, availableParallelism()),
         testTimeout: 60000,
     },
 });

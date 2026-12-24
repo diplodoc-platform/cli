@@ -5,6 +5,8 @@ import {execa} from 'execa';
 import {migrateImageDimensions} from '@diplodoc/transform/migrations/image-dimensions';
 import {expect, test} from 'vitest';
 
+import {readArticle} from '../fixtures/article';
+
 test('legacy and migrated image dimensions survive HTML, Markdown, includes and lint', async () => {
     const directory = await realpath(await mkdtemp(join(tmpdir(), 'diplodoc-image-dimensions-')));
     const binary = process.env.DIPLODOC_BINARY_PATH || resolve(__dirname, '../../build/index.js');
@@ -12,16 +14,7 @@ test('legacy and migrated image dimensions survive HTML, Markdown, includes and 
         '# Images\n\n![**Alternative**](image.png?query=keep "Tooltip" =20x30)\n\n![Percent](image.png =50%x100%)\n\n{% include [part](part.md) %}\n';
     const child = '![Child](image.png "Included tooltip" =x40)\n';
     const imageAttrs = (html: string) => {
-        const source = html.match(
-            /<script type="application\/json" id="diplodoc-state">\s*([\s\S]*?)\s*<\/script>/,
-        )?.[1];
-        if (source === undefined) {
-            throw new Error('Diplodoc state not found');
-        }
-        const state = JSON.parse(
-            source.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'),
-        );
-        return [...state.data.html.matchAll(/<img\b[^>]*>/g)].map((image) => {
+        return [...readArticle(html).html.matchAll(/<img\b[^>]*>/g)].map((image) => {
             const attributes = Object.fromEntries(
                 [...image[0].matchAll(/\s([\w-]+)="([^"]*)"/g)].map((attribute) => [
                     attribute[1],

@@ -1,4 +1,4 @@
-import type {Build} from '~/commands/build';
+import type {Build, Run} from '~/commands/build';
 import type {EntryTocItem} from '~/core/toc';
 import type {Command} from '~/core/config';
 import type {SinglePageResult} from './utils';
@@ -12,7 +12,7 @@ import {getPublicState} from '~/core/meta';
 import {Template} from '~/core/template';
 import {normalizePath} from '~/core/utils';
 
-import {SINGLE_PAGE_FILENAME, getSinglePageUrl, joinSinglePageResults} from './utils';
+import {SINGLE_PAGE_FILENAME, getSinglePageHref, indexPages, joinSinglePageResults} from './utils';
 import {options} from './config';
 
 const SINGLE_PAGE_DATA_FILENAME = 'single-page.json';
@@ -24,8 +24,6 @@ export type SinglePageArgs = {
 export type SinglePageConfig = {
     singlePage: boolean;
 };
-
-const __SinglePage__ = Symbol('isSinglePage');
 
 export class SinglePage {
     apply(program: Build) {
@@ -44,7 +42,11 @@ export class SinglePage {
         getBuildHooks(program)
             .Entry.for('html')
             .tap('SinglePage', (run, entry, info) => {
-                if (!run.config.singlePage || !info.html) {
+                if (!run.config.singlePage) {
+                    return;
+                }
+                if (!info.html) {
+                    delete results[entry];
                     return;
                 }
 
@@ -54,7 +56,6 @@ export class SinglePage {
                 run.meta.addMetadata(toc.path, meta.metadata);
                 run.meta.addResources(toc.path, meta);
 
-                results[entry] = results[entry] || [];
                 results[entry] = {
                     path: entry,
                     content: info.html,
@@ -62,103 +63,103 @@ export class SinglePage {
                 };
             });
 
-        getBuildHooks(program)
-            .BeforeRun.for('html')
-            .tap('SinglePage', (run) => {
-                if (!run.config.singlePage) {
-                    return;
-                }
+        const renderPages = async (run: Run) => {
+            if (!run.config.singlePage) {
+                return;
+            }
 
-                // Modify and dump toc for single page.
-                // Add link to dumped single-page-toc.js to html template.
-                getEntryHooks(run.entry).Page.tapPromise('Html', async (template) => {
-                    if (!template.is(__SinglePage__)) {
-                        return;
+            const pages = indexPages(Object.values(results));
+
+            for (const toc of run.toc.tocs) {
+                if (toc.visibility === 'agent') {
+                    continue;
+                }
+                const entries: SinglePageResult[] = [];
+                await run.toc.walkEntries([toc as unknown as EntryTocItem], (item) => {
+                    const rebasedItemHref = normalizePath(join(dirname(toc.path), item.href));
+
+                    const entry = results[rebasedItemHref];
+                    if (entry && run.toc.audience(rebasedItemHref) !== 'agent') {
+                        entries.push(entry);
                     }
 
-                    const file = join(dirname(template.path), 'single-page-toc.js');
-
-                    const tocPath = join(dirname(template.path), 'toc.yaml');
-                    const toc = (await run.toc.dump(tocPath)).copy(file);
-                    await run.toc.walkEntries([toc.data as {href: NormalizedPath}], (item) => {
-                        item.href = getSinglePageUrl(
-                            dirname(toc.path),
-                            item.href,
-                            SINGLE_PAGE_FILENAME,
-                        );
-
-                        return item;
-                    });
-
-                    template.addScript(file, {position: 'state'});
-
-                    await run.write(join(run.output, toc.path), toc.toString(), true);
+                    return item;
                 });
-            });
 
-        getBuildHooks(program)
-            .AfterRun.for('html')
-            .tapPromise('SinglePage', async (run) => {
-                if (!run.config.singlePage) {
-                    return;
+                if (!entries.length) {
+                    continue;
                 }
 
-                for (const toc of run.toc.tocs) {
-                    if (toc.visibility === 'agent') {
-                        continue;
-                    }
-                    const entries: SinglePageResult[] = [];
-                    await run.toc.walkEntries([toc as unknown as EntryTocItem], (item) => {
-                        const rebasedItemHref = normalizePath(join(dirname(toc.path), item.href));
+                const tocDir = dirname(toc.path);
+                const htmlPath = normalizePath(join(tocDir, SINGLE_PAGE_FILENAME));
+                const dataPath = join(tocDir, SINGLE_PAGE_DATA_FILENAME);
 
-                        entries.push(results[rebasedItemHref]);
+                try {
+                    const singlePageBody = joinSinglePageResults(
+                        entries,
+                        normalizePath(tocDir),
+                        run.config.skipHtmlExtension,
+                        pages,
+                    );
 
+                    const source = await run.toc.dump(toc.path, toc);
+                    // The data export keeps its regular page URLs. Only the aggregate
+                    // document navigates to the matching sections of this same file.
+                    const navigation = source.copy().data;
+                    await run.toc.walkEntries([navigation as unknown as EntryTocItem], (item) => {
+                        item.href = getSinglePageHref(
+                            tocDir,
+                            item.href,
+                            run.config.skipHtmlExtension,
+                        );
                         return item;
                     });
 
-                    if (!entries.length) {
-                        return;
+                    run.meta.addResources(toc.path, run.config.resources);
+
+                    const data = {
+                        leading: false as const,
+                        html: singlePageBody,
+                        headings: [],
+                        meta: await run.meta.dump(toc.path),
+                        title: toc.title || '',
+                    };
+
+                    const state = await run.entry.state(htmlPath, data);
+                    const template = new Template(htmlPath, state.lang);
+                    template.setCspDisabled(Boolean(run.config.disableCsp));
+                    const page = await getEntryHooks(run.entry).Aggregate.promise(
+                        htmlPath,
+                        data,
+                        state,
+                        navigation,
+                        template,
+                        {singlePage: true},
+                    );
+
+                    if (page === undefined) {
+                        throw new Error(`Missing HTML renderer for ${htmlPath}`);
                     }
 
-                    const tocDir = dirname(toc.path);
-                    const htmlPath = join(tocDir, SINGLE_PAGE_FILENAME);
-                    const dataPath = join(tocDir, SINGLE_PAGE_DATA_FILENAME);
+                    state.data.toc = source.data;
 
-                    try {
-                        const singlePageBody = joinSinglePageResults(
-                            entries.filter(Boolean),
-                            tocDir as NormalizedPath,
-                        );
-
-                        const tocData = (await run.toc.dump(toc.path, toc)).data;
-
-                        run.meta.addResources(toc.path, run.config.resources);
-
-                        const data = {
-                            leading: false as const,
-                            html: singlePageBody,
-                            headings: [],
-                            meta: await run.meta.dump(toc.path),
-                            title: toc.title || '',
-                        };
-
-                        const state = await run.entry.state(htmlPath, data);
-                        const template = new Template(htmlPath, state.lang, [__SinglePage__]);
-                        template.setCspDisabled(Boolean(run.config.disableCsp));
-                        const page = await run.entry.page(template, state, tocData);
-
-                        state.data.toc = tocData;
-
-                        await run.write(
-                            join(run.output, dataPath),
-                            JSON.stringify(getPublicState(state)),
-                            true,
-                        );
-                        await run.write(join(run.output, htmlPath), page, true);
-                    } catch (error) {
-                        run.logger.error(error);
-                    }
+                    await run.write(
+                        join(run.output, dataPath),
+                        JSON.stringify(getPublicState(state)),
+                        true,
+                    );
+                    await run.write(join(run.output, htmlPath), page, true);
+                } catch (error) {
+                    run.logger.error(error);
                 }
-            });
+            }
+        };
+
+        getBuildHooks(program).AfterRun.for('html').tapPromise('SinglePage', renderPages);
+        getBuildHooks(program).AfterRebuild.tapPromise('SinglePage', async (run, changes) => {
+            if (run.config.outputFormat === 'html' && (changes.entries.size || changes.tocs.size)) {
+                await renderPages(run);
+            }
+        });
     }
 }

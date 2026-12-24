@@ -5,18 +5,10 @@ import {describe, expect, test} from 'vitest';
 import MarkdownIt from 'markdown-it';
 
 import {TestAdapter, compareDirectories, getTestPaths} from '../fixtures';
+import {hasNoIndex, readArticle} from '../fixtures/article';
 
 async function readHtmlPage(directory: string, page: string) {
-    const html = await readFile(join(directory, `${page}.html`), 'utf8');
-    const state = html.match(
-        /<script type="application\/json" id="diplodoc-state">([\s\S]*?)<\/script>/,
-    );
-    if (!state) {
-        throw new Error(`Expected diplodoc-state in ${page}.html`);
-    }
-    const serialized = state[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-    const data = JSON.parse(serialized) as {data: {html: string; title: string}};
-    return data.data;
+    return readArticle(await readFile(join(directory, `${page}.html`), 'utf8'));
 }
 
 describe('llms.txt', () => {
@@ -123,9 +115,9 @@ describe('llms.txt', () => {
                 args: `--llms${args}`,
             });
 
-            for (const {directory, extension, noIndex} of [
-                {directory: modeOutputPath, extension: 'md', noIndex: 'noIndex: true'},
-                {directory: `${modeOutputPath}-html`, extension: 'html', noIndex: '"noIndex":true'},
+            for (const {directory, extension} of [
+                {directory: modeOutputPath, extension: 'md'},
+                {directory: `${modeOutputPath}-html`, extension: 'html'},
             ]) {
                 const [index, full, privatePage, hiddenPage] = await Promise.all([
                     readFile(join(directory, 'llms.txt'), 'utf8'),
@@ -141,8 +133,14 @@ describe('llms.txt', () => {
                 expect(full).toContain('Public content');
                 expect(full).not.toContain('Private content');
                 expect(full).not.toContain('Hidden content');
-                expect(privatePage).toContain(noIndex);
-                expect(hiddenPage).not.toContain(noIndex);
+
+                if (extension === 'html') {
+                    expect(hasNoIndex(privatePage)).toBe(true);
+                    expect(hasNoIndex(hiddenPage)).toBe(false);
+                } else {
+                    expect(privatePage).toContain('noIndex: true');
+                    expect(hiddenPage).not.toContain('noIndex: true');
+                }
             }
         },
     );
@@ -216,8 +214,13 @@ describe('llms.txt', () => {
             expect(index).not.toContain('Unselected H1');
             expect(index).not.toContain('.doc-title');
             if (extension === 'html') {
-                const yfmPage = await readHtmlPage(directory, 'yfm-inline');
-                expect(yfmPage.title).toBe('Use <samp>command</samp> with x<sup>2</sup>');
+                const html = await readFile(join(directory, 'yfm-inline.html'), 'utf8');
+                const yfmPage = readArticle(html);
+                const formatted = 'Use <samp>command</samp> with x<sup>2</sup>';
+
+                expect(yfmPage.html).toContain(`<h1 class="dc-doc-page__title">${formatted}</h1>`);
+                expect(yfmPage.title).toBe('Use command with x2');
+                expect(html).toContain('<title>Use command with x2 | Title priority</title>');
                 expect((await readHtmlPage(directory, 'attributes')).html).toContain(
                     'Attribute H1</h1>',
                 );

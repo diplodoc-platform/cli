@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 
 import {TestAdapter} from '../fixtures';
+import {readArticle} from '../fixtures/article';
 
 describe('explicit CLI-owned highlighter', () => {
     let directory: string;
@@ -44,7 +45,8 @@ describe('explicit CLI-owned highlighter', () => {
         ]);
         expect(report.code).toBe(0);
         expect(report.errors).toEqual([]);
-        const html = await readFile(join(output, 'index.html'), 'utf8');
+        const page = await readFile(join(output, 'index.html'), 'utf8');
+        const {html} = readArticle(page);
         for (const language of ['javascript', 'typescript', 'yaml', 'bash']) {
             expect(html).toContain('hljs ' + language);
         }
@@ -52,9 +54,9 @@ describe('explicit CLI-owned highlighter', () => {
         expect(html).toContain('yfm-code-prompt');
         expect(html).toContain('yfm-clipboard-button');
         expect(html).toContain('yfm-wrapping-button');
-        // The static page embeds rendered HTML inside an escaped hydration payload.
-        expect(html).toContain('&amp;lt;script&amp;gt;escaped&amp;lt;/script&amp;gt;&amp;amp;');
+        expect(html).toContain('&lt;script&gt;escaped&lt;/script&gt;&amp;');
         expect(html).not.toContain('<script>escaped</script>');
+        expect(page).not.toContain('<script>escaped</script>');
     });
 
     test('keeps highlighting in the separate Markdown changelog collector', async () => {

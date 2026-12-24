@@ -3,6 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
 import {runInNewContext} from 'node:vm';
+import {parse} from 'node-html-parser';
 import {afterEach, describe, expect, it} from 'vitest';
 
 import {TestAdapter} from '../fixtures';
@@ -31,15 +32,20 @@ async function project(config: string) {
 }
 
 function state(html: string) {
-    const encoded = /id="diplodoc-state"[^>]*>(.*?)<\/script>/s.exec(html)?.[1] || '';
-    return JSON.parse(
-        encoded
-            .replace(/&quot;/g, '"')
-            .replace(/&#39;/g, "'")
-            .replace(/&lt;/g, '<')
-            .replace(/&gt;/g, '>')
-            .replace(/&amp;/g, '&'),
-    );
+    const document = parse(html);
+    expect(document.querySelector('html[data-client-renderer="new-cli"]')).toBeTruthy();
+    expect(document.querySelector('script#diplodoc-state')).toBeNull();
+    expect(document.querySelector('script[src$="-resources.js"]')).toBeNull();
+
+    const payload = document.querySelector('script#diplodoc-app-state')?.rawText;
+    if (!payload) throw new Error('Missing shared search state');
+
+    const config = JSON.parse(payload)['cli.document'];
+    const form = document.querySelector('form[role="search"]');
+    expect(form?.getAttribute('action')).toBe(config.search.link);
+    expect(form?.querySelector('input[name="query"]')).toBeTruthy();
+
+    return config;
 }
 
 describe('external HTTP search', () => {
@@ -75,25 +81,33 @@ describe('external HTTP search', () => {
             expect(requests).toHaveLength(0);
             const article = state(await readFile(join(output, 'en/guide.html'), 'utf8'));
             const page = state(await readFile(join(output, '_search/en/index.html'), 'utf8'));
+            expect(article.searchPage).toBeUndefined();
+            expect(page.searchPage).toBe(true);
             expect(article.search).toMatchObject({
                 provider: 'external',
                 endpoint,
                 api: '_search/external-api.js',
+                worker: '_search/worker.js',
+                lang: 'en',
+                options: {version: 'v1'},
                 link: '_search/en/index.html',
             });
-            expect(page).toMatchObject({
+            expect(page.search).toMatchObject({
                 provider: 'external',
                 endpoint,
+                worker: '_search/worker.js',
+                api: '_search/external-api.js',
                 lang: 'en',
                 options: {version: 'v1'},
                 tags: ['guide'],
             });
             const context = {
-                config: {...page, base: 'https://docs.example.test/product/v1'},
+                config: {...page.search, base: 'https://docs.example.test/product/v1'},
                 fetch,
                 URL,
             };
             await expect(access(join(output, '_bundle/external-search/api.js'))).rejects.toThrow();
+            await access(join(output, page.search.worker));
             const source = await readFile(join(output, '_search/external-api.js'), 'utf8');
             runInNewContext(source, context);
             const {api} = context as typeof context & {

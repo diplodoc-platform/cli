@@ -3,7 +3,7 @@ import type HTMLElement from 'node-html-parser/dist/nodes/html';
 import {dirname, join} from 'node:path';
 import {parse} from 'node-html-parser';
 
-import {normalizePath} from '~/core/utils';
+import {normalizePath, shortLink} from '~/core/utils';
 
 const HEADERS_SELECTOR = 'h1, h2, h3, h4, h5, h6';
 
@@ -19,6 +19,7 @@ export interface PreprocessSinglePageOptions {
     path: string;
     tocDir: string;
     title?: string;
+    skipHtmlExtension?: boolean;
 }
 
 function dropExt(path: string) {
@@ -55,6 +56,20 @@ export function getSinglePageUrl(tocDir: string, path: string, pageName: string)
     return normalizePath(join(prefix, `${pageName}#` + suffix));
 }
 
+/** The document uses a publication-wide base, including in the root directory. */
+export function getSinglePageHref(
+    tocDir: string,
+    href: string,
+    skipHtmlExtension = false,
+): NormalizedPath {
+    const path =
+        skipHtmlExtension && (href === '.' || href.endsWith('/')) ? join(href, 'index.html') : href;
+    const url = getSinglePageUrl(tocDir, path, SINGLE_PAGE_FILENAME);
+    const target = url.startsWith('#') ? SINGLE_PAGE_FILENAME + url : url;
+
+    return normalizePath(skipHtmlExtension ? shortLink(target) : target);
+}
+
 function elements(root: HTMLElement, selector: string): HTMLElement[] {
     return Array.from(root.querySelectorAll(selector));
 }
@@ -79,36 +94,55 @@ export function tryFixFirstPageHeader(root: HTMLElement) {
     firstPageHeader.rawTagName = 'h1';
 }
 
-export function replaceLinks(root: HTMLElement, options: PreprocessSinglePageOptions) {
-    const {path, tocDir} = options;
+/** Resolve both published links and relative links embedded in raw HTML. */
+export function indexPages(entries: SinglePageResult[]) {
+    const pages = new Map<string, string>();
 
-    for (const node of elements(root, 'a:not(.yfm-anchor):not([target="_blank"])')) {
-        const href = node.getAttribute('href') || '';
-        const linkFullPath = normalizePath(join(dirname(path), href));
-
-        // TODO: isLinkOutOfToc is wrong check
-        // we need to to something like TocService.getForPath
-        // and then compare with local toc path.
-        const isLinkOutOfToc = !linkFullPath.startsWith(tocDir);
-        const isLinkOutOfRoot = linkFullPath.startsWith('../');
-
-        if (isLinkOutOfToc || isLinkOutOfRoot) {
-            return;
-        }
-
-        node.setAttribute('href', getSinglePageUrl(tocDir, href, SINGLE_PAGE_FILENAME));
+    for (const {path} of entries) {
+        const base = dropExt(path);
+        pages.set(path, path);
+        pages.set(base, path);
+        pages.set(base + '.html', path);
+        pages.set(shortLink(base + '.html'), path);
     }
+
+    return pages;
 }
 
-function prepareAnchorAttrs(node: HTMLElement, pathname: string, page: string) {
-    for (const [name, value] of Object.entries(node.attributes)) {
-        if (name === 'href') {
-            const anchor = value.split('#')[1] || value;
-            node.setAttribute(name, `${pathname}#${page}_${anchor}`);
+function replaceLinks(
+    root: HTMLElement,
+    {path, tocDir, skipHtmlExtension}: PreprocessSinglePageOptions,
+    pages: ReadonlyMap<string, string>,
+    anchors: ReadonlySet<string>,
+) {
+    for (const node of elements(root, 'a[href]:not(.yfm-anchor):not([target="_blank"])')) {
+        const href = node.getAttribute('href');
+        if (!href || href.includes('?') || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(href)) {
+            continue;
         }
 
-        if (name === 'id') {
-            node.setAttribute(name, `${page}_${value}`);
+        const [file, fragment, extra] = href.split('#');
+        if (extra !== undefined) {
+            continue;
+        }
+
+        const target = file
+            ? (pages.get(file) ?? pages.get(normalizePath(join(dirname(path), file))))
+            : path;
+        if (!target) {
+            continue;
+        }
+
+        const section = getSinglePageHref(tocDir, target, skipHtmlExtension);
+        const destination = fragment ? section + '_' + fragment : section;
+
+        if (anchors.has(destination.split('#')[1])) {
+            node.setAttribute('href', destination);
+        } else {
+            // Other TOCs and custom IDs keep pointing to the standalone article.
+            const page = dropExt(target) + '.html';
+            const url = skipHtmlExtension ? shortLink(page) : page;
+            node.setAttribute('href', fragment ? url + '#' + fragment : url);
         }
     }
 }
@@ -116,26 +150,46 @@ function prepareAnchorAttrs(node: HTMLElement, pathname: string, page: string) {
 export function addPagePrefixToAnchors(root: HTMLElement, options: PreprocessSinglePageOptions) {
     const {path, tocDir} = options;
 
-    const url = getSinglePageUrl(tocDir, path, SINGLE_PAGE_FILENAME);
-    const [pathname, anchor] = url.split('#');
+    const url = getSinglePageHref(tocDir, path, options.skipHtmlExtension);
+    const [, anchor] = url.split('#');
 
-    for (const node of elements(root, HEADERS_SELECTOR)) {
-        prepareAnchorAttrs(node, pathname, anchor);
-    }
+    const ids = new Set<string>();
+    for (const node of elements(root, HEADERS_SELECTOR + ', .yfm-anchor')) {
+        const id = node.getAttribute('id');
+        if (id) {
+            const prefixed = anchor + '_' + id;
+            // A generated alias can repeat the ID of an earlier heading.
+            if (ids.has(prefixed) && node.classList.contains('yfm-anchor')) {
+                node.removeAttribute('id');
+            } else {
+                node.setAttribute('id', prefixed);
+                ids.add(prefixed);
+            }
+        }
 
-    // Add the page prefix id to all existing anchors
-    for (const node of elements(root, '.yfm-anchor')) {
-        prepareAnchorAttrs(node, pathname, anchor);
+        const href = node.getAttribute('href');
+        if (href) {
+            const fragment = href.split('#')[1];
+            node.setAttribute('href', fragment ? url + '_' + fragment : url);
+        }
     }
 
     const mainHeader = root.querySelector('h1');
-    if (mainHeader) {
-        const node = parse(
-            `<a class="yfm-anchor" aria-hidden="true" href="${url}" id="${anchor}"></a>`,
-        );
+    const pageAnchor = parse('<a class="yfm-anchor" aria-hidden="true"></a>')
+        .firstChild as HTMLElement;
+    pageAnchor.setAttribute('href', url);
+    pageAnchor.setAttribute('id', anchor);
 
-        mainHeader.setAttribute('data-original-article', `${dropExt(path)}.html`);
-        mainHeader.appendChild(node);
+    if (mainHeader) {
+        const originalPage = `${dropExt(path)}.html`;
+        mainHeader.setAttribute(
+            'data-original-article',
+            options.skipHtmlExtension ? shortLink(originalPage) : originalPage,
+        );
+        mainHeader.appendChild(pageAnchor);
+    } else {
+        // Headingless pages still have a link in the aggregate table of contents.
+        root.insertAdjacentHTML('afterbegin', pageAnchor.toString());
     }
 }
 
@@ -148,22 +202,39 @@ export function addMainTitle(root: HTMLElement, options: PreprocessSinglePageOpt
 export function joinSinglePageResults(
     singlePageResults: SinglePageResult[],
     tocDir: NormalizedPath,
+    skipHtmlExtension = false,
+    pages = indexPages(singlePageResults),
 ): string {
-    const delimeter = `<hr class="yfm-page__delimeter">`;
+    // Several items in a TOC can point to the same article.
+    const entries = new Map(singlePageResults.map((item) => [item.path, item]));
+    const anchors = new Set<string>();
+    const sections = [];
 
-    return singlePageResults
-        .filter(({content}) => content)
-        .map(({content, path, title}) => {
-            const root = parse(content);
-            const options = {path, tocDir, title};
+    for (const {content, path, title} of entries.values()) {
+        if (!content) {
+            continue;
+        }
 
-            addMainTitle(root, options);
-            tryFixFirstPageHeader(root);
-            addPagePrefixToAnchors(root, options);
-            decreaseHeadingLevels(root);
-            replaceLinks(root, options);
+        const root = parse(content);
+        const options = {path, tocDir, title, skipHtmlExtension};
+
+        addMainTitle(root, options);
+        tryFixFirstPageHeader(root);
+        addPagePrefixToAnchors(root, options);
+        decreaseHeadingLevels(root);
+
+        for (const node of elements(root, '[id]')) {
+            anchors.add(node.id);
+        }
+
+        sections.push({root, options});
+    }
+
+    return sections
+        .map(({root, options}) => {
+            replaceLinks(root, options, pages, anchors);
 
             return root.toString();
         })
-        .join(delimeter);
+        .join('<hr class="yfm-page__delimeter">');
 }

@@ -1,6 +1,7 @@
 import {access, mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {parse} from 'node-html-parser';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 
 import {TestAdapter} from '../fixtures';
@@ -77,14 +78,36 @@ describe('Local search publication paths', () => {
             );
 
             const page = await readFile(join(output, 'docs/page.html'), 'utf8');
-            const state = page.match(
-                /<script[^>]+id="diplodoc-state"[^>]*>([\s\S]*?)<\/script>/,
-            )?.[1];
-            expect(state).toBeDefined();
-            const {search} = JSON.parse(state || '{}') as {search: {link: string}};
-            expect(new URL(search.link, root).href).toBe(
-                new URL(`_search/en/${skipHtmlExtension ? '' : 'index.html'}`, root).href,
-            );
+            const expected = new URL(searchPath, root);
+
+            for (const [source, url] of [
+                [page, new URL('docs/page.html', root)],
+                [html, expected],
+            ] as const) {
+                const document = parse(source);
+                expect(document.querySelector('html[data-client-renderer="new-cli"]')).toBeTruthy();
+                expect(document.querySelector('script#diplodoc-state')).toBeNull();
+                const form = document.querySelector('form[role="search"]');
+                const base = document.querySelector('base')?.getAttribute('href');
+                const action = form?.getAttribute('action');
+
+                expect(form?.getAttribute('method')).toBe('get');
+                expect(form?.querySelector('input[name="query"]')).toBeTruthy();
+                if (!base || !action) throw new Error('Missing publication base or search action');
+
+                const publication = new URL(base, url);
+                expect(publication.href).toBe(root);
+                expect(new URL(action, publication).href).toBe(expected.href);
+
+                const payload = document.querySelector('script#diplodoc-app-state')?.rawText;
+                if (!payload) throw new Error('Missing shared client state');
+                const {search} = JSON.parse(payload)['cli.document'];
+                expect(search.link).toBe(searchPath);
+                for (const path of [search.worker, search.api]) {
+                    expect(new URL(path, publication).origin).toBe(url.origin);
+                    await access(join(output, path));
+                }
+            }
         },
     );
 });

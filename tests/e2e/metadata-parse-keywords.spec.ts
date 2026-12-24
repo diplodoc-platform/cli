@@ -1,6 +1,7 @@
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, test} from 'vitest';
+import {parse} from 'node-html-parser';
 
 import {TestAdapter, generateMapTestTemplate, getTestPaths} from '../fixtures';
 
@@ -65,7 +66,13 @@ describe('Parse and render HTML meta keywords', () => {
             'числа Yandex, 1234567890, YNX-123',
         ].join(', ');
 
-        const expectedMeta = `<meta name="keywords" content="${expectedKeywords}">`;
-        expect(html).toContain(expectedMeta);
+        const page = parse(html);
+        const keywords = page.querySelectorAll('head meta[name="keywords"]');
+        expect(keywords).toHaveLength(1);
+        expect(keywords[0].getAttribute('content')).toBe(expectedKeywords);
+        expect(page.querySelectorAll('main')).toHaveLength(1);
+        expect(page.querySelector('html[data-client-renderer="new-cli"]')).toBeTruthy();
+        expect(html).not.toContain('/assets/js/legacy-support.js');
+        expect(html).not.toContain('/assets/css/legacy.css');
     }, 45000);
 });
