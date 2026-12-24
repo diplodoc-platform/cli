@@ -1,6 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 
-import {searchOptions} from './local-search';
+import {configureAlgoliaWorker, searchOptions} from './local-search';
 
 const external = {
     enabled: true,
@@ -100,5 +100,47 @@ describe('shared client search configuration', () => {
             tolerance: 0,
             confidence: 'sparsed',
         });
+    });
+});
+
+describe('Algolia worker CSP', () => {
+    const search = searchOptions(
+        {
+            provider: 'algolia',
+            appId: 'DEMO',
+            indexName: 'docs-en',
+            api: '_search/api.js',
+            link: '_search/en/index.html',
+        },
+        'en',
+    );
+    const metrics = ['blob:', 'https://mc.yandex.ru'];
+
+    function page(policy: Record<string, string[]>) {
+        return {getCspSources: (name: string) => policy[name], addCsp: vi.fn()};
+    }
+
+    it('allows the publication worker when Metrika supplied child-src', () => {
+        const template = page({'child-src': metrics});
+        configureAlgoliaWorker(template, search);
+        expect(template.addCsp).toHaveBeenCalledWith({'worker-src': ["'self'"]});
+    });
+
+    it.each([
+        {},
+        {'worker-src': ["'none'"], 'child-src': metrics},
+        {'worker-src': ['blob:'], 'child-src': metrics},
+        {'child-src': ["'none'"]},
+        {'child-src': ["'none'", ...metrics]},
+    ] as Record<string, string[]>[])('preserves project restrictions %j', (policy) => {
+        const template = page(policy);
+        configureAlgoliaWorker(template, search);
+        expect(template.addCsp).not.toHaveBeenCalled();
+    });
+
+    it('does not add workers for a document without Algolia', () => {
+        const template = page({'child-src': metrics});
+        configureAlgoliaWorker(template);
+        expect(template.addCsp).not.toHaveBeenCalled();
     });
 });

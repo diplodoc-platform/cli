@@ -1,4 +1,7 @@
 import type {ExternalSearchOptions, SearchOptions} from '@diplodoc/client/standard';
+import type {Template} from '~/core/template';
+
+import {METRIKA_CSP_RULES} from '../../analytics/constants';
 
 type SearchState = Record<string, unknown>;
 
@@ -151,4 +154,25 @@ export function searchOptions(
         ...(typeof tolerance === 'number' && {tolerance}),
         ...(typeof confidence === 'string' && {confidence}),
     };
+}
+
+// Algolia runs its same-origin API as a worker. Metrika adds a child-src
+// directive that otherwise also applies to workers. Keep project policies intact.
+export function configureAlgoliaWorker(
+    template: Pick<Template, 'getCspSources' | 'addCsp'>,
+    search?: SearchOptions,
+) {
+    if (search?.provider !== 'algolia' || template.getCspSources('worker-src')) return;
+
+    const children = template.getCspSources('child-src');
+    const metrika = METRIKA_CSP_RULES['child-src'];
+    if (
+        !children ||
+        children.length !== metrika.length ||
+        !metrika.every((s) => children.includes(s))
+    ) {
+        return;
+    }
+
+    template.addCsp({'worker-src': ["'self'"]});
 }

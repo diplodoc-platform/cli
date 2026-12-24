@@ -22,7 +22,7 @@ import {loadRuntime} from './runtime';
 import {readCliDocumentHead} from './document-head';
 import {readCliHostFeatures} from './host-features';
 import {prepareLeadingPage} from './leading-page';
-import {searchOptions} from './local-search';
+import {configureAlgoliaWorker, searchOptions} from './local-search';
 import {readPublishedMarkdownHref} from './markdown-companion';
 import {assertProjectStyleFiles, readProjectStyles} from './project-styles';
 import {UnsupportedPageError} from './unsupported-page';
@@ -184,6 +184,10 @@ export function createClientAdapter(run: Run) {
             );
 
             const template = await prepareHead();
+            if (config.analytics?.metrika?.length) {
+                configureAlgoliaWorker(template, search);
+            }
+
             const {articleMetadata, ...head} = readCliDocumentHead(template);
             const {styles: projectStyles} = await (projectStylePaths ??= loadProjectStyles());
 
@@ -253,6 +257,10 @@ export function createClientAdapter(run: Run) {
             const client = await (runtime ??= loadRuntime(run));
 
             await getSearchHooks(run.search).Page.promise(template);
+            if (config.analytics?.metrika?.length) {
+                configureAlgoliaWorker(template, search);
+            }
+
             const {contentSecurityPolicies, extraMeta, extraLinks, direction} =
                 readCliDocumentHead(template);
 
