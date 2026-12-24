@@ -12,7 +12,7 @@ import {getPublicState} from '~/core/meta';
 import {Template} from '~/core/template';
 import {normalizePath} from '~/core/utils';
 
-import {SINGLE_PAGE_FILENAME, getSinglePageHref, joinSinglePageResults} from './utils';
+import {SINGLE_PAGE_FILENAME, getSinglePageHref, indexPages, joinSinglePageResults} from './utils';
 import {options} from './config';
 
 const SINGLE_PAGE_DATA_FILENAME = 'single-page.json';
@@ -68,6 +68,8 @@ export class SinglePage {
                 return;
             }
 
+            const pages = indexPages(Object.values(results));
+
             for (const toc of run.toc.tocs) {
                 if (toc.visibility === 'agent') {
                     continue;
@@ -97,6 +99,7 @@ export class SinglePage {
                         entries,
                         normalizePath(tocDir),
                         run.config.skipHtmlExtension,
+                        pages,
                     );
 
                     const source = await run.toc.dump(toc.path, toc);
