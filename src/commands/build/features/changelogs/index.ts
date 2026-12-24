@@ -10,7 +10,7 @@ import {defined} from '~/core/config';
 import {getHooks as getBuildHooks} from '~/commands/build';
 import {getHooks as getBaseHooks} from '~/core/program';
 import {getHooks as getMarkdownHooks} from '~/core/markdown';
-import {isExternalHref} from '~/core/utils';
+import {isExternalHref, setExt} from '~/core/utils';
 
 import {options} from './config';
 import {collect} from './collect';
@@ -73,8 +73,7 @@ export class Changelogs {
 
                         const filename = basename(path, extname(path));
                         const outputDir = dirname(join(run.output, path));
-
-                        changelogs[changelogs.length - 1].source = join(dirname(path), filename);
+                        const source = setExt(path, '');
 
                         await pmap(changelogs, async (changes, index) => {
                             const changesName = changelogName(filename, changelogs.length - index);
@@ -95,7 +94,11 @@ export class Changelogs {
                                 }
                             }
 
-                            return run.write(changesPath, JSON.stringify(changes), true);
+                            return run.write(
+                                changesPath,
+                                JSON.stringify({...changes, source}),
+                                true,
+                            );
                         });
                     },
                 );

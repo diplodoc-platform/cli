@@ -284,6 +284,33 @@ describe('Changelogs feature', () => {
     });
 
     describe('changelog processing', () => {
+        it('sets the page source on every changelog entry from the same page', async () => {
+            const build = new Build();
+            new Changelogs().apply(build);
+            const run = setupRun({changelogs: true, outputFormat: 'md'});
+            const titles = ['First release', 'Second release'];
+            const markdown = titles
+                .flatMap((title) => [
+                    '{% changelog %}',
+                    '```yaml\ndate: 2026-01-10\n```',
+                    `## ${title}`,
+                    'Release notes',
+                    '{% endchangelog %}',
+                ])
+                .join('\n\n');
+            run.read.mockResolvedValue(markdown);
+            run.write.mockResolvedValue(undefined);
+
+            await getHooks(build).BeforeRun.for('md').promise(run);
+            await run.markdown.init();
+            await run.markdown.load('release-notes/index.md' as RelativePath);
+
+            const entries = run.write.mock.calls.map(([, content]) => JSON.parse(content));
+            expect(entries).toMatchObject(
+                titles.map((title) => ({title, source: 'release-notes/index'})),
+            );
+        });
+
         it('should skip processing when changelogs are disabled', async () => {
             const build = new Build();
             const feature = new Changelogs();
