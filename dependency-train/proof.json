@@ -1,0 +1,43 @@
+{
+  "schema": 3,
+  "trainId": "504cac796db1ef6e",
+  "toolSha": "d34bd980127925561db5ba41f2a97de2e0e03e38",
+  "packages": [
+    {
+      "repo": "client",
+      "name": "@diplodoc/client",
+      "sourceSha": "89c7e3828ec4fe20748a4751ec36330b77554b94",
+      "archiveSha256": "fbfd7f27e0160fdb393cfd33aec2c7f40fa9833468c492796f92c13860cee2e9",
+      "sourceLockSha256": "2d6258ae1af898fdbcf7c9c20196296f26f6d6525d5f0377b413640640e28819",
+      "resolutions": []
+    }
+  ],
+  "hostPeers": [],
+  "cliBaseLockSha256": "bdb2b0f5ae990048e7e35533c8a32fbaaa6f735a056fe399a07ed8d3db56902a",
+  "builds": [
+    {
+      "scope": "package-build",
+      "repo": "components",
+      "sourceSha": "4059121ce6c9bc6c310aa5961752e8ad30ee2b0c",
+      "sourceLockSha256": "88876cb35358367f64ca8da57a917f0d2edfd4980d15fb0175dfb3585cec51bc",
+      "archiveSha256": "53499c4b03f96a0557db243824517a48f7a21f1bdedf46a3b732481ebca36949",
+      "inputs": []
+    },
+    {
+      "scope": "package-build",
+      "repo": "client",
+      "sourceSha": "89c7e3828ec4fe20748a4751ec36330b77554b94",
+      "sourceLockSha256": "2d6258ae1af898fdbcf7c9c20196296f26f6d6525d5f0377b413640640e28819",
+      "archiveSha256": "fbfd7f27e0160fdb393cfd33aec2c7f40fa9833468c492796f92c13860cee2e9",
+      "inputs": [
+        {
+          "repo": "components",
+          "sourceSha": "4059121ce6c9bc6c310aa5961752e8ad30ee2b0c",
+          "archiveSha256": "53499c4b03f96a0557db243824517a48f7a21f1bdedf46a3b732481ebca36949"
+        }
+      ]
+    }
+  ],
+  "integrations": [],
+  "cliBaseSha": "f74525ed8fbff725d9cce19bfa941255c6b4d4bf"
+}
