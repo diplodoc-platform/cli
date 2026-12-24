@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.75.0](https://github.com/diplodoc-platform/cli/compare/v5.74.1...v5.75.0) (2026-12-24)
+
+
+### Features
+
+* **search:** index guide groups from the resolved table of contents ([554c8d5](https://github.com/diplodoc-platform/cli/commit/554c8d5e277a7e8063fcf26e0561e2d4b0ce5f21))
+
+
+### Bug Fixes
+
+* **build:** preserve BuildRun deprecation callbacks and reset semantics ([6268341](https://github.com/diplodoc-platform/cli/commit/6268341d4d7da04ac39404525ea0c72f4af9baf0))
+* **deps:** Update @diplodoc/ajv@0.17.0 ([3d5731f](https://github.com/diplodoc-platform/cli/commit/3d5731f42d15caea8e936a19a5f8ef523508a3a4))
+* **deps:** Update @diplodoc/client@5.16.0 ([d867151](https://github.com/diplodoc-platform/cli/commit/d8671513f62550a68a85633ba9679d75cf0507b4))
+* **deps:** Update dev:@diplodoc/search-extension@3.2.0 ([4be5528](https://github.com/diplodoc-platform/cli/commit/4be55282c39de892703190fcad2dfab6135eac78))
+* **frontmatter:** report likely YAML errors once per build ([661d08e](https://github.com/diplodoc-platform/cli/commit/661d08e0af055ca600a73b05d137f7257150d028))
+* **search:** keep navigation headings out of project filters ([4fdc695](https://github.com/diplodoc-platform/cli/commit/4fdc69599f1511b60a24ce56e576e4a4a3e2a7ca))
+
 ## [5.74.1](https://github.com/diplodoc-platform/cli/compare/v5.74.0...v5.74.1) (2026-12-21)
 
 
