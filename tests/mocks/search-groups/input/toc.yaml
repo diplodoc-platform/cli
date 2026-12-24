@@ -1,6 +1,7 @@
 title: Guides
-href: index.md
 items:
+  - name: Overview
+    href: index.md
   - name: Readers
     labeled: true
     items:
