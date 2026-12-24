@@ -16,24 +16,12 @@ export function collectSearchGroups(tocs: Toc[]) {
     for (const toc of tocs) {
         const visit = (items: TocItem[] = [], parent?: string, section?: string) => {
             for (const item of items) {
-                let group = parent;
-                const marker = item.searchGroup;
-
-                if (marker !== undefined) {
-                    const name = marker === true ? item.name : marker?.title;
-                    if (typeof name !== 'string' || !name.trim()) {
-                        throw new Error(
-                            `Invalid searchGroup in ${toc.path}: provide a name or searchGroup.title`,
-                        );
-                    }
-
-                    const title = name.trim();
-                    // Keep deep links stable when unrelated products are disabled.
-                    const key = JSON.stringify([toc.path, section, title]);
-                    group = createHash('sha256').update(key).digest('hex').slice(0, 12);
-                    groups.set(group, {value: group, title});
+                const ownGroup = resolveGroup(item, toc.path, section);
+                if (ownGroup) {
+                    groups.set(ownGroup.value, ownGroup);
                 }
 
+                const group = ownGroup?.value ?? parent;
                 if (group && item.href && !isExternalHref(item.href)) {
                     const path = normalizePath(join(dirname(toc.path), item.href));
                     if (!pages.has(path)) {
@@ -51,4 +39,23 @@ export function collectSearchGroups(tocs: Toc[]) {
     }
 
     return {pages, groups: [...groups.values()]};
+}
+
+function resolveGroup(item: TocItem, tocPath: string, section?: string): Group | undefined {
+    const marker = item.searchGroup;
+    if (marker === undefined) {
+        return undefined;
+    }
+
+    const name = marker === true ? item.name : marker?.title;
+    if (typeof name !== 'string' || !name.trim()) {
+        throw new Error(`Invalid searchGroup in ${tocPath}: provide a name or searchGroup.title`);
+    }
+
+    // Keep deep links stable when unrelated products are disabled.
+    const title = name.trim();
+    const key = JSON.stringify([tocPath, section, title]);
+    const value = createHash('sha256').update(key).digest('hex').slice(0, 12);
+
+    return {value, title};
 }
