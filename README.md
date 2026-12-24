@@ -190,6 +190,22 @@ project. To share a fragment across projects, supply it in each project's build 
 Relative menu URLs are rooted at the consuming project. Conditions and substitutions use the
 including TOC's variables. Both static HTML and preprocessed Markdown builds expand the tag.
 
+## Search results navigation
+
+To include the header and logo on the search results page, add `showPageNavigation` to
+your existing `search` configuration in `.yfm`. For example, with local search:
+
+```yaml
+search:
+  provider: local
+  showPageNavigation: true
+```
+
+The option defaults to `false`. For static HTML, the CLI supplies the resolved
+`navigation.header` and `navigation.logo` from `<lang>/toc.yaml`, or from `toc.yaml`
+if there is no language-specific root TOC. The footer and TOC entries are excluded.
+Rendering requires a client that supports search results navigation.
+
 ## `yfm init`
 
 Initialize a new Diplodoc documentation project.

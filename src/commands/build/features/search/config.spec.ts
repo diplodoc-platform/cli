@@ -10,6 +10,19 @@ describe('search configuration', () => {
         expect(normalizeSearch(true, {})).toMatchObject({enabled: true, provider: 'local'});
         expect(normalizeSearch(false, {})).toMatchObject({enabled: false, provider: 'local'});
     });
+    it.each([undefined, true, false, {provider: 'local'}])(
+        'keeps results navigation off by default for %j',
+        (raw) => {
+            expect(normalizeSearch(raw, {}).showPageNavigation).toBe(false);
+        },
+    );
+
+    it('keeps the navigation setting independent of search enablement', () => {
+        expect(
+            normalizeSearch({provider: 'local', showPageNavigation: true}, {search: false}),
+        ).toMatchObject({enabled: false, showPageNavigation: true});
+    });
+
     it('enables external search from flags and overrides config values', () => {
         expect(
             normalizeSearch(
