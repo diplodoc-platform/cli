@@ -62,9 +62,11 @@ export class SearchService implements SearchProvider<RelativePath> {
             return;
         }
 
+        // Providers can forward their options to every article, but navigation belongs to the results page.
+        const {showPageNavigation: _showPageNavigation, ...providerConfig} = this.run.config.search;
         this.provider = await getHooks(this)
             .Provider.for(type)
-            .promise(this.provider, this.run.config.search);
+            .promise(this.provider, providerConfig);
     }
 
     @bounded config(lang: string) {
@@ -108,6 +110,10 @@ export class SearchService implements SearchProvider<RelativePath> {
         const state = {
             lang,
             ...this.config(lang),
+            ...(config.search.showPageNavigation && {
+                showPageNavigation: true,
+                navigation: this.pageNavigation(lang),
+            }),
         };
 
         const title = lang === 'ru' ? 'Поиск' : 'Search';
@@ -157,5 +163,25 @@ export class SearchService implements SearchProvider<RelativePath> {
         await getHooks(this).Page.promise(template);
 
         return template.dump();
+    }
+
+    private pageNavigation(lang: string) {
+        const {toc} = this.run;
+        const path = [normalizePath(join(lang, 'toc.yaml')), normalizePath('toc.yaml')].find(
+            toc.isToc,
+        );
+
+        if (!path) {
+            return undefined;
+        }
+
+        const {navigation, visibility} = toc.for(path);
+        if (visibility === 'agent' || !navigation || typeof navigation !== 'object') {
+            return undefined;
+        }
+
+        const {logo, header} = navigation;
+
+        return logo || header ? {logo, header} : undefined;
     }
 }

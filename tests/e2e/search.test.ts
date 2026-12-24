@@ -1,6 +1,7 @@
-import {readFile, readdir} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {TestAdapter, compareDirectories, getTestPaths} from '../fixtures';
 
@@ -51,6 +52,57 @@ describe('Local search', () => {
         expect(registry['faq/article.html'].searchGroup).toBe(groups[2].value);
         expect(registry['news/news.html'].searchGroup).toBe(groups[3].value);
     });
+
+    it.each([
+        {directory: 'en', enabled: true},
+        {directory: '.', enabled: true},
+        {directory: 'en', enabled: false},
+    ])(
+        'includes resolved root navigation only when requested ($directory, enabled=$enabled)',
+        async ({directory, enabled}) => {
+            const root = await realpath(await mkdtemp(join(tmpdir(), 'search-navigation-')));
+            onTestFinished(() => rm(root, {recursive: true, force: true}));
+            const input = join(root, 'input');
+            const output = join(root, 'output');
+            const docs = join(input, directory);
+
+            await mkdir(docs, {recursive: true});
+            await writeFile(
+                join(input, '.yfm'),
+                `langs: [en]\nsearch:\n  provider: local\n  showPageNavigation: ${enabled}\n`,
+            );
+            await writeFile(join(docs, 'index.md'), '# Home\n\nSearchable content.\n');
+            await writeFile(
+                join(docs, 'toc.yaml'),
+                `href: index.md
+navigation:
+  logo: {url: './'}
+  header:
+    leftItems:
+      - {type: link, text: Home, url: './'}
+      - {type: link, text: Hidden, url: './', when: false}
+  footer: {copyright: Example}
+`,
+            );
+
+            await TestAdapter.testBuildPass(input, output, {md2md: false, args: '-j2'});
+            const html = await readFile(join(output, '_search/en/index.html'), 'utf8');
+            const state = JSON.parse(
+                /id="diplodoc-state"[^>]*>(.*?)<\/script>/s.exec(html)?.[1] || '',
+            );
+
+            if (enabled) {
+                expect(state.showPageNavigation).toBe(true);
+                expect(state.navigation).toEqual({
+                    logo: {url: './'},
+                    header: {leftItems: [{type: 'link', text: 'Home', url: './'}]},
+                });
+            } else {
+                expect(state).not.toHaveProperty('showPageNavigation');
+                expect(state).not.toHaveProperty('navigation');
+            }
+        },
+    );
 
     it('excludes hidden pages with search.hiddenPolicy', async () => {
         const {inputPath, outputPath} = getTestPaths('mocks/search-hidden-policy');
