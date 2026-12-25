@@ -25,7 +25,11 @@ import {getHooks as getEntryHooks} from '../../services/entry/hooks';
 import {getHooks as getBuildHooks} from '../../hooks';
 import {resolvePageTarget} from '../../page-audience-links';
 import {CollectedContentCache, MarkdownCollector, SELF_CONTAINED} from '../output-md/collect';
-import {resolveAbsolutePaths} from '../output-md/plugins/merge-includes';
+import {
+    rebaseUrl,
+    resolveAbsolutePaths,
+    rewriteMarkdownLinks,
+} from '../output-md/plugins/merge-includes';
 
 import {getArticleTitle, getPreparedArticleTitle, stripHtmlTags} from './utils';
 import {options, resolveLlmsFullMaxSize} from './config';
@@ -147,6 +151,8 @@ type CollectionOptions = {
         written: Set<NormalizedPath>;
     };
 };
+
+type CorpusOptions = CollectionOptions & {tocDir: string};
 
 type CachedIndex = {
     header: string;
@@ -426,6 +432,7 @@ export class Llms {
         const pageTitles = new Map<NormalizedPath, string>();
         const audienceSpecificContent = new Set<ContentAudience>();
         const full = await this.renderFull(run, title, entries, {
+            tocDir,
             audience: 'human',
             fileName: LLMS_FULL_FILENAME,
             audienceSpecificContent,
@@ -454,6 +461,7 @@ export class Llms {
                       }
                     : undefined;
             const agentFull = await this.renderFull(run, title, allEntries, {
+                tocDir,
                 pageVisibility: hasAgentPages,
                 audience: 'agent',
                 fileName: LLMS_FULL_AGENT_FILENAME,
@@ -715,20 +723,7 @@ export class Llms {
             // Keep Markdown syntax, HTML tags, and entities literal in the label.
             const label = name.replace(/[\\[\]`*_<>&{}~^$]/g, String.raw`\$&`);
             const suffix = description ? `: ${description}` : '';
-            // Link to the artifact that readers can fetch directly. Static HTML
-            // builds use source-format companions when enabled; otherwise they
-            // keep the HTML route and honor extensionless publishing.
-            let relativeHref: string;
-            if (staticAgent) {
-                const extension = entry.path.endsWith('.md') ? '.agent.md' : '.agent.yaml';
-                relativeHref = setExt(entry.href, extension);
-            } else {
-                relativeHref = resolveEntryHref(run, entry.href, html);
-            }
-            let href = resolveAbsoluteHref(relativeHref, run.config.baseHref, tocDir);
-            if (!html && audience === 'agent') {
-                href += `${href.includes('?') ? '&' : '?'}audience=agent`;
-            }
+            const href = resolveArticleHref(run, entry, tocDir, audience);
 
             lines.push(`- [${label}](${href})${suffix}`);
         });
@@ -867,7 +862,7 @@ export class Llms {
         run: Run,
         title: string,
         entries: LlmsEntry[],
-        options: CollectionOptions,
+        options: CorpusOptions,
     ) {
         const {audience, fileName} = options;
         const processedContent = this.collectionCache(run);
@@ -898,15 +893,19 @@ export class Llms {
                 audience,
                 processedContent,
             });
-            const body = await this.collectBody(run, collector, entry.path, options);
+            const article = await this.collectBody(run, collector, entry.path, options);
 
             if (staticAgent) {
-                await this.writeStaticAgentFile(run, entry.path, body, options.staticArtifacts);
+                await this.writeStaticAgentFile(run, entry.path, article, options.staticArtifacts);
             }
 
-            if (!body || fullLimitReached) {
+            if (!article || fullLimitReached) {
                 continue;
             }
+
+            // Standalone agent files keep their page-relative links. Only the copy
+            // in the corpus moves to the TOC directory and counts towards the limit.
+            const body = resolveCorpusLinks(run, article, entry, options);
 
             // Check whether adding this article would exceed the size limit.
             const candidateSize =
@@ -943,7 +942,7 @@ export class Llms {
     ): Promise<string> {
         const {
             audience,
-            pageVisibility = false,
+            staticArtifacts,
             fileName,
             reportErrors = true,
             audienceSpecificContent,
@@ -979,14 +978,12 @@ export class Llms {
                 }
             }
 
-            if (audience === 'agent' && pageVisibility) {
+            if (staticArtifacts) {
                 return resolveAbsolutePaths(body, entryPath, run.config.baseHref || '', (href) =>
-                    resolveAgentPageLink(run, entryPath, href, options.staticArtifacts?.pending),
+                    resolveAgentPageLink(run, entryPath, href, staticArtifacts.pending),
                 );
             }
-            return run.config.baseHref
-                ? resolveAbsolutePaths(body, entryPath, run.config.baseHref)
-                : body;
+            return body;
         } catch (error) {
             run.logger.warn(`${fileName}: unable to assemble ${entryPath}: ${error}`);
 
@@ -1059,6 +1056,67 @@ function resolveAgentPageLink(
     const querySuffix = search.size ? `?${search}` : '';
     const hashSuffix = hashParts.length ? `#${hashParts.join('#')}` : '';
     return `${destination}${querySuffix}${hashSuffix}`;
+}
+
+function resolveArticleHref(run: Run, entry: LlmsEntry, tocDir: string, audience: ContentAudience) {
+    const html = run.config.outputFormat === OutputFormat.html;
+    const relativeHref =
+        html && audience === 'agent'
+            ? staticAgentFile(entry.href)
+            : resolveEntryHref(run, entry.href, html);
+    const href = resolveAbsoluteHref(relativeHref, run.config.baseHref, tocDir);
+
+    return !html && audience === 'agent'
+        ? href + (href.includes('?') ? '&' : '?') + 'audience=agent'
+        : href;
+}
+
+function resolveCorpusLinks(
+    run: Run,
+    article: string,
+    entry: LlmsEntry,
+    {tocDir, audience, pageVisibility, staticArtifacts}: CorpusOptions,
+) {
+    const fromDir = dirname(entry.path);
+    const {baseHref, outputFormat, ai} = run.config;
+    const htmlOnly = outputFormat === OutputFormat.html && !staticArtifacts && !ai.mdCompanions;
+    let self: string | undefined;
+
+    return rewriteMarkdownLinks(article, (url) => {
+        if (url.startsWith('#')) {
+            self ??= resolveArticleHref(run, entry, tocDir, audience);
+            return self + url;
+        }
+
+        // Static agent links have already been resolved for the standalone file.
+        let href = url;
+        if (pageVisibility && !staticArtifacts) {
+            href = resolveAgentPageLink(run, entry.path, url);
+        } else if (htmlOnly) {
+            href = resolveHtmlPageLink(run, fromDir, url);
+        }
+
+        if (baseHref) {
+            return resolveAbsoluteHref(href, baseHref, fromDir);
+        }
+
+        return fromDir === tocDir ? href : (rebaseUrl(href, fromDir, tocDir) ?? href);
+    });
+}
+
+// Only published pages switch extensions. Leave downloads and unknown targets alone.
+function resolveHtmlPageLink(run: Run, fromDir: string, url: string) {
+    if (url.startsWith('/') || isExternalHref(url) || /^[*{]/.test(url)) {
+        return url;
+    }
+
+    const [path] = url.split(/[?#]/, 1);
+    if (!/\.(?:md|ya?ml)$/.test(path) || !run.toc.audience(normalizePath(join(fromDir, path)))) {
+        return url;
+    }
+
+    const route = resolveEntryHref(run, normalizePath(path), true);
+    return (route === '.' ? './' : route) + url.slice(path.length);
 }
 
 function resolveEntryHref(run: Run, entryHref: NormalizedPath, html: boolean) {
