@@ -210,10 +210,23 @@ function checkTocItems(items: RawTocItem[], path = 'items'): string[] {
     return errors;
 }
 
+export function checkTocItemNames(items: RawTocItem[], path = 'items'): string[] {
+        const missing: string[] = [];
+        for (const [i, item] of items.entries() {
+                    const p = `${path}[${i}]`;
+                    if (item && typeof item === 'object' && !('include' in item) && !item.name) missing.push(p);
+                    if (item.items && Array.isArray(item.items)) missing.push(...checkTocItemNames(item.items, `${p}.items`));
+        }
+        return missing;
+}
+
+
 async function validateToc(this: LoaderContext, toc: RawToc): Promise<RawToc> {
     if (toc.items && Array.isArray(toc.items)) {
         const errors = checkTocItems(toc.items);
         const path = this.from ? this.from + ' -> ' + this.path : this.path;
+                const missingNames = checkTocItemNames(toc.items);
+        if (missingNames.length) throw new Error(`Invalid toc structure in ${path.toString()}: ${missingNames.length} toc item(s) missing required 'name' key (${missingNames.join(', ')})`);
         for (const error of errors) {
             this.logger.error(
                 `Invalid toc structure in ${path.toString()} at ${error}: found [object Object] value`,
