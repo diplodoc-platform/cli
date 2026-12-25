@@ -1,5 +1,7 @@
 import type {BuildConfig} from '../..';
 import type {FullTap} from 'tapable';
+import type {PageState} from '~/commands/build/services/entry';
+import type {Toc} from '~/core/toc';
 
 import {describe, expect, it, vi} from 'vitest';
 
@@ -212,5 +214,90 @@ describe('OutputHtml feature', () => {
             );
             expect(assetsCallFound).toBe(false);
         });
+    });
+
+    describe('404 page', () => {
+        it('should generate a 404 page from the default language toc', async () => {
+            const build = new Build();
+            const feature = new OutputHtml();
+            feature.apply(build);
+
+                        const run = setupRun({
+                            lang: 'en',
+                            langs: ['en'],
+                        } as unknown as BuildConfig);
+
+                        const toc = {path: 'en/toc.yaml'} as unknown as Toc;
+            vi.spyOn(run.toc, 'tocs', 'get').mockReturnValue([toc]);
+
+                        const stateSpy = vi.spyOn(run.entry, 'state');
+            stateSpy.mockResolveValue({lang: 'en'} as unknown as PageState);
+            const pageSpy = vi.spyOn(run.entry, 'page');
+            pageSpy.mockResolveValue('<html>404</html>');
+            const writeSpy = vi.spyOn(run, 'write');
+            writeSpy.mockResolveValue(undefined);
+
+                        const buildHooks = getHooks(build);
+            const afterRunHook = buildHooks.AfterRun.for('html').taps.find(
+                (tap: FullTap) => tap.name === 'Html.404',
+            )?.fn;
+
+                        expect(afterRunHook).toBeDefined();
+
+                        await afterRunHook?.(run);
+
+                        expect(stateSpy).toHaveBeenCalledWith(
+                            '404.html',
+                            expect.objectContaining({
+                                leading: false,
+                                title: 'Page not found',
+                                html: expect.stringContaining('./en/index.html'),
+                            }),
+                        );
+            expect(pageSpy).toHaveBeenCalledWith(
+                expect.objectContaining({path: '404.html'}),
+                expect.objectContaining({lang: 'en'}),
+                expect.objectContaining({path: 'en/toc.yaml'}),
+                undefined,
+            );
+            const template = pageSpy.mock.calls[0]?.[0];
+            expect(template?.dump()).toContain('en/toc.js');
+            expect(writeSpy).toHaveBeenCalledWith(
+                expect.stringContaining('404.html'),
+                '<html>404</html>',
+                true,
+            );
+        });
+
+                it('should skip the 404 page when the project has no toc', async () => {
+                    const build = new Build();
+                    const feature = new OutputHtml();
+                    feature.apply(build);
+
+                                const run = setupRun({
+                                    lang: 'en',
+                                    langs: ['en'],
+                                } as unknown as BuildConfig);
+
+                                vi.spyOn(run.toc, 'tocs', 'get').mockReturnValue([]);
+
+                                const writeSpy = vi.spyOn(run, 'write');
+                    writeSpy.mockResolveValue(undefined);
+
+                                const buildHooks = getHooks(build);
+                    const afterRunHook = buildHooks.AfterRun.for('html').taps.find(
+                        (tap: FullTap) => tap.name === 'Html.404',
+                    )?.fn;
+
+                                expect(afterRunHook).toBeDefined();
+
+                                await afterRunHook?.(run);
+
+                                expect(writeSpy).not.toHaveBeenCalledWith(
+                                    expect.stringContaining('404.html'),
+                                    expect.anything(),
+                                    expect.anything(),
+                                );
+                });
     });
 });
