@@ -365,6 +365,22 @@ describe('llms.txt', () => {
                 expect(nested).not.toContain('Project summary.');
                 expect(nested).not.toContain('Project details.');
                 expect(full).not.toContain('Shared guidance.');
+
+                const nestedFull = await readFile(
+                    join(directory, 'en/nested/llms-full.txt'),
+                    'utf8',
+                );
+                const root = baseHref ? `${baseHref}en/` : '';
+                const home = baseHref ? `${root}index.md` : '../index.md';
+                const self = baseHref ? `${root}nested/page.md` : 'page.md';
+
+                expect(full).toContain(`[Home](${root}index.md?mode=raw#intro)`);
+                expect(full).toContain(`[Local](${root}nested/page.md#details)`);
+                expect(full).toContain(`[home]: ${root}index.md#intro`);
+                expect(full).toContain(`[Included home](${root}index.md#intro)`);
+                expect(full).toContain('`[Example](../index.md)`');
+                expect(nestedFull).toContain(`[Home](${home}?mode=raw#intro)`);
+                expect(nestedFull).toContain(`[Local](${self}#details)`);
             }
 
             for (const {page, url, markdownUrl = url} of [
