@@ -161,17 +161,7 @@ export function rebaseRelativePaths(
         return content;
     }
 
-    const lines = content.split('\n');
-    const fence = newFenceState();
-
-    const result = lines.map((line) => {
-        if (processCodeFence(stripBlockquoteMarkers(line), fence)) {
-            return line;
-        }
-        return rebaseLinksInLine(line, fromDir, toDir);
-    });
-
-    return result.join('\n');
+    return rewriteMarkdownLinks(content, (url) => rebaseUrl(url, fromDir, toDir));
 }
 
 /**
@@ -187,27 +177,34 @@ export function resolveAbsolutePaths(
     resolveLink: (href: string) => string = (href) => href,
 ): string {
     const fromDir = dirname(fromPath) || '.';
-    const lines = content.split('\n');
-    const fence = newFenceState();
+    return rewriteMarkdownLinks(content, (url) =>
+        resolveAbsoluteHref(resolveLink(url), baseHref, fromDir),
+    );
+}
 
-    return lines
+/** Rewrite Markdown destinations outside code, preserving titles and angle brackets. */
+export function rewriteMarkdownLinks(
+    content: string,
+    resolver: (url: string) => string | null,
+): string {
+    if (!content.includes('](') && !content.includes(']:')) {
+        return content;
+    }
+
+    const fence = newFenceState();
+    return content
+        .split('\n')
         .map((line) => {
-            if (processCodeFence(stripBlockquoteMarkers(line), fence)) {
+            if (processCodeFence(stripBlockquoteMarkers(line), fence) || !line.includes(']')) {
                 return line;
             }
 
-            return rewriteLinksInLine(line, (url) =>
-                resolveAbsoluteHref(resolveLink(url), baseHref, fromDir),
-            );
+            return rewriteLinksInLine(line, resolver);
         })
         .join('\n');
 }
 
 const CODE_SPAN_PLACEHOLDER_RE = /\uFFFDCS(\d+)\uFFFD/g;
-
-function rebaseLinksInLine(line: string, fromDir: string, toDir: string): string {
-    return rewriteLinksInLine(line, (url) => rebaseUrl(url, fromDir, toDir));
-}
 
 function rewriteLinksInLine(line: string, resolver: (url: string) => string | null): string {
     const codeSpans: string[] = [];
@@ -1143,13 +1140,13 @@ export function prepareInlinedContent(
         // Keep definitions that belong to the selected section even when their
         // references are in its parent. Hoisted definitions outside the section
         // are imported only when needed, so omitted sections cannot add conflicts.
-        const terms = !section.includesAllDefinitions
-            ? collectSectionTerms(
+        const terms = section.includesAllDefinitions
+            ? selectedTerms
+            : collectSectionTerms(
                   depContent,
                   selectedTerms,
                   extractTermDefinitions(sourceContent).terms,
-              )
-            : selectedTerms;
+              );
 
         const renames = collectInlinedTerms(terms, dep.path, entry, termsCollector);
         if (renames.size > 0) {

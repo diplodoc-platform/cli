@@ -98,7 +98,7 @@ describe('page audiences', () => {
             );
             await writeFile(
                 join(input, 'ru/agents/agent.md'),
-                '# Agent\n\n[Next](second?mode=raw#step)\n',
+                '# Agent\n\n[Next](second?mode=raw#step)\n\n[Here](#here)\n\n## Here {#here}\n',
             );
             await writeFile(join(input, 'ru/agents/second.md'), '# Step\n');
             await TestAdapter.testBuildPass(input, output, {
@@ -106,9 +106,9 @@ describe('page audiences', () => {
                 md2html: false,
                 args: '--llms',
             });
-            expect(await readFile(join(output, 'ru/llms-full-agent.txt'), 'utf8')).toContain(
-                'second?mode=raw&audience=agent#step',
-            );
+            const dynamic = await readFile(join(output, 'ru/llms-full-agent.txt'), 'utf8');
+            expect(dynamic).toContain('[Next](agents/second?mode=raw&audience=agent#step)');
+            expect(dynamic).toContain('[Here](agents/agent.md?audience=agent#here)');
 
             const htmlOutput = join(root, 'html');
             await TestAdapter.testBuildPass(input, htmlOutput, {
@@ -116,9 +116,13 @@ describe('page audiences', () => {
                 md2html: true,
                 args: '--llms',
             });
-            expect(await readFile(join(htmlOutput, 'ru/agents/agent.agent.md'), 'utf8')).toContain(
-                'second.agent.md?mode=raw#step',
-            );
+            const corpus = await readFile(join(htmlOutput, 'ru/llms-full-agent.txt'), 'utf8');
+            expect(corpus).toContain('[Next](agents/second.agent.md?mode=raw#step)');
+            expect(corpus).toContain('[Here](agents/agent.agent.md#here)');
+
+            const page = await readFile(join(htmlOutput, 'ru/agents/agent.agent.md'), 'utf8');
+            expect(page).toContain('[Next](second.agent.md?mode=raw#step)');
+            expect(page).toContain('[Here](#here)');
         } finally {
             await rm(root, {recursive: true, force: true});
         }

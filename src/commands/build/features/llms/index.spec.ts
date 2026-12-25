@@ -147,6 +147,7 @@ type TestableLlms = {
         entries: unknown[],
         options: {
             audience: 'human' | 'agent';
+            tocDir: string;
             fileName: string;
             reportErrors?: boolean;
             audienceSpecificContent?: Set<'human' | 'agent'>;
@@ -1201,6 +1202,7 @@ describe('LLMs Plugin Architecture', () => {
             ];
 
             const result = await llmsInstance.renderFull(run, 'Full Book', entries, {
+                tocDir: 'docs',
                 audience: 'human',
                 fileName: LLMS_FULL_FILENAME,
             });
@@ -1209,33 +1211,86 @@ describe('LLMs Plugin Architecture', () => {
             expect(result).toContain('Collected Markdown Content');
         });
 
-        it('should keep agent content, omit human content, and resolve its links', async () => {
-            const run = createMockRun({baseHref: 'https://example.com/docs/'});
-            const collector = {
-                collectWithInfo: vi.fn().mockResolvedValue({
-                    content: [
-                        'Common content',
-                        '[Related page](related.md)',
-                        '',
-                        'Agent instructions',
-                    ].join('\n'),
-                    audienceSpecificContent: ['human', 'agent'],
-                    errors: [],
-                }),
-            } as unknown as MarkdownCollector;
-
-            const result = await llmsInstance.collectBody(
+        it('resolves agent links against the publication root', async () => {
+            const run = createMockRun({
+                outputFormat: OutputFormat.md,
+                baseHref: 'https://example.com/docs/',
+            });
+            vi.spyOn(llmsInstance, 'collectBody').mockResolvedValue(
+                '[Related page](related.md) [Here](#section)',
+            );
+            const result = await llmsInstance.renderFull(
                 run,
-                collector,
-                normalizedPath('docs/page.md'),
-                {audience: 'agent', fileName: LLMS_FULL_FILENAME},
+                'Full Book',
+                [{href: 'page.md', path: 'docs/page.md'}],
+                {tocDir: 'docs', audience: 'agent', fileName: LLMS_FULL_FILENAME},
             );
 
-            expect(result).toContain('Common content');
-            expect(result).toContain('Agent instructions');
             expect(result).toContain('[Related page](https://example.com/docs/docs/related.md)');
-            expect(result).not.toContain('Human instructions');
-            expect(result).not.toContain(':::visibility');
+            expect(result).toContain(
+                '[Here](https://example.com/docs/docs/page.md?audience=agent#section)',
+            );
+        });
+
+        it.each([
+            [false, 'guide/page.html', 'other.html'],
+            [true, 'guide/page', 'other'],
+        ] as const)(
+            'uses published HTML routes without companions (short: %s)',
+            async (skipHtmlExtension, page, other) => {
+                const run = createMockRun({skipHtmlExtension});
+                vi.mocked(run.toc.audience).mockImplementation((path) =>
+                    ['docs/other.md', 'docs/guide/index.md'].includes(path) ? 'common' : undefined,
+                );
+                vi.spyOn(llmsInstance, 'collectBody').mockResolvedValue(
+                    [
+                        '[Here](#section)',
+                        '[Other](../other.md?x=1#section)',
+                        '[Guide](index.md)',
+                        '[Data](data.yaml)',
+                        '![Image](images/icon.svg)',
+                        '[External](https://example.com/other.md)',
+                        '[Root](/other.md)',
+                        '[Term](*term)',
+                        '```md',
+                        '[Code](#section)',
+                        '```',
+                    ].join('\n'),
+                );
+
+                const result = await llmsInstance.renderFull(
+                    run,
+                    'Full Book',
+                    [{href: 'guide/page.md', path: 'docs/guide/page.md'}],
+                    {tocDir: 'docs', audience: 'human', fileName: LLMS_FULL_FILENAME},
+                );
+
+                expect(result).toContain(`[Here](${page}#section)`);
+                expect(result).toContain(`[Other](${other}?x=1#section)`);
+                expect(result).toContain(
+                    skipHtmlExtension ? '[Guide](guide/)' : '[Guide](guide/index.html)',
+                );
+                expect(result).toContain('[Data](guide/data.yaml)');
+                expect(result).toContain('![Image](guide/images/icon.svg)');
+                expect(result).toContain('[External](https://example.com/other.md)');
+                expect(result).toContain('[Root](/other.md)');
+                expect(result).toContain('[Term](*term)');
+                expect(result).toContain('[Code](#section)');
+            },
+        );
+
+        it('counts the rewritten link against the full corpus byte limit', async () => {
+            const run = createMockRun({llmsFullMaxSize: 20});
+            vi.spyOn(llmsInstance, 'collectBody').mockResolvedValue('[Here](#step)');
+            const result = await llmsInstance.renderFull(
+                run,
+                '',
+                [{href: 'guide/page.md', path: 'docs/guide/page.md'}],
+                {tocDir: 'docs', audience: 'human', fileName: LLMS_FULL_FILENAME},
+            );
+
+            expect(result.trim()).toBe('');
+            expect(run.logger.info).toHaveBeenCalledWith('YFM022', expect.any(String));
         });
 
         it('should report an invalid audience without a misleading collected line number', async () => {
@@ -1277,6 +1332,7 @@ describe('LLMs Plugin Architecture', () => {
             ];
 
             const result = await llmsInstance.renderFull(run, 'Full Book', entries, {
+                tocDir: 'docs',
                 audience: 'human',
                 fileName: LLMS_FULL_FILENAME,
             });
@@ -1300,6 +1356,7 @@ describe('LLMs Plugin Architecture', () => {
             ];
 
             const result = await llmsInstance.renderFull(run, 'Full Book', entries, {
+                tocDir: 'docs',
                 audience: 'human',
                 fileName: LLMS_FULL_FILENAME,
             });
@@ -1327,6 +1384,7 @@ describe('LLMs Plugin Architecture', () => {
             ];
 
             const result = await llmsInstance.renderFull(run, 'Full Book', entries, {
+                tocDir: 'docs',
                 audience: 'human',
                 fileName: LLMS_FULL_FILENAME,
             });
@@ -1355,6 +1413,7 @@ describe('LLMs Plugin Architecture', () => {
             ];
 
             const result = await llmsInstance.renderFull(run, 'Full Book', entries, {
+                tocDir: 'docs',
                 audience: 'human',
                 fileName: LLMS_FULL_FILENAME,
             });

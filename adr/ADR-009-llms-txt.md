@@ -133,6 +133,14 @@ Assembled with `MarkdownCollector` (the same engine `OutputMd` uses) with
 `SELF_CONTAINED` config — every include is merged into self-contained markdown
 regardless of the build's output format (no md/html fork).
 
+After include expansion, each article's links, images and reference definitions are
+relative to that article. Rebase them to the directory of each containing TOC
+before measuring the corpus size, or emit absolute URLs when `baseHref` is set.
+A fragment such as `#step` points back to the article using the same URL as the
+index, since different articles can share heading IDs. Standalone agent files
+retain their own local links. In HTML builds without Markdown companions, links
+to known Markdown and YAML pages use the published HTML routes.
+
 Leading (yaml) pages have no markdown body to inline; they still appear in the
 index above.
 
