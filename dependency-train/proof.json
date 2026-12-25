@@ -1,0 +1,1928 @@
+{
+  "schema": 3,
+  "trainId": "f3235219f1cb7fec",
+  "toolSha": "5f9b556692b71a376e21da4b3005d5f427f61fbb",
+  "packages": [
+    {
+      "repo": "transform",
+      "name": "@diplodoc/transform",
+      "sourceSha": "8bd5541185ecd7fa97616cd77ffbf9249c8ab06c",
+      "archiveSha256": "00f213da95e986854ea1762c71fad618e704c2f0b691f48f730d688084a6abca",
+      "sourceLockSha256": "ae09709df947c23e2ca411c5eb0a28b21c38490aa330a89515afd85b6515943c",
+      "resolutions": [
+        {
+          "path": "node_modules/@diplodoc/cut-extension",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/utils/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist",
+          "version": "1.1.4"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper",
+          "version": "1.2.1"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/@mdit/helper/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/@mdit/plugin-tasklist/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/lodash",
+          "version": "4.17.28"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html",
+          "version": "2.16.2"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2",
+          "version": "12.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domhandler",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domhandler/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@types/sanitize-html/node_modules/htmlparser2/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/chalk",
+          "version": "4.1.2"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/ansi-styles",
+          "version": "4.3.0"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/ansi-styles/node_modules/color-convert",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/ansi-styles/node_modules/color-convert/node_modules/color-name",
+          "version": "1.1.4"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/supports-color",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/supports-color/node_modules/has-flag",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/cheerio",
+          "version": "1.2.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select",
+          "version": "5.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/nth-check",
+          "version": "2.1.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/nth-check/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer",
+          "version": "0.2.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2",
+          "version": "10.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/entities",
+          "version": "7.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter",
+          "version": "7.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream",
+          "version": "7.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/undici",
+          "version": "7.30.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/whatwg-mimetype",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/css",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/css/node_modules/inherits",
+          "version": "2.0.4"
+        },
+        {
+          "path": "node_modules/css/node_modules/source-map",
+          "version": "0.6.1"
+        },
+        {
+          "path": "node_modules/css/node_modules/source-map-resolve",
+          "version": "0.6.0"
+        },
+        {
+          "path": "node_modules/css/node_modules/source-map-resolve/node_modules/atob",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/css/node_modules/source-map-resolve/node_modules/decode-uri-component",
+          "version": "0.2.2"
+        },
+        {
+          "path": "node_modules/cssfilter",
+          "version": "0.0.10"
+        },
+        {
+          "path": "node_modules/get-root-node-polyfill",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/github-slugger",
+          "version": "1.5.0"
+        },
+        {
+          "path": "node_modules/js-yaml",
+          "version": "4.3.2"
+        },
+        {
+          "path": "node_modules/js-yaml/node_modules/argparse",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/lodash",
+          "version": "4.18.1"
+        },
+        {
+          "path": "node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs",
+          "version": "4.3.1"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it",
+          "version": "15.0.3"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/argparse",
+          "version": "3.0.4"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/linkify-it",
+          "version": "6.1.0"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/linkify-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/mdurl",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/punycode.js",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/markdown-it-attrs/node_modules/markdown-it/node_modules/uc.micro",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-deflist",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-footnote",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-ins",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-sub",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-sup",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/markdownlint-rule-helpers",
+          "version": "0.17.2"
+        },
+        {
+          "path": "node_modules/quick-lru",
+          "version": "5.1.1"
+        },
+        {
+          "path": "node_modules/sanitize-html",
+          "version": "2.18.2"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/escape-string-regexp",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2",
+          "version": "12.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domhandler",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domhandler/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/htmlparser2/node_modules/entities",
+          "version": "8.1.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/is-plain-object",
+          "version": "5.1.0"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/launder",
+          "version": "1.7.2"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/launder/node_modules/dayjs",
+          "version": "1.11.23"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/parse-srcset",
+          "version": "1.0.2"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/postcss",
+          "version": "8.5.34"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/postcss/node_modules/nanoid",
+          "version": "3.3.20"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/postcss/node_modules/picocolors",
+          "version": "1.1.1"
+        },
+        {
+          "path": "node_modules/sanitize-html/node_modules/postcss/node_modules/source-map-js",
+          "version": "1.2.4"
+        },
+        {
+          "path": "node_modules/slugify",
+          "version": "1.6.9"
+        },
+        {
+          "path": "node_modules/ts-dedent",
+          "version": "2.3.0"
+        }
+      ]
+    },
+    {
+      "repo": "client",
+      "name": "@diplodoc/client",
+      "sourceSha": "db1f83ae57f885320c671ac122fdacc364f91882",
+      "archiveSha256": "c89eb2fd8c15bea93a5e73e283b2236e2145f339e9f361e11d5fd39b417ebd71",
+      "sourceLockSha256": "5747b07bb6bc07468924ac05f1701f7bb26a6945d530e03eb1f9ae1212a99879",
+      "resolutions": []
+    },
+    {
+      "repo": "translation",
+      "name": "@diplodoc/translation",
+      "sourceSha": "f9615b8c243f6649e10efe6e3ca61195fa095d6e",
+      "archiveSha256": "2cb8584056364af875f1a71f51535fe8b4d7f82eede2b2c9378aacc66d54027c",
+      "sourceLockSha256": "af7d8e1ac689740fb3f3132722d0e930e678e33b8742931b5da3566398f2e837",
+      "resolutions": [
+        {
+          "path": "node_modules/@cospired/i18n-iso-languages",
+          "version": "4.2.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/ajv",
+          "version": "0.16.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/ajv/node_modules/js-yaml",
+          "version": "4.3.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/ajv/node_modules/js-yaml/node_modules/argparse",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/cut-extension/node_modules/@diplodoc/utils",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/file-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension",
+          "version": "1.0.1"
+        },
+        {
+          "path": "node_modules/@diplodoc/notes-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/sentenizer",
+          "version": "0.0.12"
+        },
+        {
+          "path": "node_modules/@diplodoc/sentenizer/node_modules/ramda",
+          "version": "0.28.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension",
+          "version": "4.0.2"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/directive",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/@diplodoc/tabs-extension/node_modules/@diplodoc/utils",
+          "version": "3.0.0"
+        },
+        {
+          "path": "node_modules/@shellscape/i18n-iso-countries",
+          "version": "7.5.0-shellscape.v1"
+        },
+        {
+          "path": "node_modules/@shellscape/i18n-iso-countries/node_modules/diacritics",
+          "version": "1.3.0"
+        },
+        {
+          "path": "node_modules/ajv",
+          "version": "8.20.0"
+        },
+        {
+          "path": "node_modules/ajv/node_modules/fast-deep-equal",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/ajv/node_modules/fast-uri",
+          "version": "3.1.9"
+        },
+        {
+          "path": "node_modules/ajv/node_modules/json-schema-traverse",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/ajv/node_modules/require-from-string",
+          "version": "2.0.2"
+        },
+        {
+          "path": "node_modules/ajv-keywords",
+          "version": "5.1.0"
+        },
+        {
+          "path": "node_modules/ajv-keywords/node_modules/ajv",
+          "version": "8.20.0"
+        },
+        {
+          "path": "node_modules/ajv-keywords/node_modules/ajv/node_modules/fast-deep-equal",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/ajv-keywords/node_modules/ajv/node_modules/fast-uri",
+          "version": "3.1.9"
+        },
+        {
+          "path": "node_modules/ajv-keywords/node_modules/ajv/node_modules/json-schema-traverse",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/ajv-keywords/node_modules/ajv/node_modules/require-from-string",
+          "version": "2.0.2"
+        },
+        {
+          "path": "node_modules/ajv-keywords/node_modules/fast-deep-equal",
+          "version": "3.1.3"
+        },
+        {
+          "path": "node_modules/chalk",
+          "version": "4.1.2"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/ansi-styles",
+          "version": "4.3.0"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/ansi-styles/node_modules/color-convert",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/ansi-styles/node_modules/color-convert/node_modules/color-name",
+          "version": "1.1.4"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/supports-color",
+          "version": "7.2.0"
+        },
+        {
+          "path": "node_modules/chalk/node_modules/supports-color/node_modules/has-flag",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/cheerio",
+          "version": "1.2.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select",
+          "version": "2.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select",
+          "version": "5.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/nth-check",
+          "version": "2.1.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-select/node_modules/nth-check/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/cheerio-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer",
+          "version": "0.2.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding",
+          "version": "3.1.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding/node_modules/iconv-lite",
+          "version": "0.6.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/encoding-sniffer/node_modules/whatwg-encoding/node_modules/iconv-lite/node_modules/safer-buffer",
+          "version": "2.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2",
+          "version": "10.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/htmlparser2/node_modules/entities",
+          "version": "7.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter",
+          "version": "7.1.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-htmlparser2-tree-adapter/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream",
+          "version": "7.1.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream/node_modules/parse5",
+          "version": "7.3.0"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/parse5-parser-stream/node_modules/parse5/node_modules/entities",
+          "version": "6.0.1"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/undici",
+          "version": "7.30.2"
+        },
+        {
+          "path": "node_modules/cheerio/node_modules/whatwg-mimetype",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/fast-xml-parser",
+          "version": "4.5.7"
+        },
+        {
+          "path": "node_modules/fast-xml-parser/node_modules/strnum",
+          "version": "1.1.2"
+        },
+        {
+          "path": "node_modules/js-yaml",
+          "version": "4.3.2"
+        },
+        {
+          "path": "node_modules/js-yaml/node_modules/argparse",
+          "version": "2.0.1"
+        },
+        {
+          "path": "node_modules/json-schema",
+          "version": "0.4.0"
+        },
+        {
+          "path": "node_modules/lodash",
+          "version": "4.18.1"
+        },
+        {
+          "path": "node_modules/markdown-it-deflist",
+          "version": "4.0.0"
+        },
+        {
+          "path": "node_modules/markdown-it-meta",
+          "version": "0.0.1"
+        },
+        {
+          "path": "node_modules/markdown-it-meta/node_modules/js-yaml",
+          "version": "3.15.2"
+        },
+        {
+          "path": "node_modules/markdown-it-meta/node_modules/js-yaml/node_modules/argparse",
+          "version": "1.0.10"
+        },
+        {
+          "path": "node_modules/markdown-it-meta/node_modules/js-yaml/node_modules/argparse/node_modules/sprintf-js",
+          "version": "1.0.3"
+        },
+        {
+          "path": "node_modules/markdown-it-meta/node_modules/js-yaml/node_modules/esprima",
+          "version": "4.0.1"
+        },
+        {
+          "path": "node_modules/markdown-it-sup",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/node-html-parser",
+          "version": "6.1.13"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select",
+          "version": "5.2.2"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/css-what",
+          "version": "6.2.2"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils",
+          "version": "3.2.2"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer",
+          "version": "2.0.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/dom-serializer/node_modules/entities",
+          "version": "4.5.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/domhandler",
+          "version": "5.0.3"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/domutils/node_modules/domhandler/node_modules/domelementtype",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/nth-check",
+          "version": "2.1.1"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/css-select/node_modules/nth-check/node_modules/boolbase",
+          "version": "1.0.0"
+        },
+        {
+          "path": "node_modules/node-html-parser/node_modules/he",
+          "version": "1.2.0"
+        },
+        {
+          "path": "node_modules/openapi-types",
+          "version": "12.1.3"
+        },
+        {
+          "path": "node_modules/ts-dedent",
+          "version": "2.3.0"
+        },
+        {
+          "path": "node_modules/uri-js",
+          "version": "4.4.1"
+        },
+        {
+          "path": "node_modules/uri-js/node_modules/punycode",
+          "version": "2.3.1"
+        },
+        {
+          "path": "node_modules/xml-formatter",
+          "version": "3.7.1"
+        },
+        {
+          "path": "node_modules/xml-formatter/node_modules/xml-parser-xo",
+          "version": "4.1.6"
+        },
+        {
+          "path": "node_modules/xml-parser-xo",
+          "version": "4.1.6"
+        },
+        {
+          "path": "node_modules/yaml",
+          "version": "2.9.1"
+        }
+      ]
+    }
+  ],
+  "hostPeers": [
+    {
+      "repo": "transform",
+      "context": "",
+      "name": "highlight.js"
+    },
+    {
+      "repo": "transform",
+      "context": "node_modules/@diplodoc/tabs-extension",
+      "name": "react"
+    },
+    {
+      "repo": "transform",
+      "context": "node_modules/@diplodoc/utils",
+      "name": "react"
+    },
+    {
+      "repo": "translation",
+      "context": "",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/cut-extension",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/directive",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/file-extension",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/notes-extension",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/tabs-extension",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/tabs-extension",
+      "name": "react"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/utils",
+      "name": "markdown-it"
+    },
+    {
+      "repo": "translation",
+      "context": "node_modules/@diplodoc/utils",
+      "name": "react"
+    }
+  ],
+  "cliBaseLockSha256": "69dbbfa8b8c88a866ac6b2e9ce47c81e1e1e79876c956c37751a87023f7df6fb",
+  "builds": [
+    {
+      "scope": "package-build",
+      "repo": "transform",
+      "sourceSha": "8bd5541185ecd7fa97616cd77ffbf9249c8ab06c",
+      "sourceLockSha256": "ae09709df947c23e2ca411c5eb0a28b21c38490aa330a89515afd85b6515943c",
+      "archiveSha256": "00f213da95e986854ea1762c71fad618e704c2f0b691f48f730d688084a6abca",
+      "inputs": []
+    },
+    {
+      "scope": "package-build",
+      "repo": "client",
+      "sourceSha": "db1f83ae57f885320c671ac122fdacc364f91882",
+      "sourceLockSha256": "5747b07bb6bc07468924ac05f1701f7bb26a6945d530e03eb1f9ae1212a99879",
+      "archiveSha256": "c89eb2fd8c15bea93a5e73e283b2236e2145f339e9f361e11d5fd39b417ebd71",
+      "inputs": [
+        {
+          "repo": "transform",
+          "sourceSha": "8bd5541185ecd7fa97616cd77ffbf9249c8ab06c",
+          "archiveSha256": "00f213da95e986854ea1762c71fad618e704c2f0b691f48f730d688084a6abca"
+        }
+      ]
+    },
+    {
+      "scope": "package-build",
+      "repo": "translation",
+      "sourceSha": "f9615b8c243f6649e10efe6e3ca61195fa095d6e",
+      "sourceLockSha256": "af7d8e1ac689740fb3f3132722d0e930e678e33b8742931b5da3566398f2e837",
+      "archiveSha256": "2cb8584056364af875f1a71f51535fe8b4d7f82eede2b2c9378aacc66d54027c",
+      "inputs": [
+        {
+          "repo": "transform",
+          "sourceSha": "8bd5541185ecd7fa97616cd77ffbf9249c8ab06c",
+          "archiveSha256": "00f213da95e986854ea1762c71fad618e704c2f0b691f48f730d688084a6abca"
+        }
+      ]
+    }
+  ],
+  "integrations": [],
+  "cliBaseSha": "74480ad9038684c74e40f1cf2540414e3e9e6201"
+}
