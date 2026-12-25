@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.76.0](https://github.com/diplodoc-platform/cli/compare/v5.75.1...v5.76.0) (2026-12-25)
+
+
+### Features
+
+* **search:** include optional root navigation in search results pages ([8d0cbdd](https://github.com/diplodoc-platform/cli/commit/8d0cbdd25c716147f40af84b9b4e1d3cff4c7991))
+
+
+### Bug Fixes
+
+* **changelogs:** set the page source on every changelog entry [#6721](https://github.com/diplodoc-platform/cli/issues/6721) ([256b85b](https://github.com/diplodoc-platform/cli/commit/256b85b8d67a3be9f9e575b7373a139b97fb29f7))
+* **deps:** Update @diplodoc/client@5.17.0 ([f557a84](https://github.com/diplodoc-platform/cli/commit/f557a8426de9514953299d568bb6dbe9cb949545))
+
 ## [5.75.1](https://github.com/diplodoc-platform/cli/compare/v5.75.0...v5.75.1) (2026-12-24)
 
 
