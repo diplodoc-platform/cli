@@ -1,6 +1,8 @@
 import type {Run} from '~/commands/build';
+import type {Toc} from '~/core/toc';
 
 import {join} from 'node:path';
+import {parse} from 'node-html-parser';
 import {describe, expect, it} from 'vitest';
 
 import {resolvePageResources} from '../../../../../tests/fixtures/html';
@@ -8,12 +10,27 @@ import {resolvePageResources} from '../../../../../tests/fixtures/html';
 import {SearchService} from './SearchService';
 import {getHooks} from './hooks';
 
-async function renderPage(lang: string, baseHref?: string, withResources = true) {
+type RootTocs = Record<string, Pick<Toc, 'navigation' | 'visibility'>>;
+
+type PageOptions = {
+    baseHref?: string;
+    withResources?: boolean;
+    showPageNavigation?: boolean;
+    tocs?: RootTocs;
+};
+
+async function renderPage(lang: string, options: PageOptions = {}) {
+    const {baseHref, withResources = true, showPageNavigation = false, tocs} = options;
+
     const service = new SearchService({
         config: {
             outputFormat: 'html',
-            search: {enabled: true, provider: 'local'},
+            search: {enabled: true, provider: 'local', showPageNavigation},
             interface: {'favicon-src': '_assets/favicon.ico'},
+        },
+        toc: tocs && {
+            isToc: (path: string) => Boolean(tocs[path]),
+            for: (path: string) => tocs[path],
         },
         output: '/output',
         manifest: {
@@ -43,6 +60,60 @@ async function renderPage(lang: string, baseHref?: string, withResources = true)
     return service.page(lang);
 }
 
+describe('SearchService results navigation', () => {
+    const logo = {url: './'};
+    const header = {leftItems: [{type: 'link', text: 'Guide', url: 'guide/'}]};
+    const footer = {menuItems: []};
+
+    async function pageState(options: PageOptions) {
+        const html = await renderPage('en', options);
+        const state = parse(html).querySelector('#diplodoc-state');
+
+        return JSON.parse(state?.text ?? '');
+    }
+
+    it('does not require a TOC or emit navigation by default', async () => {
+        const state = await pageState({});
+
+        expect(state).not.toHaveProperty('showPageNavigation');
+        expect(state).not.toHaveProperty('navigation');
+    });
+
+    it('prefers the language root and includes only its logo and header', async () => {
+        const state = await pageState({
+            showPageNavigation: true,
+            tocs: {
+                'toc.yaml': {navigation: {logo: {url: 'other/'}}},
+                'en/toc.yaml': {navigation: {logo, header, footer}},
+            },
+        });
+
+        expect(state.showPageNavigation).toBe(true);
+        expect(state.navigation).toEqual({logo, header});
+    });
+
+    it.each([{logo}, {header}])('falls back to the project root for %j', async (navigation) => {
+        const state = await pageState({
+            showPageNavigation: true,
+            tocs: {'toc.yaml': {navigation}},
+        });
+
+        expect(state.navigation).toEqual(navigation);
+    });
+
+    it.each<RootTocs>([
+        {},
+        {'en/toc.yaml': {}},
+        {'en/toc.yaml': {navigation: true}},
+        {'en/toc.yaml': {navigation: {footer}}},
+        {'en/toc.yaml': {visibility: 'agent', navigation: {header}}},
+    ])('omits unavailable or private navigation for %j', async (tocs) => {
+        const state = await pageState({showPageNavigation: true, tocs});
+
+        expect(state).not.toHaveProperty('navigation');
+    });
+});
+
 describe('SearchService page resources', () => {
     const deployments = [
         {name: 'absolute base', baseHref: 'https://example.com/help/docs/'},
@@ -57,7 +128,7 @@ describe('SearchService page resources', () => {
     for (const lang of ['en', 'ar']) {
         it.each(deployments)(`resolves resources with $name (${lang})`, async (deployment) => {
             const root = deployment.root || 'https://example.com/help/docs/';
-            const html = await renderPage(lang, deployment.baseHref);
+            const html = await renderPage(lang, {baseHref: deployment.baseHref});
             const pageUrl = new URL(`_search/${lang}/index.html`, root);
             const {scripts, links} = resolvePageResources(html, pageUrl);
 
@@ -75,7 +146,7 @@ describe('SearchService page resources', () => {
     }
 
     it('supports providers without a resources script', async () => {
-        const html = await renderPage('en', undefined, false);
+        const html = await renderPage('en', {withResources: false});
         const pageUrl = 'https://example.com/help/docs/_search/en/index.html';
         const {scripts} = resolvePageResources(html, pageUrl);
 
