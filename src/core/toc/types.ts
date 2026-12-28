@@ -80,7 +80,10 @@ export type Navigation = {
     footer?: NavigationFooter;
 };
 
+export type SearchGroup = true | {title: string};
+
 export type RawTocItem = Filter & {
+    searchGroup?: SearchGroup;
     visibility?: 'agent';
     hidden?: boolean;
     noIndex?: boolean;
@@ -149,6 +152,8 @@ export type Toc = {
 };
 
 export type TocItem = (NamedTocItem | EntryTocItem) & {
+    searchGroup?: SearchGroup;
+    labeled?: boolean;
     hidden?: boolean;
     noIndex?: boolean;
     visibility?: 'agent';

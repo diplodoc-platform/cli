@@ -1,0 +1,4 @@
+langs: [en]
+search:
+  provider: local
+  hiddenPolicy: true

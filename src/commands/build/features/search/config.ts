@@ -31,9 +31,15 @@ export function normalizeSearch(
             enabled: raw.enabled !== false,
             provider: raw.provider || '',
             hiddenPolicy: raw.hiddenPolicy === true,
+            showPageNavigation: raw.showPageNavigation === true,
         };
     } else {
-        search = {enabled: raw === true, provider: 'local', hiddenPolicy: false};
+        search = {
+            enabled: raw === true,
+            provider: 'local',
+            hiddenPolicy: false,
+            showPageNavigation: false,
+        };
     }
     if (typeof args.searchProvider === 'string') {
         search.provider = args.searchProvider;

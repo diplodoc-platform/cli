@@ -57,9 +57,9 @@ export class SearchService implements SearchProvider<RelativePath> {
             return;
         }
 
-        this.provider = await getHooks(this)
-            .Provider.for(type)
-            .promise(this.provider, this.run.config.search);
+        // Providers can forward their options to every article and the search worker.
+        const {showPageNavigation: _showPageNavigation, ...providerConfig} = this.run.config.search;
+        this.provider = await hook.promise(this.provider, providerConfig);
     }
 
     @bounded config(lang: string) {
@@ -95,6 +95,34 @@ export class SearchService implements SearchProvider<RelativePath> {
         const link = this.provider.resourcesLink?.(lang);
 
         return link ? normalizePath(link) : link;
+    }
+
+    /** Read the results page header from the resolved root TOC for this language. */
+    getPageNavigation(lang: string) {
+        const {config, toc} = this.run;
+        if (!config.search.showPageNavigation) {
+            return undefined;
+        }
+
+        const path = [normalizePath(join(lang, 'toc.yaml')), normalizePath('toc.yaml')].find(
+            toc.isToc,
+        );
+        if (!path) {
+            return undefined;
+        }
+
+        const {navigation, visibility} = toc.for(path);
+        if (visibility === 'agent' || !navigation || typeof navigation !== 'object') {
+            return undefined;
+        }
+
+        const {logo, header} = navigation;
+        // A footer can keep the TOC navigation alive after conditions remove every header item.
+        if (!logo && !header?.leftItems?.length && !header?.rightItems?.length) {
+            return undefined;
+        }
+
+        return {logo, header};
     }
 
     @bounded async page(lang: string) {

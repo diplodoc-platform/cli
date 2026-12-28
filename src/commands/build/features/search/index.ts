@@ -30,6 +30,7 @@ type Config = {
     enabled: boolean;
     provider: string;
     hiddenPolicy: boolean;
+    showPageNavigation: boolean;
     endpoint?: string;
     options?: Record<string, string | number | boolean>;
 } & {

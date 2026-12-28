@@ -69,7 +69,7 @@ describe('external HTTP search', () => {
             if (!address || typeof address === 'string') throw new Error('No server address');
             const endpoint = `http://127.0.0.1:${address.port}/query`;
             const {input, output} = await project(
-                `search:\n  provider: external\n  endpoint: ${endpoint}\n  options:\n    version: v1`,
+                `search:\n  provider: external\n  showPageNavigation: true\n  endpoint: ${endpoint}\n  options:\n    version: v1`,
             );
             const report = await TestAdapter.build.run(input, output, [
                 '-f',
@@ -83,6 +83,11 @@ describe('external HTTP search', () => {
             const page = state(await readFile(join(output, '_search/en/index.html'), 'utf8'));
             expect(article.searchPage).toBeUndefined();
             expect(page.searchPage).toBe(true);
+            expect(page).not.toHaveProperty('navigation');
+            for (const {search} of [article, page]) {
+                expect(search).not.toHaveProperty('showPageNavigation');
+                expect(search).not.toHaveProperty('navigation');
+            }
             expect(article.search).toMatchObject({
                 provider: 'external',
                 endpoint,

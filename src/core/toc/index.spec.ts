@@ -88,6 +88,57 @@ function test(
 }
 
 describe('toc-loader', () => {
+    describe('search groups', () => {
+        it('interpolates an inline include title and preserves explicit child groups', async () => {
+            const {run, toc} = setupService();
+            mockData(
+                run,
+                dedent`
+                    items:
+                      - include: {mode: link, path: nested/toc.yaml}
+                        searchGroup: {title: "{{product}} support"}
+                `,
+                {product: 'Mail'},
+                {
+                    'nested/toc.yaml': dedent`
+                        items:
+                          - href: help.md
+                          - name: FAQ
+                            href: faq.md
+                            searchGroup: true
+                    `,
+                },
+                [],
+            );
+
+            await toc.init(['toc.yaml'] as NormalizedPath[]);
+
+            expect(toc.for('toc.yaml' as NormalizedPath).items).toMatchObject([
+                {href: 'nested/help.md', searchGroup: {title: 'Mail support'}},
+                {href: 'nested/faq.md', searchGroup: true},
+            ]);
+        });
+
+        it('requires an explicit search group title for an unnamed include', async () => {
+            const {run, toc} = setupService();
+            mockData(
+                run,
+                dedent`
+                    items:
+                      - include: {mode: link, path: nested/toc.yaml}
+                        searchGroup: true
+                `,
+                {},
+                {'nested/toc.yaml': 'items: [{href: help.md}]'},
+                [],
+            );
+
+            await expect(toc.init(['toc.yaml'] as NormalizedPath[])).rejects.toThrow(
+                'Unnamed include in toc.yaml requires searchGroup.title',
+            );
+        });
+    });
+
     describe('page audience validation', () => {
         it.each(['agents', 'human', 'false', 'null'])(
             'rejects invalid visibility %s before generation',

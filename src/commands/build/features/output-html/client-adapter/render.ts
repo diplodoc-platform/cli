@@ -255,6 +255,10 @@ export function createClientAdapter(run: Run) {
             }
             const searchScript = searchResources(search, lang);
             const client = await (runtime ??= loadRuntime(run));
+            const navigation = run.search.getPageNavigation(lang);
+            if (navigation && !client.isStandardNavigation(navigation)) {
+                throw new UnsupportedPageError(`Invalid navigation in ${template.path}`);
+            }
 
             await getSearchHooks(run.search).Page.promise(template);
             if (config.analytics?.metrika?.length) {
@@ -272,6 +276,7 @@ export function createClientAdapter(run: Run) {
                     baseHref: documentBaseHref(template.path, config.baseHref),
                     watchUrl: config.watch ? watchUrl(template.path) : undefined,
                     searchPage: true,
+                    navigation,
                     search,
                     contentSecurityPolicies,
                     extraMeta,

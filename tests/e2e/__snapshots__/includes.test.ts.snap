@@ -851,8 +851,8 @@ Some paragraph with anchor {#p1}
 
 ## Include with anchor {#anchor}
 
-{% include notitle [anchor](#anchor) %}
-{% include [anchor](#anchor) %}
+{% include notitle [anchor](index.md#anchor) %}
+{% include [anchor](index.md#anchor) %}
 
 # Include without title [→ index](index.md) {#include-without-title}
 
@@ -900,13 +900,13 @@ This is page 1 at level 1.
 
 This is an include from level 1.
 
-[Link to page1](page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -926,13 +926,13 @@ Some paragraph with anchor {#p2}
 
 This is an include from the root level.
 
-[Link to level1](page1.md)
+[Link to level1](level1/page1.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 2 {#section2}
 
@@ -946,13 +946,13 @@ This is content of subsection 2.1.
 
 This is an include from level 2.
 
-[Link to page2](level2/page2.md)
+[Link to page2](level1/level2/page2.md)
 
-[Link to page1](page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 3 {#section3}
 
@@ -966,25 +966,25 @@ Some paragraph with anchor {#p2}
 
 ## Links to different levels
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
 ## Nested include
 
-# Nested include [→ index](../index.md) {#nested-include}
+# Nested include [→ index](index.md) {#nested-include}
 
 This is a nested include.
 
 This is an include from level 1.
 
-[Link to page1](page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -1024,13 +1024,13 @@ This is page 2 at level 2.
 
 This is an include from level 2.
 
-[Link to page2](page2.md)
+[Link to page2](level1/level2/page2.md)
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](../page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 3 {#section3}
 
@@ -1046,13 +1046,13 @@ Some paragraph with anchor {#p2}
 
 This is an include from level 1.
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-[Link to level2](page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -1072,13 +1072,13 @@ Some paragraph with anchor {#p2}
 
 This is an include from the root level.
 
-[Link to level1](../page1.md)
+[Link to level1](level1/page1.md)
 
-[Link to level2](page2.md)
+[Link to level2](level1/level2/page2.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](../page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 2 {#section2}
 
@@ -1090,25 +1090,25 @@ This is content of subsection 2.1.
 
 ## Links to different levels
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
 ## Nested include
 
-# Nested include [→ index](../../index.md) {#nested-include}
+# Nested include [→ index](index.md) {#nested-include}
 
 This is a nested include.
 
 This is an include from level 1.
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-[Link to level2](page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -1664,8 +1664,8 @@ Some paragraph with anchor {#p1}
 
 ## Include with anchor {#anchor}
 
-{% include notitle [anchor](#anchor) %}
-{% include [anchor](#anchor) %}
+{% include notitle [anchor](index.md#anchor) %}
+{% include [anchor](index.md#anchor) %}
 
 # Include without title [→ index](index.md) {#include-without-title}
 
@@ -1713,13 +1713,13 @@ This is page 1 at level 1.
 
 This is an include from level 1.
 
-[Link to page1](page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -1739,13 +1739,13 @@ Some paragraph with anchor {#p2}
 
 This is an include from the root level.
 
-[Link to level1](page1.md)
+[Link to level1](level1/page1.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 2 {#section2}
 
@@ -1759,13 +1759,13 @@ This is content of subsection 2.1.
 
 This is an include from level 2.
 
-[Link to page2](level2/page2.md)
+[Link to page2](level1/level2/page2.md)
 
-[Link to page1](page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 3 {#section3}
 
@@ -1779,25 +1779,25 @@ Some paragraph with anchor {#p2}
 
 ## Links to different levels
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
 ## Nested include
 
-# Nested include [→ index](../index.md) {#nested-include}
+# Nested include [→ index](index.md) {#nested-include}
 
 This is a nested include.
 
 This is an include from level 1.
 
-[Link to page1](page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../index.md)
+[Link to index](index.md)
 
-[Link to level2](level2/page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -1837,13 +1837,13 @@ This is page 2 at level 2.
 
 This is an include from level 2.
 
-[Link to page2](page2.md)
+[Link to page2](level1/level2/page2.md)
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](../page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 3 {#section3}
 
@@ -1859,13 +1859,13 @@ Some paragraph with anchor {#p2}
 
 This is an include from level 1.
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-[Link to level2](page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 
@@ -1885,13 +1885,13 @@ Some paragraph with anchor {#p2}
 
 This is an include from the root level.
 
-[Link to level1](../page1.md)
+[Link to level1](level1/page1.md)
 
-[Link to level2](page2.md)
+[Link to level2](level1/level2/page2.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-## Include with anchor [→ level1](../page1.md) {#include-with-anchor}
+## Include with anchor [→ level1](level1/page1.md) {#include-with-anchor}
 
 ## Section 2 {#section2}
 
@@ -1903,25 +1903,25 @@ This is content of subsection 2.1.
 
 ## Links to different levels
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
 ## Nested include
 
-# Nested include [→ index](../../index.md) {#nested-include}
+# Nested include [→ index](index.md) {#nested-include}
 
 This is a nested include.
 
 This is an include from level 1.
 
-[Link to page1](../page1.md)
+[Link to page1](level1/page1.md)
 
-[Link to index](../../index.md)
+[Link to index](index.md)
 
-[Link to level2](page2.md)
+[Link to level2](level1/level2/page2.md)
 
-## Include with anchor [→ root](../../index.md) {#include-with-anchor}
+## Include with anchor [→ root](index.md) {#include-with-anchor}
 
 ### Subsection 2.1 {#subsection21}
 

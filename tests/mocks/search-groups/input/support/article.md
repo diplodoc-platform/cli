@@ -1,0 +1,3 @@
+# support/article
+
+Example article.

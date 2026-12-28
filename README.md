@@ -152,6 +152,43 @@ A fragment can also contain a mapping, a scalar, or another `!include`.
 Paths are relative to the file containing the tag and must resolve within the project config directory.
 Markdown builds write the expanded values to the output `.yfm` and to the build manifest when enabled.
 
+## Local search groups
+
+For an HTML build with `search.provider: local`, mark an item in `toc.yaml` to
+let readers narrow suggestions and full results to a single guide.
+
+```yaml
+items:
+  - name: Readers
+    labeled: true
+    items:
+      - name: Web guide
+        searchGroup: true
+        include: {mode: link, path: web/toc.yaml}
+      - name: Support
+        searchGroup:
+          title: Mail support
+        items:
+          - include: {mode: link, path: mail/support/toc.yaml}
+          - include: {mode: link, path: mail/faq/toc.yaml}
+```
+
+`true` uses the resolved item name. Use `searchGroup.title` to provide a
+different filter label or to mark an unnamed include. The closest marked
+ancestor supplies the group for each page, including linked TOCs. A nested
+marker overrides that choice for its subtree. Both search menus show a flat
+list. Labeled TOC headings stay in the navigation. Use distinct titles for
+guides in different sections, for example `Disk API` and `Mail API`. Groups
+with the same title under the same labeled ancestor in one root TOC share
+an option. If a page occurs in multiple groups, the first grouped occurrence wins.
+
+The menu follows TOC order after conditions and includes resolve. Only groups
+with indexed pages in the current language appear. Ungrouped pages remain
+available under All. Selecting a guide preserves the query and tags, resets
+pagination and stores the group ID in `searchGroup` on the results URL.
+Changing the title or heading can change this ID. Unknown IDs fall back to
+All. Without markers, local search keeps its existing behavior.
+
 ## Shared navigation in `toc.yaml`
 
 Use `!include` to share a header or footer across tables of contents:
@@ -177,6 +214,23 @@ Each include path is relative to the file containing the tag and must resolve in
 project. To share a fragment across projects, supply it in each project's build inputs.
 Relative menu URLs are rooted at the consuming project. Conditions and substitutions use the
 including TOC's variables. Both static HTML and preprocessed Markdown builds expand the tag.
+
+## Search results navigation
+
+To show the header and logo on the search results page, enable `showPageNavigation`
+in your existing `search` configuration in `.yfm`. This example uses local search.
+
+```yaml
+search:
+  provider: local
+  showPageNavigation: true
+```
+
+The option defaults to `false`. For static HTML, the CLI takes `navigation.header`
+and `navigation.logo` from the resolved `<lang>/toc.yaml`. It uses `toc.yaml` only
+when the language-specific root TOC is absent. Agent-only TOCs, footers and TOC
+entries are excluded. A Client version with search results navigation support
+omits header search items and links a logo without a URL to the documentation root (`./`).
 
 ## `yfm init`
 
