@@ -1066,9 +1066,12 @@ function resolveArticleHref(run: Run, entry: LlmsEntry, tocDir: string, audience
             : resolveEntryHref(run, entry.href, html);
     const href = resolveAbsoluteHref(relativeHref, run.config.baseHref, tocDir);
 
-    return !html && audience === 'agent'
-        ? href + (href.includes('?') ? '&' : '?') + 'audience=agent'
-        : href;
+    if (html || audience !== 'agent') {
+        return href;
+    }
+
+    const separator = href.includes('?') ? '&' : '?';
+    return `${href}${separator}audience=agent`;
 }
 
 function resolveCorpusLinks(
