@@ -33,6 +33,15 @@ function expectMenuLink(output: string, page: string, mount: string, label: stri
 }
 
 describe('TOC navigation from YAML fragments', () => {
+    it('renders the article when all items in a shared header are filtered out', async () => {
+        const {inputPath, outputPath} = getTestPaths('mocks/toc-yaml-includes/conditional');
+        await TestAdapter.testBuildPass(inputPath, outputPath, {md2md: false});
+
+        const page = parse(readFileSync(join(outputPath, 'index.html'), 'utf8'));
+        expect(page.querySelector('h1')?.text.trim()).toBe('Public article');
+        expect(page.querySelector('a[href="private/"]')).toBeNull();
+    });
+
     it('expands one header and footer with the presets of each TOC', async () => {
         await TestAdapter.testBuildPass(shared.inputPath, shared.outputPath, {
             args: '--static-content',

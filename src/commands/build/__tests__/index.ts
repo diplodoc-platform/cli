@@ -21,6 +21,24 @@ export const handler = originalHandler as Mock;
 var resolveConfig: Mock;
 
 vi.mock('../handler');
+vi.mock(import('../features/output-html/client-adapter/runtime'), async (importOriginal) => ({
+    ...(await importOriginal()),
+    async loadRuntime() {
+        const renderer = await import('@diplodoc/client/static');
+        const css = ['shared-client-main.css'];
+        const publisher = renderer.createStaticRenderer(
+            {
+                entry: 'shared-client-browser.js',
+                css,
+                async: [],
+                styles: {article: css, leading: css, constructor: css},
+            },
+            '_bundle/new-client/',
+        );
+
+        return {...renderer, ...publisher};
+    },
+}));
 vi.mock('~/extensions/local-search', () => ({
     Extension: function () {
         return {apply() {}};
@@ -104,11 +122,6 @@ export function setupBuild(state?: BuildState): Build {
         if (!(run as RunSpy)[Mocked]) {
             setupRun({}, run as Run);
         }
-
-        vi.spyOn(run as RunSpy, 'manifest', 'get').mockReturnValue({
-            app: {js: [], css: [], async: []},
-            search: {js: [], css: [], async: []},
-        });
 
         when(run.exists).calledWith(expect.anything()).thenReturn(false);
         when(run.copy).calledWith(expect.anything(), expect.anything()).thenResolve();

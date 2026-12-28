@@ -177,11 +177,10 @@ describe('SVG assets in merged includes', () => {
             '{% included (_includes/outer.md:button.md) %}',
         );
 
+        const svgPath = join(outputPath, '_assets/plus.svg');
+        const svg = readFileSync(svgPath, 'utf8');
         const probePath = join(outputPath, '_assets/watch-ready.svg');
-        const probeSvg = readFileSync(join(outputPath, '_assets/plus.svg'), 'utf8').replace(
-            'embedded-plus',
-            'watch-ready',
-        );
+        const probeSvg = svg.replace('embedded-plus', 'watch-ready');
         writeFileSync(probePath, probeSvg);
         writeFileSync(
             join(outputPath, 'watch-ready.md'),
@@ -244,10 +243,19 @@ describe('SVG assets in merged includes', () => {
 
         try {
             await expect
-                .poll(() => ['index', 'nested'].every((page) => hasSvg(page, 'embedded-plus')), {
-                    timeout: 15000,
-                })
+                .poll(
+                    () =>
+                        hasSvg('watch-ready', 'watch-ready') &&
+                        ['index', 'nested'].every((page) => hasSvg(page, 'embedded-plus')),
+                    {timeout: 15000},
+                )
                 .toBe(true);
+
+            // Both markers grow. Overwrite in place so the watcher cannot copy an empty
+            // file between truncation and the write, and keep the watched inode intact.
+            const updateSvg = (path: string, content: string, marker: string) => {
+                writeFileSync(path, content.replace(marker, `${marker}-updated`), {flag: 'r+'});
+            };
 
             // The startup message precedes chokidar's ready event. A separate page proves that
             // events are being processed without rebuilding either embedded-include target.
@@ -257,30 +265,28 @@ describe('SVG assets in merged includes', () => {
                         if (hasSvg('watch-ready', 'watch-ready-updated')) {
                             return true;
                         }
-                        writeFileSync(
-                            probePath,
-                            probeSvg.replace('watch-ready', 'watch-ready-updated'),
-                        );
+                        updateSvg(probePath, probeSvg, 'watch-ready');
                         return false;
                     },
                     {timeout: 15000, interval: 100},
                 )
                 .toBe(true);
 
-            const svgPath = join(outputPath, '_assets/plus.svg');
-            writeFileSync(
-                svgPath,
-                readFileSync(svgPath, 'utf8').replace('embedded-plus', 'embedded-plus-updated'),
-            );
+            updateSvg(svgPath, svg, 'embedded-plus');
 
             await expect
                 .poll(
                     () =>
-                        ['index', 'nested'].every((page) => hasSvg(page, 'embedded-plus-updated')),
+                        ['index', 'nested'].filter((page) => hasSvg(page, 'embedded-plus-updated')),
                     {timeout: 15000},
                 )
-                .toBe(true);
+                .toEqual(['index', 'nested']);
             expect(logs).not.toMatch(/\bERR\b/);
+        } catch (error) {
+            if (error instanceof Error) {
+                error.message += '\nSVG watch output:\n' + logs;
+            }
+            throw error;
         } finally {
             watch.kill('SIGTERM');
             const forceKill = setTimeout(() => watch.kill('SIGKILL'), 5000);

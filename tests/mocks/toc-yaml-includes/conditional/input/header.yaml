@@ -1,0 +1,8 @@
+leftItems:
+  - type: dropdown
+    text: Private
+    when: stage == 'private'
+    items:
+      - type: link
+        text: Handbook
+        url: private/

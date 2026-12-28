@@ -15,6 +15,7 @@ import {
     getPdfUrl,
     isEntryHidden,
     joinPdfPageResults,
+    pdfPreviewHtml,
     prepareAnchorAttrs,
     removePdfHiddenElements,
     replacePdfLink,
@@ -464,6 +465,23 @@ describe('PDF Page Utils', () => {
     });
 
     describe('joinPdfPageResults', () => {
+        it('keeps publication images and the title/body/end order in the HTML preview', () => {
+            const html = pdfPreviewHtml(
+                '<div class="pdf-page-wrapper">Title</div>',
+                '<div class="pdf-page-wrapper"><img src="../ru/media/doc.jpg"><img src="https://example.test/asset.jpg"></div>',
+                '<div class="pdf-page-wrapper">End</div>',
+            );
+            const preview = parse(html);
+            const pages = preview.querySelectorAll('.pdf-page-wrapper');
+            expect(pages).toHaveLength(3);
+            expect(pages[0].textContent).toBe('Title');
+            expect(
+                pages[1].querySelectorAll('img').map((item) => item.getAttribute('src')),
+            ).toEqual(['ru/media/doc.jpg', 'https://example.test/asset.jpg']);
+            expect(preview.querySelector('.pdf-ending-pages')?.textContent).toBe('End');
+            expect(pdfPreviewHtml('', '<p>Content</p>', '')).toBe('<p>Content</p>');
+        });
+
         it('should join PDF page results with delimiters', () => {
             const pdfPageResults = createPdfPageResults();
             const tocDir = '.';

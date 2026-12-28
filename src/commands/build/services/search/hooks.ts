@@ -3,12 +3,16 @@ import type {SearchService} from '.';
 import type {SearchProvider} from './types';
 import type {SearchServiceConfig} from './SearchService';
 
-import {AsyncSeriesHook, AsyncSeriesWaterfallHook, HookMap} from 'tapable';
+import {AsyncSeriesBailHook, AsyncSeriesHook, AsyncSeriesWaterfallHook, HookMap} from 'tapable';
 
 import {generateHooksAccess} from '~/core/utils';
 
 export function hooks<TConfig extends SearchServiceConfig['search']>(name: string) {
     return {
+        Render: new AsyncSeriesBailHook<[Template], string | undefined>(
+            ['template'],
+            `${name}.Render`,
+        ),
         Page: new AsyncSeriesHook<[Template]>(['template'], `${name}.Page`),
         Provider: new HookMap(
             (type: string) =>

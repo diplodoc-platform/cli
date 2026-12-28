@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {afterAll, describe, expect, test} from 'vitest';
 
-import {TestAdapter, cleanupDirectory, getTestPaths} from '../fixtures';
+import {TestAdapter, cleanupDirectory, getTestPaths, normalizeQueryTimes} from '../fixtures';
 
 describe('code directive', () => {
     const success = getTestPaths('mocks/code-includer/success');
@@ -119,7 +119,8 @@ describe('code directive', () => {
                 expect(report.stdout).toContain(
                     'Code directive: attribute "lines" is deprecated; use a named region in "path#region" instead.',
                 );
-                outputs.push(await readFile(join(output, `index.${format}`), 'utf8'));
+                const content = await readFile(join(output, `index.${format}`), 'utf8');
+                outputs.push(format === 'html' ? normalizeQueryTimes(content) : content);
             }
             expect(outputs[0]).toBe(outputs[1]);
             expect(outputs[0]).toContain('legacy');

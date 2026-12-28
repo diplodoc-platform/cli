@@ -4,6 +4,8 @@ import {join, resolve} from 'node:path';
 import {execa} from 'execa';
 import {afterAll, beforeAll, expect, it} from 'vitest';
 
+import {readArticle} from '../fixtures/article';
+
 const binary = process.env.DIPLODOC_BINARY_PATH || resolve(__dirname, '../../build/index.js');
 let root: string;
 
@@ -69,5 +71,9 @@ it.each(cases)('handles deprecations in a strict $name build', async (fixture) =
     if (fixture.diagnostic) {
         expect(logs).toContain(fixture.diagnostic);
     }
-    expect(await readFile(join(output, 'index.html'), 'utf8')).toContain('diplodoc-state');
+    const page = await readFile(join(output, 'index.html'), 'utf8');
+    const {html} = readArticle(page);
+    expect(html).toContain('<svg ');
+    expect(html).toContain('width="20"');
+    expect(html).toContain('height="30"');
 });

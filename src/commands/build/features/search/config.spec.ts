@@ -10,6 +10,7 @@ describe('search configuration', () => {
         expect(normalizeSearch(true, {})).toMatchObject({enabled: true, provider: 'local'});
         expect(normalizeSearch(false, {})).toMatchObject({enabled: false, provider: 'local'});
     });
+
     it.each([undefined, true, false, {provider: 'local'}])(
         'keeps results navigation off by default for %j',
         (raw) => {

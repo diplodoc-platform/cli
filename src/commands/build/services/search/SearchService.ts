@@ -2,17 +2,12 @@ import type {EntryInfo, OutputFormat, Run} from '~/commands/build';
 import type {SearchProvider} from './types';
 
 import {join} from 'node:path';
-import dedent from 'ts-dedent';
 
 import {bounded, normalizePath} from '~/core/utils';
 import {Template} from '~/core/template';
-import {BUNDLE_FOLDER, THEME_ASSETS_PATH} from '~/constants';
 
 import {getHooks, withHooks} from './hooks';
 import {DefaultSearchProvider} from './provider';
-
-// Template's <base> already resolves relative resources from the documentation root.
-const rebase = (url: string) => join(BUNDLE_FOLDER, url);
 
 export type SearchServiceConfig = {
     outputFormat: `${OutputFormat}`;
@@ -62,11 +57,9 @@ export class SearchService implements SearchProvider<RelativePath> {
             return;
         }
 
-        // Providers can forward their options to every article, but navigation belongs to the results page.
+        // Providers can forward their options to every article and the search worker.
         const {showPageNavigation: _showPageNavigation, ...providerConfig} = this.run.config.search;
-        this.provider = await getHooks(this)
-            .Provider.for(type)
-            .promise(this.provider, providerConfig);
+        this.provider = await hook.promise(this.provider, providerConfig);
     }
 
     @bounded config(lang: string) {
@@ -98,79 +91,22 @@ export class SearchService implements SearchProvider<RelativePath> {
         await this.provider.release();
     }
 
-    @bounded async page(lang: string) {
-        const template = new Template(normalizePath(join('_search', lang, 'index.html')), lang);
-        const config = this.run.config;
-        const baseInterface = config.interface;
-        const faviconSrc =
-            (typeof baseInterface?.['favicon-src'] === 'string'
-                ? baseInterface['favicon-src']
-                : '') || '';
+    getResourcesLink(lang: string) {
+        const link = this.provider.resourcesLink?.(lang);
 
-        const state = {
-            lang,
-            ...this.config(lang),
-            ...(config.search.showPageNavigation && {
-                showPageNavigation: true,
-                navigation: this.pageNavigation(lang),
-            }),
-        };
-
-        const title = lang === 'ru' ? 'Поиск' : 'Search';
-
-        template.setTitle(title);
-        template.setFaviconSrc(faviconSrc);
-        template.addMeta({robots: 'noindex'});
-
-        this.run.manifest.search.css
-            .filter((file: string) => template.isRTL === file.includes('.rtl.css'))
-            .map(rebase)
-            .map(template.addStyle);
-
-        if (this.run.exists(join(this.run.output, THEME_ASSETS_PATH))) {
-            template.addStyle(THEME_ASSETS_PATH);
-        }
-
-        this.run.manifest.search.js.map(rebase).map(template.addScript);
-
-        template.addScript(template.escape(JSON.stringify(state)), {
-            inline: true,
-            position: 'state',
-            attrs: {
-                type: 'application/json',
-                id: 'diplodoc-state',
-            },
-        });
-        template.addScript(
-            dedent`
-                const data = document.querySelector('script#diplodoc-state');
-                window.__DATA__ = {
-                    search: JSON.parse((function ${template.unescape.toString()})(data.innerText)),
-                }
-            `,
-            {
-                inline: true,
-                position: 'state',
-            },
-        );
-
-        const resourcesLink = this.provider.resourcesLink?.(lang);
-
-        if (resourcesLink) {
-            template.addScript(resourcesLink, {position: 'state'});
-        }
-
-        await getHooks(this).Page.promise(template);
-
-        return template.dump();
+        return link ? normalizePath(link) : link;
     }
 
-    private pageNavigation(lang: string) {
-        const {toc} = this.run;
+    /** Read the results page header from the resolved root TOC for this language. */
+    getPageNavigation(lang: string) {
+        const {config, toc} = this.run;
+        if (!config.search.showPageNavigation) {
+            return undefined;
+        }
+
         const path = [normalizePath(join(lang, 'toc.yaml')), normalizePath('toc.yaml')].find(
             toc.isToc,
         );
-
         if (!path) {
             return undefined;
         }
@@ -181,7 +117,35 @@ export class SearchService implements SearchProvider<RelativePath> {
         }
 
         const {logo, header} = navigation;
+        // A footer can keep the TOC navigation alive after conditions remove every header item.
+        if (!logo && !header?.leftItems?.length && !header?.rightItems?.length) {
+            return undefined;
+        }
 
-        return logo || header ? {logo, header} : undefined;
+        return {logo, header};
+    }
+
+    @bounded async page(lang: string) {
+        const template = new Template(normalizePath(join('_search', lang, 'index.html')), lang);
+        const config = this.run.config;
+        const baseInterface = config.interface;
+        const faviconSrc =
+            (typeof baseInterface?.['favicon-src'] === 'string'
+                ? baseInterface['favicon-src']
+                : '') || '';
+
+        const title = lang === 'ru' ? 'Поиск' : 'Search';
+
+        template.setTitle(title);
+        template.setFaviconSrc(faviconSrc);
+        template.addMeta({name: 'robots', content: 'noindex'});
+
+        template.setCspDisabled(Boolean(config.disableCsp));
+        const rendered = await getHooks(this).Render.promise(template);
+        if (rendered === undefined) {
+            throw new Error(`No HTML renderer registered for search page ${template.path}`);
+        }
+
+        return rendered;
     }
 }

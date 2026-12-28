@@ -2,7 +2,7 @@ import type {WorkerConfig} from '@diplodoc/search-extension';
 import type {BuildRun, EntryInfo, SearchProvider} from '@diplodoc/cli';
 
 import {Indexer, langs} from '@diplodoc/search-extension';
-import {extname, join} from 'node:path';
+import {extname, join, posix} from 'node:path';
 import {createHash} from 'node:crypto';
 
 import {shortLink} from '@diplodoc/cli/lib/utils';
@@ -34,7 +34,7 @@ export class LocalSearchProvider implements SearchProvider {
         this.indexer = new Indexer();
 
         this.outputDir = '_search';
-        this.apiLink = join(this.outputDir, 'api.js');
+        this.apiLink = posix.join(this.outputDir, 'api.js');
         this.nocache = String(Math.round(global.performance.timeOrigin));
     }
 
@@ -58,6 +58,11 @@ export class LocalSearchProvider implements SearchProvider {
         await this.run.copy(
             join(this.run.assetsPath, 'search-extension', 'api.js'),
             join(this.run.output, this.apiLink),
+        );
+
+        await this.run.copy(
+            join(this.run.assetsPath, 'search-extension', 'worker.js'),
+            join(this.run.output, this.outputDir, 'worker.js'),
         );
 
         for (const lang of this.indexer.langs) {
@@ -113,7 +118,7 @@ export class LocalSearchProvider implements SearchProvider {
     }
 
     resourcesLink(lang: string) {
-        return join(this.outputDir, lang, `${this.nocache}-resources.js`);
+        return posix.join(this.outputDir, lang, `${this.nocache}-resources.js`);
     }
 
     private resources(lang: string, indexLink: string, registryLink: string, languageLink: string) {
@@ -128,15 +133,17 @@ export class LocalSearchProvider implements SearchProvider {
             language: languageLink || undefined,
         };
 
-        return `window.__DATA__.search.resources = ${JSON.stringify(resources)};`;
+        return `window.__DATA__ = window.__DATA__ || {};
+window.__DATA__.search = window.__DATA__.search || {};
+window.__DATA__.search.resources = ${JSON.stringify(resources)};`;
     }
 
     private indexLink(lang: string, hash: string) {
-        return join(this.outputDir, lang, `${hash}-index.js`);
+        return posix.join(this.outputDir, lang, `${hash}-index.js`);
     }
 
     private registryLink(lang: string, hash: string) {
-        return join(this.outputDir, lang, `${hash}-registry.js`);
+        return posix.join(this.outputDir, lang, `${hash}-registry.js`);
     }
 
     private languageLink(lang: string) {
@@ -144,11 +151,11 @@ export class LocalSearchProvider implements SearchProvider {
             return '';
         }
 
-        return join(this.outputDir, lang, `language.js`);
+        return posix.join(this.outputDir, lang, `language.js`);
     }
 
     private pageLink(lang: string) {
-        return join(this.outputDir, lang, 'index.html');
+        return posix.join(this.outputDir, lang, 'index.html');
     }
 }
 

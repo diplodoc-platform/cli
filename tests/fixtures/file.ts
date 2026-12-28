@@ -39,20 +39,15 @@ export function stripSystemLinks(content: string) {
         '',
     );
 
+    // Metadata is present in both the generated head and the shared client's transferred state.
+    const buildTime = '2025-10-15T00:00:00.000Z';
     content = content.replace(
-        new RegExp(
-            `<meta http-equiv="last-modified" content="\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z">`,
-            'g',
-        ),
-        '<meta http-equiv="last-modified" content="2025-10-15T00:00:00.000Z">',
+        /((?:http-equiv="last-modified"|property="article:modified_time") content=")\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/g,
+        (_, prefix) => prefix + buildTime + '"',
     );
-
     content = content.replace(
-        new RegExp(
-            `<meta property="article:modified_time" content="\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z">`,
-            'g',
-        ),
-        '<meta property="article:modified_time" content="2025-10-15T00:00:00.000Z">',
+        /("(?:httpEquiv":"last-modified|property":"article:modified_time)","content":")\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/g,
+        (_, prefix) => prefix + buildTime + '"',
     );
 
     content = content.replace(
@@ -95,8 +90,6 @@ export async function compareDirectories(
     // This is necessary for better test stability
     // We do not care in what order these files were received and processed
     // We sort only the final list and put it in the snapshot.
-    // `bundleless` strips dynamic (numeric-id) client chunks → drop the now-empty
-    // entries so they don't appear in the file list snapshot.
     filesForSnapshot = filesForSnapshot.map(bundleless).map(hashless).filter(Boolean).sort();
 
     if (!ignoreFileList) {

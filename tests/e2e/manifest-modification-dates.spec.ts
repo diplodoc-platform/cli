@@ -187,7 +187,7 @@ describe('build manifest article modification dates', () => {
         const invalid = readFileSync(join(output, 'invalid.md'), 'utf8');
 
         expect(markdown).toContain("updatedAt: '2026-11-12'");
-        expect(html).toContain('<meta property="article:modified_time" content="2026-11-12">');
+        expect(html).toMatch(/<meta property="article:modified_time" content="2026-11-12"\s*\/?>/);
         expect(invalid.includes('updatedAt:')).toBe(hasFallback);
         expect(invalid).not.toContain('2026-11-31');
     });

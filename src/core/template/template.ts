@@ -362,6 +362,40 @@ export class Template {
         return this;
     }
 
+    getCspSources(directive: string): readonly string[] | undefined {
+        return this.csp[directive];
+    }
+
+    getScriptNonce() {
+        return nonce(this.csp, 'script-src');
+    }
+
+    getScripts() {
+        return this.scripts.map((script) => ({...script, nonce: nonce(this.csp, 'script-src')}));
+    }
+
+    /** Collect the document data after page hooks, without serializing an HTML shell. */
+    getHead() {
+        const {title, meta, faviconSrc, alternates, baseHref} = this;
+        const links = alternates
+            .map((item) => ({
+                ...item,
+                href: resolveAbsoluteHref(item.href, baseHref),
+            }))
+            .sort(compareAlternates);
+
+        return {
+            title,
+            canonical: this.canonical || undefined,
+            meta: [...meta],
+            links,
+            favicon: faviconSrc
+                ? {rel: 'icon', href: faviconSrc, type: getFaviconType(faviconSrc)}
+                : undefined,
+            policy: Object.keys(this.csp).length ? getCSP({directives: this.csp}) : undefined,
+        };
+    }
+
     /**
      * Generates the final HTML string from the template.
      *
@@ -371,24 +405,9 @@ export class Template {
      * @returns Complete HTML document as string
      */
     dump() {
-        const {
-            lang,
-            title,
-            styles,
-            scripts,
-            body,
-            bodyClass,
-            faviconSrc,
-            canonical,
-            alternates,
-            tags,
-        } = this;
+        const {lang, title, styles, scripts, body, bodyClass, faviconSrc, canonical, tags} = this;
         const base = this.baseHref || getDepthPath(getDepth(this.path) - 1);
-        const resolvedAlternates = alternates.map((item) => ({
-            ...item,
-            href: resolveAbsoluteHref(item.href, this.baseHref),
-        }));
-        const faviconType = getFaviconType(faviconSrc);
+        const {links, favicon, policy} = this.getHead();
         const metadata = [
             ...tags.map((tag) => ({property: 'article:tag', content: tag})),
             ...this.meta,
@@ -408,11 +427,11 @@ export class Template {
                     <base href="${base}" />
                     <title>${title}</title>
                     ${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
-                    ${Object.values(resolvedAlternates).sort(compareAlternates).map(alternate).join('\n')}
+                    ${links.map(alternate).join('\n')}
                     ${metadata.map(meta).join('\n')}
-                    ${csp(this.csp)}
+                    ${policy ? meta({'http-equiv': 'Content-Security-Policy', content: policy}) : ''}
                     <style type="text/css">html, body {min-height:100vh; height:100vh;}</style>
-                    ${faviconSrc && `<link rel="icon" type="${faviconType}" href="${faviconSrc}">`}
+                    ${faviconSrc && `<link rel="icon" type="${favicon?.type}" href="${faviconSrc}">`}
                     ${leading(scripts).map(script(this.csp)).join('\n')}
                     ${leading(styles).map(style(this.csp)).join('\n')}
                 </head>
@@ -445,17 +464,6 @@ function meta(record: Hash<string>) {
 
 function alternate({href, rel = 'alternate', hreflang, type, title}: Alternate) {
     return `<link ${attributes({rel, href, hreflang, type, title})} />`;
-}
-
-function csp(directives: Hash<string[]> | undefined) {
-    if (!directives || !Object.keys(directives).length) {
-        return '';
-    }
-
-    return meta({
-        'http-equiv': 'Content-Security-Policy',
-        content: getCSP({directives}),
-    });
 }
 
 function style(csp: Hash<string[]> | undefined) {
@@ -507,13 +515,14 @@ function nonce(csp: Hash<string[]> | undefined, scope: string): string | undefin
         return;
     }
 
-    const rule = csp[scope].find((rule) => rule.match(/^nonce/));
-
-    if (!rule) {
-        return;
+    for (const rule of csp[scope]) {
+        const match = /^(?:nonce=([a-zA-Z0-9+/_-]+=*)|'nonce-([a-zA-Z0-9+/_-]+=*)')$/u.exec(rule);
+        if (match) {
+            return match[1] ?? match[2];
+        }
     }
 
-    return (rule.match(/(?<=nonce=).*/g) as string[])[0];
+    return undefined;
 }
 
 function attributes(attrs: Hash<string | undefined>) {

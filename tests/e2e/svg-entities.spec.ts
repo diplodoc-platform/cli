@@ -4,6 +4,14 @@ import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 
 import {TestAdapter} from '../fixtures';
+import {readArticle} from '../fixtures/article';
+
+// The document shell also contains SVG icons, unrelated to the inline diagram.
+async function readContent(output: string, format: string) {
+    const source = await readFile(join(output, `index.${format}`), 'utf8');
+
+    return format === 'html' ? readArticle(source).html : source;
+}
 
 describe('SVG metadata with many counted XML entities', () => {
     let temporaryRoot: string;
@@ -49,7 +57,7 @@ describe('SVG metadata with many counted XML entities', () => {
 
         expect(report.code).toBe(0);
         expect(report.errors).toEqual([]);
-        const content = await readFile(join(output, `index.${format}`), 'utf8');
+        const content = await readContent(output, format);
         expect(content).toMatch(/(?:<|&lt;)svg\b/);
         expect(content).toContain('viewBox');
     });
@@ -66,7 +74,7 @@ describe('SVG metadata with many counted XML entities', () => {
             ]);
             expect(report.code).toBe(0);
             expect(report.errors).toEqual([]);
-            const content = await readFile(join(output, `index.${format}`), 'utf8');
+            const content = await readContent(output, format);
             // Older supported Transform releases accept this fixture without an entity guard.
             // A guarded parser must preserve the original image and report the fallback.
             if (content.match(/(?:<|&lt;)svg\b/)) {

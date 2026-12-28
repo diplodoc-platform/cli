@@ -73,6 +73,31 @@ npm i @diplodoc/cli -g
 npm run start -- -i ./input-folder -o ./output-folder -v "{\"name\":\"Alice\"}"
 ```
 
+## Article authors and edit links in static HTML
+
+Static HTML uses credits already present in Markdown by default.
+Use `--no-authors` or `--no-contributors` to omit them independently.
+To collect credits from history, enable `--vcs` with a configured connector
+and select the credits on the first pass.
+
+```bash
+yfm -i docs -o prepared -f md --vcs --authors --contributors
+yfm -i prepared -o site -f html
+```
+
+Keep the intermediate Markdown private. It can contain repository paths and
+full contributor records. The HTML adapter passes only a name or fallback login
+and validated profile and avatar URLs to the static renderer.
+
+An extension can supply the final public `state.data.vcsUrl` and
+`state.data.vcsType` (`github` or `arcanum`) in the entry `State` hook on the
+HTML pass. The CLI never constructs an edit URL from a repository path.
+`--no-vcs-path`, a preview stage or `editable: false` on the article or TOC
+suppresses the link. Client renders the optional `author`, `contributors` and
+`editHref` fields. The adapter also passes the TOC title and any explicit
+`state.data.breadcrumbs` trail (two or more `{name, url?}` items) to the renderer.
+Nesting in `toc.yaml` does not create a trail automatically.
+
 ## Article dates in build manifests
 
 Markdown builds emit `yfm-build-manifest.json` by default. With `mtimes` enabled,
@@ -192,8 +217,8 @@ including TOC's variables. Both static HTML and preprocessed Markdown builds exp
 
 ## Search results navigation
 
-To include the header and logo on the search results page, add `showPageNavigation` to
-your existing `search` configuration in `.yfm`. For example, with local search:
+To show the header and logo on the search results page, enable `showPageNavigation`
+in your existing `search` configuration in `.yfm`. This example uses local search.
 
 ```yaml
 search:
@@ -201,10 +226,11 @@ search:
   showPageNavigation: true
 ```
 
-The option defaults to `false`. For static HTML, the CLI supplies the resolved
-`navigation.header` and `navigation.logo` from `<lang>/toc.yaml`, or from `toc.yaml`
-if there is no language-specific root TOC. The footer and TOC entries are excluded.
-Rendering requires a client that supports search results navigation.
+The option defaults to `false`. For static HTML, the CLI takes `navigation.header`
+and `navigation.logo` from the resolved `<lang>/toc.yaml`. It uses `toc.yaml` only
+when the language-specific root TOC is absent. Agent-only TOCs, footers and TOC
+entries are excluded. A Client version with search results navigation support
+omits header search items and links a logo without a URL to the documentation root (`./`).
 
 ## `yfm init`
 

@@ -51,6 +51,10 @@ export class ExternalSearchProvider implements SearchProvider {
 
     async release() {
         await this.run.copy(
+            join(this.run.assetsPath, 'search-extension/worker.js'),
+            join(this.run.output, '_search/worker.js'),
+        );
+        await this.run.copy(
             join(this.run.assetsPath, 'external-search/api.js'),
             join(this.run.output, '_search/external-api.js'),
         );

@@ -277,9 +277,13 @@ describe('Build watch feature', () => {
     );
 
     describe('toc', () => {
-        it.each(['fragment contents', 'include path'])(
-            'rebuilds static navigation after editing the %s',
-            async (edit) => {
+        it.each([
+            {edit: 'fragment contents', flags: ''},
+            {edit: 'fragment contents', flags: '--static-content'},
+            {edit: 'include path', flags: '--static-content'},
+        ])(
+            'rebuilds embedded navigation after editing the $edit ($flags)',
+            async ({edit, flags}) => {
                 watch.end();
                 await promise;
                 watch.reset();
@@ -291,7 +295,7 @@ describe('Build watch feature', () => {
                     writeFileSync(join(input, 'toc.yaml'), toc);
                     writeFileSync(join(input, 'header.yaml'), 'leftItems: !include links.yaml');
                     writeFileSync(join(input, 'links.yaml'), links('Initial'));
-                    await setup(`-i ${input} --static-content`, {
+                    await setup(`-i ${input} ${flags}`, {
                         globs: {'**/toc.yaml': ['toc.yaml'] as NormalizedPath[]},
                         files: {'toc.yaml': toc, 'index.md': '# Home'},
                     });
@@ -360,13 +364,19 @@ describe('Build watch feature', () => {
 
             expect(pageHtml()).toContain('<title>Original name | Docs</title>');
             await register('./page.md', page);
+            await register('./child.md', '# Child page');
             processEntry.mockClear();
             writes.mockClear();
 
             await change('./toc.yaml', toc('Renamed section', 'Hidden alias'));
 
             expect(pageHtml()).toContain('<title>Renamed section | Docs</title>');
-            expect(processEntry.mock.calls).toEqual([['page.md']]);
+            expect(processEntry.mock.calls).toEqual([['page.md'], ['child.md']]);
+            expect(writes).toHaveBeenCalledWith(
+                join(currentRun.output, 'child.html'),
+                expect.stringContaining('Renamed section'),
+                true,
+            );
 
             processEntry.mockClear();
             await change('./toc.yaml', toc('Renamed section', 'Renamed hidden alias'));

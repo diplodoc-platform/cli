@@ -26,7 +26,9 @@ function setupProvider(tocs: Toc[] = []) {
     function resources(lang: string) {
         const path = join(run.output, provider.resourcesLink(lang));
         const script = files.get(path) || '';
-        return JSON.parse(script.slice(script.indexOf('=') + 1).replace(/;$/, ''));
+        const payload = script.match(/(?:^|\n)window\.__DATA__\.search\.resources = (.+);$/u)?.[1];
+        if (!payload) throw new Error('Missing local search resources');
+        return JSON.parse(payload);
     }
 
     return {provider, resources};

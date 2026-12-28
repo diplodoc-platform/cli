@@ -1,5 +1,4 @@
 import type {Build} from '~/commands/build';
-import type {PreloadParams} from '@diplodoc/client/ssr';
 import type {Command} from '~/core/config';
 
 import {join} from 'node:path';
@@ -150,7 +149,7 @@ export class OutputMd {
                         run.toc.audience(path) !== 'agent'
                     ) {
                         const lang = fallbackLang(langFromPath(path, run.config));
-                        const strings = getLeadingMarkdown(data, {lang} as PreloadParams);
+                        const strings = getLeadingMarkdown(data, lang);
                         for (const value of strings) {
                             const {content, deps} = await run.markdown.inspect(
                                 path,

@@ -48,6 +48,10 @@ describe('external search build provider', () => {
         await provider.add('en/guide.md' as NormalizedPath, 'en', {} as EntryInfo);
         await provider.release();
         expect(run.copy).toHaveBeenCalledWith(
+            join('/assets', 'search-extension/worker.js'),
+            join('/output', '_search/worker.js'),
+        );
+        expect(run.copy).toHaveBeenCalledWith(
             join('/assets', 'external-search/api.js'),
             join('/output', '_search/external-api.js'),
         );

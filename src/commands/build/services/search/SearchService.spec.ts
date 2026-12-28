@@ -1,55 +1,42 @@
-import type {Run} from '~/commands/build';
-import type {Toc} from '~/core/toc';
-
-import {join} from 'node:path';
+import {join, win32} from 'node:path';
 import {parse} from 'node-html-parser';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
+import {when} from 'vitest-when';
+
+import {normalizePath} from '~/core/utils';
 
 import {resolvePageResources} from '../../../../../tests/fixtures/html';
+import {setupRun} from '../../__tests__';
+import {getClientAdapter} from '../../features/output-html/client-adapter/render';
 
-import {SearchService} from './SearchService';
+import {ExternalSearchProvider} from './external';
 import {getHooks} from './hooks';
 
-type RootTocs = Record<string, Pick<Toc, 'navigation' | 'visibility'>>;
-
-type PageOptions = {
-    baseHref?: string;
-    withResources?: boolean;
-    showPageNavigation?: boolean;
-    tocs?: RootTocs;
-};
-
-async function renderPage(lang: string, options: PageOptions = {}) {
-    const {baseHref, withResources = true, showPageNavigation = false, tocs} = options;
-
-    const service = new SearchService({
-        config: {
-            outputFormat: 'html',
-            search: {enabled: true, provider: 'local', showPageNavigation},
-            interface: {'favicon-src': '_assets/favicon.ico'},
-        },
-        toc: tocs && {
-            isToc: (path: string) => Boolean(tocs[path]),
-            for: (path: string) => tocs[path],
-        },
-        output: '/output',
-        manifest: {
-            search: {
-                css: ['search.css', 'search.rtl.css'],
-                js: ['vendor.js', 'search.js'],
-            },
-        },
-        exists: () => true,
-    } as unknown as Run);
+async function renderPage(lang: string, baseHref?: string, withResources = true) {
+    const provider = withResources ? 'local' : 'external';
+    const run = setupRun({
+        outputFormat: 'html',
+        search: {enabled: true, provider},
+        interface: {'favicon-src': '_assets/favicon.ico'},
+        baseHref,
+    });
+    vi.mocked(run.exists).mockReturnValue(true);
+    const service = run.search;
+    getHooks(service).Render.tapPromise('Html', getClientAdapter(run).renderSearch);
 
     getHooks(service)
-        .Provider.for('local')
+        .Provider.for(provider)
         .tap('Test', () => ({
             add: async () => {},
             release: async () => {},
-            config: () => ({enabled: true}),
+            config: () => ({
+                provider,
+                link: `_search/${lang}/index.html`,
+                api: withResources ? '_search/api.js' : '_search/external-api.js',
+                endpoint: 'https://example.com/search',
+            }),
             ...(withResources && {
-                resourcesLink: (locale: string) => join('_search', locale, 'resources.js'),
+                resourcesLink: (locale: string) => win32.join('_search', locale, 'resources.js'),
             }),
         }));
     getHooks(service).Page.tap('Test.BaseHref', (template) => {
@@ -60,57 +47,100 @@ async function renderPage(lang: string, options: PageOptions = {}) {
     return service.page(lang);
 }
 
-describe('SearchService results navigation', () => {
-    const logo = {url: './'};
-    const header = {leftItems: [{type: 'link', text: 'Guide', url: 'guide/'}]};
-    const footer = {menuItems: []};
+describe('SearchService page navigation', () => {
+    async function setupNavigation(files: Record<string, string>, showPageNavigation = true) {
+        const run = setupRun({
+            outputFormat: 'html',
+            search: {enabled: true, provider: 'external', endpoint: '/query', showPageNavigation},
+            template: {features: {conditions: true}},
+        });
+        for (const [file, content] of Object.entries(files)) {
+            when(run.read)
+                .calledWith(normalizePath(join(run.input, file)) as AbsolutePath)
+                .thenResolve(content);
+        }
+        await run.toc.init(Object.keys(files).map(normalizePath));
 
-    async function pageState(options: PageOptions) {
-        const html = await renderPage('en', options);
-        const state = parse(html).querySelector('#diplodoc-state');
-
-        return JSON.parse(state?.text ?? '');
+        return run;
     }
 
-    it('does not require a TOC or emit navigation by default', async () => {
-        const state = await pageState({});
+    const root = 'navigation: {logo: {text: Root}}';
 
-        expect(state).not.toHaveProperty('showPageNavigation');
-        expect(state).not.toHaveProperty('navigation');
-    });
-
-    it('prefers the language root and includes only its logo and header', async () => {
-        const state = await pageState({
-            showPageNavigation: true,
-            tocs: {
-                'toc.yaml': {navigation: {logo: {url: 'other/'}}},
-                'en/toc.yaml': {navigation: {logo, header, footer}},
-            },
+    it('uses the language TOC first and keeps page settings out of the provider and worker', async () => {
+        const run = await setupNavigation({
+            'toc.yaml': root,
+            'en/toc.yaml': `navigation:
+  logo: {text: Docs}
+  header:
+    leftItems:
+      - {type: link, text: Guide, url: guide.html}
+      - {type: link, text: Hidden, url: hidden.html, when: false}
+    rightItems: [{type: search}]
+  footer: {copyright: Example}
+`,
         });
-
-        expect(state.showPageNavigation).toBe(true);
-        expect(state.navigation).toEqual({logo, header});
-    });
-
-    it.each([{logo}, {header}])('falls back to the project root for %j', async (navigation) => {
-        const state = await pageState({
-            showPageNavigation: true,
-            tocs: {'toc.yaml': {navigation}},
+        vi.mocked(run.exists).mockReturnValue(false);
+        const hooks = getHooks(run.search);
+        hooks.Render.tapPromise('Html', getClientAdapter(run).renderSearch);
+        hooks.Provider.for('external').tap('Test', (_provider, config) => {
+            expect(config).toEqual({enabled: true, provider: 'external', endpoint: '/query'});
+            return new ExternalSearchProvider(run);
         });
+        await run.search.init();
 
-        expect(state.navigation).toEqual(navigation);
+        const link = {type: 'link', text: 'Guide', url: 'guide.html'};
+        expect(run.search.getPageNavigation('en')).toEqual({
+            logo: {text: 'Docs'},
+            header: {leftItems: [link], rightItems: [{type: 'search'}]},
+        });
+        expect(run.search.getPageNavigation('fr')).toEqual({logo: {text: 'Root'}});
+
+        const html = await run.search.page('en');
+        const payload = parse(html).querySelector('script#diplodoc-app-state')?.rawText;
+        if (!payload) throw new Error('Missing shared search state');
+        const document = JSON.parse(payload)['cli.document'];
+        expect(document.navigation).toMatchObject({
+            logo: {text: 'Docs'},
+            header: {leftItems: [link]},
+        });
+        expect(document.navigation).not.toHaveProperty('footer');
+        expect(document.search).not.toHaveProperty('navigation');
+        expect(document.search).not.toHaveProperty('showPageNavigation');
     });
 
-    it.each<RootTocs>([
-        {},
-        {'en/toc.yaml': {}},
-        {'en/toc.yaml': {navigation: true}},
-        {'en/toc.yaml': {navigation: {footer}}},
-        {'en/toc.yaml': {visibility: 'agent', navigation: {header}}},
-    ])('omits unavailable or private navigation for %j', async (tocs) => {
-        const state = await pageState({showPageNavigation: true, tocs});
+    it.each([
+        'visibility: agent\nnavigation: {logo: {text: Private}}',
+        'title: No menu',
+        'navigation: true',
+        'navigation: {footer: {copyright: Example}}',
+        `navigation:
+  header:
+    leftItems: [{type: link, text: Hidden, url: hidden.html, when: false}]
+  footer: {copyright: Example}`,
+    ])('does not fall back when the language TOC has no public header (%s)', async (toc) => {
+        const run = await setupNavigation({'toc.yaml': root, 'en/toc.yaml': toc});
+        expect(run.search.getPageNavigation('en')).toBeUndefined();
+    });
 
-        expect(state).not.toHaveProperty('navigation');
+    it('ignores a nested TOC when neither root exists', async () => {
+        const run = await setupNavigation({'en/guide/toc.yaml': root});
+        expect(run.search.getPageNavigation('en')).toBeUndefined();
+    });
+
+    it('passes a header without a logo to Client unchanged', async () => {
+        const run = await setupNavigation({
+            'toc.yaml': 'navigation: {header: {rightItems: [{type: search}, {type: controls}]}}',
+        });
+        expect(run.search.getPageNavigation('en')).toEqual({
+            header: {rightItems: [{type: 'search'}, {type: 'controls'}]},
+        });
+    });
+
+    it('does not look up a TOC when navigation is off', async () => {
+        const run = await setupNavigation({'toc.yaml': root}, false);
+        const isToc = vi.spyOn(run.toc, 'isToc');
+        expect(run.search.getPageNavigation('en')).toBeUndefined();
+        expect(isToc).not.toHaveBeenCalled();
     });
 });
 
@@ -128,31 +158,33 @@ describe('SearchService page resources', () => {
     for (const lang of ['en', 'ar']) {
         it.each(deployments)(`resolves resources with $name (${lang})`, async (deployment) => {
             const root = deployment.root || 'https://example.com/help/docs/';
-            const html = await renderPage(lang, {baseHref: deployment.baseHref});
+            const html = await renderPage(lang, deployment.baseHref);
             const pageUrl = new URL(`_search/${lang}/index.html`, root);
             const {scripts, links} = resolvePageResources(html, pageUrl);
 
+            expect(html).toContain(`src="_search/${lang}/resources.js"`);
             expect(scripts.map((url) => url.href)).toEqual([
                 new URL(`_search/${lang}/resources.js`, root).href,
-                new URL('_bundle/vendor.js', root).href,
-                new URL('_bundle/search.js', root).href,
+                new URL('_bundle/new-client/shared-client-browser.js', root).href,
             ]);
-            expect(links.map((url) => url.href)).toEqual([
-                new URL('_assets/favicon.ico', root).href,
-                new URL(`_bundle/search${lang === 'ar' ? '.rtl' : ''}.css`, root).href,
-                new URL('_assets/style/theme.css', root).href,
-            ]);
+            expect(html).toContain(`dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`);
+            expect(links.map((url) => url.href).sort()).toEqual(
+                [
+                    new URL('_assets/favicon.ico', root).href,
+                    new URL('_bundle/new-client/shared-client-main.css', root).href,
+                    new URL('_assets/style/theme.css', root).href,
+                ].sort(),
+            );
         });
     }
 
     it('supports providers without a resources script', async () => {
-        const html = await renderPage('en', {withResources: false});
+        const html = await renderPage('en', undefined, false);
         const pageUrl = 'https://example.com/help/docs/_search/en/index.html';
         const {scripts} = resolvePageResources(html, pageUrl);
 
         expect(scripts.map((url) => url.href)).toEqual([
-            'https://example.com/help/docs/_bundle/vendor.js',
-            'https://example.com/help/docs/_bundle/search.js',
+            'https://example.com/help/docs/_bundle/new-client/shared-client-browser.js',
         ]);
     });
 });

@@ -13,9 +13,8 @@ import {getHooks as getBaseHooks} from '~/core/program';
 import {getPublicState} from '~/core/meta';
 import {getHooks as getTocHooks} from '~/core/toc';
 import {getHooks as getLeadingHook} from '~/core/leading';
-import {normalizePath} from '~/core/utils';
+import {isExternalHref, normalizePath} from '~/core/utils';
 import {Template} from '~/core/template';
-import {BUNDLE_FOLDER} from '~/constants';
 
 import {
     PDF_PAGE_FILENAME,
@@ -23,6 +22,7 @@ import {
     getPdfUrl,
     isEntryHidden,
     joinPdfPageResults,
+    pdfPreviewHtml,
     rebaseImgSrc,
     replacePCNestedLinks,
     ssrPageConstructorBlocks,
@@ -38,12 +38,9 @@ const PDF_DIRNAME = 'pdf';
 const PDF_PAGE_DATA_FILENAME = 'pdf-page.json';
 const PDF_TOC_FILENAME = 'pdf-page-toc.js';
 
-const __PdfPage__ = Symbol('isPdfPage');
-
 export class PdfPage {
     apply(program: Build) {
         const results: Record<NormalizedPath, PdfPageResult> = {};
-        const pdfLinks: NormalizedPath[] = [];
 
         getBaseHooks(program).Command.tap('Pdf', (command: Command) => {
             command.addOption(options.pdf);
@@ -145,47 +142,6 @@ export class PdfPage {
                         };
                     },
                 );
-
-                getTocHooks(run.toc).Loaded.tapPromise({name: 'pdf'}, async (toc) => {
-                    const isHiddenPolicy = run.config.pdf.hiddenPolicy;
-
-                    const path = toc.path;
-
-                    await run.toc.walkEntries(toc?.items as EntryTocItem[], async (item) => {
-                        if (isHiddenPolicy && item.hidden) {
-                            return;
-                        }
-
-                        const entryPath = normalizePath(join(dirname(path), item.href));
-                        pdfLinks.push(entryPath);
-
-                        return item;
-                    });
-                });
-
-                // Modify and dump toc for pdf page.
-                // Add link to dumped pdf-page-toc.js to html template.
-                getEntryHooks(run.entry).Page.tapPromise('Html', async (template) => {
-                    if (!template.is(__PdfPage__)) {
-                        return;
-                    }
-
-                    const pdfTocPath = `${PDF_DIRNAME}/${PDF_TOC_FILENAME}`;
-                    const file = join(dirname(template.path), pdfTocPath);
-
-                    const tocPath = join(dirname(template.path), 'toc.yaml');
-                    const toc = (await run.toc.dump(tocPath)).copy(file);
-
-                    await run.toc.walkEntries([toc.data as {href: NormalizedPath}], (item) => {
-                        item.href = getPdfUrl('.', item.href);
-
-                        return item;
-                    });
-
-                    template.addScript(PDF_PAGE_FILENAME, {position: 'state'});
-
-                    await run.write(join(run.output, toc.path), toc.toString(), true);
-                });
             });
 
         getBuildHooks(program)
@@ -196,6 +152,10 @@ export class PdfPage {
                 }
 
                 for (const toc of run.toc.tocs) {
+                    if (toc.visibility === 'agent') {
+                        continue;
+                    }
+
                     const entries: PdfPageResult[] = [];
                     const pdfStartPages: PdfPageResult[] = [];
                     const pdfEndPages: PdfPageResult[] = [];
@@ -237,8 +197,10 @@ export class PdfPage {
                         continue;
                     }
 
-                    const tocDir = dirname(toc.path);
-                    const htmlPath = join(tocDir, PDF_PAGE_FILENAME);
+                    // A link may become a fragment only when its target is in this PDF.
+                    const pdfLinks = entries.map(({path}) => normalizePath(path));
+                    const tocDir = normalizePath(dirname(toc.path));
+                    const htmlPath = normalizePath(join(tocDir, PDF_DIRNAME, PDF_PAGE_FILENAME));
                     const pdfDataPath = join(tocDir, PDF_DIRNAME, PDF_PAGE_DATA_FILENAME);
 
                     try {
@@ -256,11 +218,21 @@ export class PdfPage {
 
                         const pdfPageBody = joinPdfPageResults(
                             entries.filter(Boolean),
-                            tocDir as NormalizedPath,
+                            tocDir,
                             pdfLinks,
                         );
 
-                        const tocData = (await run.toc.dump(toc.path, toc)).data;
+                        const source = await run.toc.dump(toc.path, toc);
+                        const pdfToc = source.copy(join(tocDir, PDF_DIRNAME, PDF_TOC_FILENAME));
+                        await run.toc.walkEntries(
+                            [pdfToc.data as {href: NormalizedPath}],
+                            (item) => {
+                                if (!isExternalHref(item.href)) {
+                                    item.href = getPdfUrl('.', item.href);
+                                }
+                                return item;
+                            },
+                        );
 
                         run.meta.addResources(toc.path, run.config.resources);
 
@@ -275,9 +247,6 @@ export class PdfPage {
                                 pageCount: pdfEndPages.length,
                             },
                             showAbsoluteUrls: run.config.pdf.showAbsoluteUrls,
-                            cssLink: run.manifest.app.css.map((file: string) =>
-                                join(BUNDLE_FOLDER, file),
-                            ),
                             html: pdfPageBody,
                             headings: [],
                             meta: await run.meta.dump(toc.path),
@@ -285,20 +254,36 @@ export class PdfPage {
                         };
 
                         const state = await run.entry.state(htmlPath, data);
-                        const template = new Template(htmlPath, state.lang, [__PdfPage__]);
+                        const template = new Template(htmlPath, state.lang);
                         template.setCspDisabled(Boolean(run.config.disableCsp));
-                        const page = await run.entry.page(template, state, tocData);
 
-                        state.data.toc = tocData;
+                        // The generator consumes the three sections separately. The HTML
+                        // preview renders them in print order in one shared-client document.
+                        const html = pdfPreviewHtml(
+                            pdfStartPagesContent,
+                            pdfPageBody,
+                            pdfEndPagesContent,
+                        );
+                        const page = await getEntryHooks(run.entry).Aggregate.promise(
+                            htmlPath,
+                            {...data, html},
+                            state,
+                            pdfToc.data,
+                            template,
+                            {pdfPage: true},
+                        );
+                        if (page === undefined) {
+                            throw new Error(`Missing PDF renderer for ${htmlPath}`);
+                        }
 
-                        const pdfHtmlPath = join(tocDir, PDF_DIRNAME, PDF_PAGE_FILENAME);
-
+                        state.data.toc = source.data;
+                        await run.write(join(run.output, pdfToc.path), pdfToc.toString(), true);
                         await run.write(
                             join(run.output, pdfDataPath),
                             JSON.stringify(getPublicState(state)),
                             true,
                         );
-                        await run.write(join(run.output, pdfHtmlPath), page, true);
+                        await run.write(join(run.output, htmlPath), page, true);
                     } catch (error) {
                         run.logger.error(error);
                     }

@@ -168,12 +168,30 @@ async function resolveNavigation(this: LoaderContext, toc: RawToc): Promise<RawT
         });
     };
 
-    if (navigation.header.leftItems) {
-        navigation.header.leftItems = filterItems(navigation.header.leftItems);
+    const {header} = navigation;
+    const {leftItems, rightItems} = header;
+    const hadItems = [leftItems, rightItems].some(
+        (items) => Array.isArray(items) && items.length > 0,
+    );
+
+    if (leftItems) {
+        header.leftItems = filterItems(leftItems);
     }
 
-    if (navigation.header.rightItems) {
-        navigation.header.rightItems = filterItems(navigation.header.rightItems);
+    if (rightItems) {
+        header.rightItems = filterItems(rightItems);
+    }
+
+    // A shared menu may have no entries for this preset. Only omit a header
+    // emptied by filtering, leaving other navigation fields for the renderer.
+    if (
+        hadItems &&
+        !header.leftItems?.length &&
+        !header.rightItems?.length &&
+        Object.keys(header).every((key) => key === 'leftItems' || key === 'rightItems') &&
+        Object.keys(navigation).length === 1
+    ) {
+        delete toc.navigation;
     }
 
     return toc;
