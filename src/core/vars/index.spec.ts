@@ -32,6 +32,15 @@ const content = {
               deep:
                 var: value
     `,
+    './refs/presets.yaml': dedent`
+        default:
+            foo: Foo
+            foo-bar: "{{foo}} Bar"
+            deep: "{{foo-bar}}!"
+            cyclic-a: "{{cyclic-b}}"
+            cyclic-b: "{{cyclic-a}}"
+            unknown: "{{missing}} suffix"
+    `,
     './subfolder/presets.yaml': dedent`
         default:
           sub1: value1
@@ -183,7 +192,29 @@ describe('vars', () => {
                     service.relations.hasNode('missed#internal.deep.deep.deep.missed'),
                 ).toBeTruthy();
             });
+
         });
+
+            describe('nested variables', () => {
+                let vars: Preset;
+                beforeEach(async () => {
+                    const service = await prepare();
+                    vars = service.for('./refs/test.md');
+                });
+                it('should resolve a nested preset reference', () => {
+                    expect(vars['foo-bar']).toEqual('Foo Bar');
+                });
+                it('should resolve nested references recursively', () => {
+                    expect(vars.deep).toEqual('Foo Bar!');
+                });
+                it('should leave unknown references untouched', () => {
+                    expect(vars.unknown).toEqual('{{missing}} suffix');
+                });
+                it('should not hang on cyclic preset references', () => {
+                    expect(vars['cyclic-a']).toEqual('{{cyclic-b}}');
+                    expect(vars['cyclic-b']).toEqual('{{cyclic-a}}');
+                });
+            });
 
         describe('load', () => {
             test('should load presets file default scope', 'test.md');

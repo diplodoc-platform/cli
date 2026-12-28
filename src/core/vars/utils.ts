@@ -1,4 +1,36 @@
 import {uniq} from 'lodash';
+// Expands `{{variable}}` references inside a preset value through the same resolver that provided the value, so nested preset variables resolve recursively.
+// References to unknown or non-string values are left as-is.
+// Cyclic references stop at the first repeated name, and the recursion depth is capped to guard against deeply chained presets.
+const VARIABLE_REFERENCE = /\{{\s*([A-Za-z0-9_][A-Za-z0-9_.-]*)\s*\}\}/g;
+const MAX_VARIABLE_DEPTH = 10;
+
+function expandVariables(
+    value: string,
+    resolve: Resolver,
+    track: (path: RelativePath, scope: string, prefix: string) => void,
+    path: RelativePath,
+    prefix: string | undefined,
+    seen: ReadonlySet<string> = new Set(),
+    depth = 0,
+): string {
+    if (depth >= MAX_VARIABLE_DEPTH) {
+        return value;
+    }
+    return value.replace(VARIABLE_REFERENCE, (match, name: string) => {
+        if (seen.has(name)) {
+            return match;
+        }
+        const {value: nested, scope} = resolve(name);
+        if (typeof nested !== 'string') {
+            return match;
+        }
+        track(path, scope as string, full(prefix, name));
+        const next = new Set(seen);
+        next.add(name);
+        return expandVariables(nested, resolve, track, path, prefix, next, depth + 1);
+    });
+}
 
 export type Scope = {
     scope: Hash;
@@ -70,6 +102,9 @@ export function proxy<T extends object>(path: RelativePath, resolve: Resolver, p
                         full(prefix, prop),
                     );
                 }
+                if (typeof value === 'string') {
+                    return expandVariables(value, resolve, track, path, prefix);
+                }
 
                 return value;
             },
@@ -83,8 +118,12 @@ export function proxy<T extends object>(path: RelativePath, resolve: Resolver, p
                 }
 
                 track(path, scope, full(prefix, prop));
+                const expanded =
+                    typeof value === 'string'
+                ? expandVariables(value, resolve, track, path, prefix)
+                    : value;
 
-                return {configurable: true, enumerable: true, value};
+                return {configurable: true, enumerable: true, expanded};
             },
 
             ownKeys: () => {
