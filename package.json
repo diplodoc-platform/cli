@@ -167,7 +167,7 @@
     "node-html-parser": "6.1.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "simple-git": "3.22.0",
+    "simple-git": "4.1.0",
     "slugify": "1.6.5",
     "strip-ansi": "^7.1.2",
     "ts-patch": "3.3.0",
