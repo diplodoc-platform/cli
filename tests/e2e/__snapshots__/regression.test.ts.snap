@@ -1400,8 +1400,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -1509,8 +1507,6 @@ _mixedVisibility_{.json-schema-reset .json-schema-property}
 _field1_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 ||
@@ -1518,8 +1514,6 @@ _Example:_{.json-schema-reset .json-schema-example} \`example\`
 _field3_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 ||
@@ -1527,8 +1521,6 @@ _Example:_{.json-schema-reset .json-schema-example} \`example\`
 _field5_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -1560,8 +1552,6 @@ _nestedObject_{.json-schema-reset .json-schema-property}
 _visibleNested_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -1588,8 +1578,6 @@ _visibleField_{.json-schema-reset .json-schema-property}
 **Type**: string
 
 This field should be visible
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -2197,8 +2185,6 @@ _mixedVisibility_{.json-schema-reset .json-schema-property}
 _field1_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 ||
@@ -2206,8 +2192,6 @@ _Example:_{.json-schema-reset .json-schema-example} \`example\`
 _field3_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 ||
@@ -2215,8 +2199,6 @@ _Example:_{.json-schema-reset .json-schema-example} \`example\`
 _field5_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -2248,8 +2230,6 @@ _nestedObject_{.json-schema-reset .json-schema-property}
 _visibleNested_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -2276,8 +2256,6 @@ _visibleField_{.json-schema-reset .json-schema-property}
 **Type**: string
 
 This field should be visible
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -2364,8 +2342,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -3523,8 +3499,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -3632,8 +3606,6 @@ _mixedVisibility_{.json-schema-reset .json-schema-property}
 _field1_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 ||
@@ -3641,8 +3613,6 @@ _Example:_{.json-schema-reset .json-schema-example} \`example\`
 _field3_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 ||
@@ -3650,8 +3620,6 @@ _Example:_{.json-schema-reset .json-schema-example} \`example\`
 _field5_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -3683,8 +3651,6 @@ _nestedObject_{.json-schema-reset .json-schema-property}
 _visibleNested_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -3711,8 +3677,6 @@ _visibleField_{.json-schema-reset .json-schema-property}
 **Type**: string
 
 This field should be visible
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -4301,7 +4265,6 @@ exports[`Regression > internal 60`] = `
 </td>
 <td class="table-cell">
 <p><strong>Type</strong>: string</p>
-<p><em class="json-schema-reset json-schema-example">Example:</em> <code class="yfm-clipboard-inline-code" role="button" tabindex="0" id="inline-code-id-1">example</code></p>
 </td>
 </tr>
 <tr>
@@ -4310,7 +4273,6 @@ exports[`Regression > internal 60`] = `
 </td>
 <td class="table-cell">
 <p><strong>Type</strong>: string</p>
-<p><em class="json-schema-reset json-schema-example">Example:</em> <code class="yfm-clipboard-inline-code" role="button" tabindex="0" id="inline-code-id-2">example</code></p>
 </td>
 </tr>
 <tr>
@@ -4319,7 +4281,6 @@ exports[`Regression > internal 60`] = `
 </td>
 <td class="table-cell">
 <p><strong>Type</strong>: string</p>
-<p><em class="json-schema-reset json-schema-example">Example:</em> <code class="yfm-clipboard-inline-code" role="button" tabindex="0" id="inline-code-id-3">example</code></p>
 </td>
 </tr>
 </tbody>
@@ -4346,11 +4307,11 @@ exports[`Regression > internal 60`] = `
             <button role="button" class="g-button g-button_view_flat g-button_size_m g-button_pin_round-round g-md-viewer-code-button  yfm-code-button yfm-clipboard-button">
                 <span class="g-button__icon g-clipboard-button__icon">
                 <span class="g-button__icon-inner">
-                <svg width="16" height="16" viewBox="0 0 24 24" class="yfm-code-icon yfm-clipboard-icon" data-animation="151">
+                <svg width="16" height="16" viewBox="0 0 24 24" class="yfm-code-icon yfm-clipboard-icon" data-animation="142">
                     <path fill="currentColor" d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"></path>
                     <path stroke="currentColor" fill="transparent" stroke-width="1.5" d="M9.5 13l3 3l5 -5" visibility="hidden">
-                        <animate id="visibileAnimation-151" attributeName="visibility" from="hidden" to="visible" dur="0.2s" fill="freeze" begin></animate>
-                        <animate id="hideAnimation-151" attributeName="visibility" from="visible" to="hidden" dur="1s" begin="visibileAnimation-151.end+1" fill="freeze"></animate>
+                        <animate id="visibileAnimation-142" attributeName="visibility" from="hidden" to="visible" dur="0.2s" fill="freeze" begin></animate>
+                        <animate id="hideAnimation-142" attributeName="visibility" from="visible" to="hidden" dur="1s" begin="visibileAnimation-142.end+1" fill="freeze"></animate>
                     </path>
                 </svg>
                 </span>
@@ -4373,7 +4334,6 @@ exports[`Regression > internal 60`] = `
 </td>
 <td class="table-cell">
 <p><strong>Type</strong>: string</p>
-<p><em class="json-schema-reset json-schema-example">Example:</em> <code class="yfm-clipboard-inline-code" role="button" tabindex="0" id="inline-code-id-4">example</code></p>
 </td>
 </tr>
 </tbody>
@@ -4399,11 +4359,11 @@ exports[`Regression > internal 60`] = `
             <button role="button" class="g-button g-button_view_flat g-button_size_m g-button_pin_round-round g-md-viewer-code-button  yfm-code-button yfm-clipboard-button">
                 <span class="g-button__icon g-clipboard-button__icon">
                 <span class="g-button__icon-inner">
-                <svg width="16" height="16" viewBox="0 0 24 24" class="yfm-code-icon yfm-clipboard-icon" data-animation="197">
+                <svg width="16" height="16" viewBox="0 0 24 24" class="yfm-code-icon yfm-clipboard-icon" data-animation="185">
                     <path fill="currentColor" d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"></path>
                     <path stroke="currentColor" fill="transparent" stroke-width="1.5" d="M9.5 13l3 3l5 -5" visibility="hidden">
-                        <animate id="visibileAnimation-197" attributeName="visibility" from="hidden" to="visible" dur="0.2s" fill="freeze" begin></animate>
-                        <animate id="hideAnimation-197" attributeName="visibility" from="visible" to="hidden" dur="1s" begin="visibileAnimation-197.end+1" fill="freeze"></animate>
+                        <animate id="visibileAnimation-185" attributeName="visibility" from="hidden" to="visible" dur="0.2s" fill="freeze" begin></animate>
+                        <animate id="hideAnimation-185" attributeName="visibility" from="visible" to="hidden" dur="1s" begin="visibileAnimation-185.end+1" fill="freeze"></animate>
                     </path>
                 </svg>
                 </span>
@@ -4420,7 +4380,6 @@ exports[`Regression > internal 60`] = `
 <td class="table-cell">
 <p><strong>Type</strong>: string</p>
 <p>This field should be visible</p>
-<p><em class="json-schema-reset json-schema-example">Example:</em> <code class="yfm-clipboard-inline-code" role="button" tabindex="0" id="inline-code-id-5">example</code></p>
 </td>
 </tr>
 </tbody>
@@ -4527,7 +4486,6 @@ exports[`Regression > internal 61`] = `
 </td>
 <td class="table-cell">
 <p><strong>Type</strong>: string</p>
-<p><em class="json-schema-reset json-schema-example">Example:</em> <code class="yfm-clipboard-inline-code" role="button" tabindex="0" id="inline-code-id-1">example</code></p>
 </td>
 </tr>
 </tbody>
