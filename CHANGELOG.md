@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.76.1](https://github.com/diplodoc-platform/cli/compare/v5.76.0...v5.76.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update @diplodoc/openapi-extension to 7.3.2 and refresh snapshots ([081138a](https://github.com/diplodoc-platform/cli/commit/081138a6eb0f2afb3dc3e3439c4aa41473f3bc11))
+* **llms:** resolve article links and local anchors in full corpora ([e8bd6e2](https://github.com/diplodoc-platform/cli/commit/e8bd6e2a81f4762da9ce199d11321c10b7598de7))
+
 ## [5.76.0](https://github.com/diplodoc-platform/cli/compare/v5.75.1...v5.76.0) (2026-12-25)
 
 
