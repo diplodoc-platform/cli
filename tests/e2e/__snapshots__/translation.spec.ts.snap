@@ -254,8 +254,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -531,8 +529,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -843,8 +839,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
@@ -1120,8 +1114,6 @@ Generated server url
 _A_{.json-schema-reset .json-schema-property}
 {.table-cell}|
 **Type**: string
-
-_Example:_{.json-schema-reset .json-schema-example} \`example\`
 {.table-cell}
 ||
 |#{.json-schema-properties}
