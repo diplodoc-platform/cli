@@ -36,8 +36,21 @@ import {getClientAdapter} from './client-adapter/render';
 import {renderAggregate} from './client-adapter/render-aggregate';
 import {filterBundledExtensionAssets, getBaseMdItPlugins, getCustomMdItPlugins} from './utils';
 
+const mermaidRuntime = 'mermaid-extension.js';
+
 export class OutputHtml {
     apply(program: Build) {
+        const usesMermaidRuntime = new WeakSet<Run>();
+
+        // Entries may render in different workers. Collect their references on the main thread.
+        getBuildHooks(program)
+            .Entry.for('html')
+            .tap('Html', (run, _path, info) => {
+                if ('usesMermaidRuntime' in info && info.usesMermaidRuntime) {
+                    usesMermaidRuntime.add(run);
+                }
+            });
+
         getBuildHooks(program)
             .BeforeRun.for('html')
             .tap('Html', async (run) => {
@@ -53,7 +66,13 @@ export class OutputHtml {
                 getEntryHooks(run.entry).Page.tap('Html.BaseHref', setBaseHref);
                 getRedirectsHooks(run.redirects).Page.tap('Html.BaseHref', setBaseHref);
                 getSearchHooks(run.search).Page.tap('Html.BaseHref', setBaseHref);
-                getSearchHooks(run.search).Render.tapPromise('Html', renderer.renderSearch);
+                getSearchHooks(run.search).Render.tapPromise('Html', async (template) => {
+                    const html = await renderer.renderSearch(template);
+                    if (html.includes(mermaidRuntime)) {
+                        usesMermaidRuntime.add(run);
+                    }
+                    return html;
+                });
 
                 getTocHooks(run.toc).Dump.tapPromise('Html', async (vfile) => {
                     if (vfile.data.visibility === 'agent') {
@@ -166,6 +185,9 @@ export class OutputHtml {
                     vfile.path = outputPath;
                     vfile.format(() => html);
                     Object.assign(vfile.info, data);
+                    if (html.includes(mermaidRuntime)) {
+                        Object.assign(vfile.info, {usesMermaidRuntime: true});
+                    }
                 });
 
                 getEntryHooks(run.entry).Dump.tap({name: 'Html', stage: Infinity}, (entry) => {
@@ -270,7 +292,21 @@ export class OutputHtml {
             .tapPromise('Html', async (run) => {
                 // TODO: we copy all files. Required to copy only used files.
                 // Look at the same copy process in output-md feature.
-                await run.copy(run.input, run.output, ['**/*.yaml', '**/*.md']);
+                const copied = await run.copy(run.input, run.output, ['**/*.yaml', '**/*.md']);
+
+                // Client loads its own Mermaid chunk. Aggregate JSON still exports meta.script,
+                // and custom code or later watch rebuilds may request the standalone runtime.
+                const {config} = run;
+                const keepMermaid =
+                    config.singlePage ||
+                    config.pdf?.enabled ||
+                    config.watch ||
+                    config.allowCustomResources ||
+                    config.extensions?.length ||
+                    config.sanitizeHtml === false ||
+                    usesMermaidRuntime.has(run) ||
+                    copied?.some(([file]) => /\.(?:[cm]?js|x?html?)$/iu.test(file));
+
                 // `highlight-styles/**` are build-time inputs for theme.css generation only;
                 // they must not be shipped into every doc's `_bundle` (mirrors `search-extension/**`).
                 await run.copy(ASSETS_FOLDER, run.bundlePath, [
@@ -278,6 +314,7 @@ export class OutputHtml {
                     'external-search/**',
                     'highlight-styles/**',
                     'shared-client-manifest.json',
+                    ...(keepMermaid ? [] : [mermaidRuntime]),
                 ]);
 
                 const assetsPath = join(run.input, '_assets');
