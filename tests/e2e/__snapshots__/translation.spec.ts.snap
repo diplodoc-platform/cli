@@ -106,7 +106,7 @@ This is text with empty  directive.
 
 ## Sections
 
-- [test-controller](test-controller/index.md)
+- [test-controller](openapi/test-controller/index.md)
 
 
 ## Specification
@@ -194,7 +194,7 @@ This is text with empty  directive.
 
 ## Endpoints
 
-- [Simple get operation. тест новой верстки 3](getWithPayloadResponse.md)
+- [Simple get operation. тест новой верстки 3](openapi/test-controller/getWithPayloadResponse.md)
 
 <div class="openapi">
 
@@ -695,7 +695,7 @@ This is text with empty  directive.
 
 ## Sections
 
-- [test-controller](test-controller/index.md)
+- [test-controller](openapi/test-controller/index.md)
 
 
 ## Specification
@@ -783,7 +783,7 @@ This is text with empty  directive.
 
 ## Endpoints
 
-- [Simple get operation. тест новой верстки 3](getWithPayloadResponse.md)
+- [Simple get operation. тест новой верстки 3](openapi/test-controller/getWithPayloadResponse.md)
 
 <div class="openapi">
 

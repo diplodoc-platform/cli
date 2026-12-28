@@ -681,16 +681,16 @@ exports[`Include toc > Toc with generic includer 1`] = `
 
 # H1
 
-[same level link](./test.md)
-[inner link](./sub/sub-1.md)
+[same level link](test/test.md)
+[inner link](test/sub/sub-1.md)
 
 # H1
 
 # H1
 
-[same level link](./sub-2.md)
-[outer link](../test.md)
-[inner link](./sub/sub-3.md)
+[same level link](test/sub/sub-2.md)
+[outer link](test/test.md)
+[inner link](test/sub/sub/sub-3.md)
 
 # H1
 "
@@ -844,8 +844,8 @@ exports[`Include toc > Toc with generic includer and linkIndex option 1`] = `
 
 # H1
 
-[same level link](./test.md)
-[inner link](./sub/sub-1.md)
+[same level link](test/test.md)
+[inner link](test/sub/sub-1.md)
 
 # Sub index
 
@@ -853,9 +853,9 @@ exports[`Include toc > Toc with generic includer and linkIndex option 1`] = `
 
 # H1
 
-[same level link](./sub-2.md)
-[outer link](../test.md)
-[inner link](./sub/sub-3.md)
+[same level link](test/sub/sub-2.md)
+[outer link](test/test.md)
+[inner link](test/sub/sub/sub-3.md)
 
 # H1
 "
@@ -1027,16 +1027,16 @@ exports[`Include toc > Toc with generic includer keeps index.md as child item by
 
 # H1
 
-[same level link](./test.md)
-[inner link](./sub/sub-1.md)
+[same level link](test/test.md)
+[inner link](test/sub/sub-1.md)
 
 # H1
 
 # H1
 
-[same level link](./sub-2.md)
-[outer link](../test.md)
-[inner link](./sub/sub-3.md)
+[same level link](test/sub/sub-2.md)
+[outer link](test/test.md)
+[inner link](test/sub/sub/sub-3.md)
 
 # Sub index
 
@@ -1211,8 +1211,8 @@ exports[`Include toc > Toc with generic includer linkIndexAutotitle uses index.m
 
 # Root index
 
-[same level link](./test.md)
-[inner link](./sub/sub-1.md)
+[same level link](test/test.md)
+[inner link](test/sub/sub-1.md)
 
 # Sub section
 
@@ -1220,9 +1220,9 @@ exports[`Include toc > Toc with generic includer linkIndexAutotitle uses index.m
 
 # Sub one
 
-[same level link](./sub-2.md)
-[outer link](../test.md)
-[inner link](./sub/sub-3.md)
+[same level link](test/sub/sub-2.md)
+[outer link](test/test.md)
+[inner link](test/sub/sub/sub-3.md)
 
 # Sub three
 "

@@ -771,7 +771,7 @@ Some paragraph with anchor {#p2}
 
 ## F4 {#f4}
 Content F4
-[Header](../autotitle.md#header)
+[Header](autotitle.md#header)
 
 ### F4.1 {#f4.1}
 link with [some term1](*term1)
@@ -811,7 +811,7 @@ Included item text
 
 Item 1 text
 
-[Images](../../images.md)
+[Images](images.md)
 
 # Mermaid usage
 
@@ -860,10 +860,10 @@ Special subtitle
 [Subtitle](./1.md#subtitle)
 
 Empty local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Special local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Circular title
 [Header](./autotitle.md#header)
@@ -1057,7 +1057,7 @@ Note content 2
 
 ## Sections
 
-- [test-controller](test-controller/index.md)
+- [test-controller](openapi/test-controller/index.md)
 
 
 ## Specification
@@ -1339,8 +1339,8 @@ Note content 2
 
 ## Endpoints
 
-- [Simple get operation. тест новой верстки 3](getWithPayloadResponse.md)
-- [Test x-hidden attribute](getHiddenTest.md)
+- [Simple get operation. тест новой верстки 3](openapi/test-controller/getWithPayloadResponse.md)
+- [Test x-hidden attribute](openapi/test-controller/getHiddenTest.md)
 
 <div class="openapi">
 
@@ -1482,7 +1482,7 @@ Response with hidden fields
 
 _arrayWithHiddenItems_{.json-schema-reset .json-schema-property}
 {.table-cell}|
-**Type**: [HiddenField](#entity-HiddenField)[]
+**Type**: [HiddenField](openapi/test-controller/getHiddenTest.md#entity-HiddenField)[]
 
 Array with hidden item schema
 
@@ -1666,13 +1666,13 @@ default-var-value
 
 ## Subtitle {#subtitle}
 
-[Mermaid usage](./mermaid.md)
+[Mermaid usage](../mermaid.md)
 
-[Mermaid info](./mermaid.md#info)
+[Mermaid info](../mermaid.md#info)
 
-[Latex usage](./latex.md)
+[Latex usage](../latex.md)
 
-[noext-link](./includes)
+[noext-link](../includes)
 
 Bob
 
@@ -3072,7 +3072,7 @@ Some paragraph with anchor {#p2}
 
 ## F4 {#f4}
 Content F4
-[Header](../autotitle.md#header)
+[Header](autotitle.md#header)
 
 ### F4.1 {#f4.1}
 link with [some term1](*term1)
@@ -3112,7 +3112,7 @@ Included item text
 
 Item 1 text
 
-[Images](../../images.md)
+[Images](images.md)
 
 # Mermaid usage
 
@@ -3161,10 +3161,10 @@ Special subtitle
 [Subtitle](./1.md#subtitle)
 
 Empty local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Special local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Circular title
 [Header](./autotitle.md#header)
@@ -3358,7 +3358,7 @@ Note content 2
 
 ## Sections
 
-- [test-controller](test-controller/index.md)
+- [test-controller](openapi/test-controller/index.md)
 
 
 ## Specification
@@ -3640,8 +3640,8 @@ Note content 2
 
 ## Endpoints
 
-- [Simple get operation. тест новой верстки 3](getWithPayloadResponse.md)
-- [Test x-hidden attribute](getHiddenTest.md)
+- [Simple get operation. тест новой верстки 3](openapi/test-controller/getWithPayloadResponse.md)
+- [Test x-hidden attribute](openapi/test-controller/getHiddenTest.md)
 
 <div class="openapi">
 
@@ -3783,7 +3783,7 @@ Response with hidden fields
 
 _arrayWithHiddenItems_{.json-schema-reset .json-schema-property}
 {.table-cell}|
-**Type**: [HiddenField](#entity-HiddenField)[]
+**Type**: [HiddenField](openapi/test-controller/getHiddenTest.md#entity-HiddenField)[]
 
 Array with hidden item schema
 
@@ -3967,13 +3967,13 @@ default-var-value
 
 ## Subtitle {#subtitle}
 
-[Mermaid usage](./mermaid.md)
+[Mermaid usage](../mermaid.md)
 
-[Mermaid info](./mermaid.md#info)
+[Mermaid info](../mermaid.md#info)
 
-[Latex usage](./latex.md)
+[Latex usage](../latex.md)
 
-[noext-link](./includes)
+[noext-link](../includes)
 
 Bob
 

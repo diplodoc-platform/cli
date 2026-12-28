@@ -513,11 +513,11 @@ exports[`Preprocess > HashIncludes=true,Autotitles=false 12`] = `
 
 [Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](../_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](../_assets/1.svg)](level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
 "
 `;
 
@@ -620,9 +620,9 @@ Included item text
 
 Item 1 text
 
-[Images ![svg image 1](../../_assets/1.svg)](../../images.md)
+[Images ![svg image 1](_assets/1.svg)](images.md)
 
-[Autotitles ![](../../_assets/1.svg)](../../autotitle.md)
+[Autotitles ![](_assets/1.svg)](autotitle.md)
 
 # Mermaid usage
 
@@ -827,10 +827,10 @@ Special subtitle
 [Subtitle](./1.md#subtitle)
 
 Empty local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Special local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Reference link
 [Mermaid usage][link]
@@ -848,7 +848,7 @@ Link another level
 
 Content
 
-#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](#create-attribute-with-template) section
+#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](autotitle.md#create-attribute-with-template) section
 
 Text
 
@@ -878,7 +878,7 @@ Link to mermaid diagram from 1 level
 Link after include
 [Subtitle](./1.md#subtitle)
 
-# Level 11 svg header ![Level 11 svg header](../_assets/1.svg)
+# Level 11 svg header ![Level 11 svg header](_assets/1.svg)
 
 # Level root svg header ![Level root svg header](_assets/1.svg)
 
@@ -888,19 +888,19 @@ Link after include
 
 [Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-# Level 1 svg header ![Level 1 svg header](../_assets/1.svg)
+# Level 1 svg header ![Level 1 svg header](_assets/1.svg)
 
-[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 
-[Level 2 svg header ![Level 2 svg header](../_assets/1.svg)](level2/level2.md)
+[Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-[Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
+[Level 11 svg header ![Level 11 svg header](_assets/1.svg)](includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](_assets/1.svg)](level1/level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 "
 `;
 
@@ -1526,11 +1526,11 @@ exports[`Preprocess > HashIncludes=true,Autotitles=true 12`] = `
 
 [Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](../_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](../_assets/1.svg)](level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
 "
 `;
 
@@ -1633,9 +1633,9 @@ Included item text
 
 Item 1 text
 
-[Images ![svg image 1](../../_assets/1.svg)](../../images.md)
+[Images ![svg image 1](_assets/1.svg)](images.md)
 
-[Autotitles ![](../../_assets/1.svg)](../../autotitle.md)
+[Autotitles ![](_assets/1.svg)](autotitle.md)
 
 # Mermaid usage
 
@@ -1840,10 +1840,10 @@ Special subtitle
 [Subtitle](./1.md#subtitle)
 
 Empty local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Special local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Reference link
 [Mermaid usage][link]
@@ -1861,7 +1861,7 @@ Link another level
 
 Content
 
-#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](#create-attribute-with-template) section
+#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](autotitle.md#create-attribute-with-template) section
 
 Text
 
@@ -1891,7 +1891,7 @@ Link to mermaid diagram from 1 level
 Link after include
 [Subtitle](./1.md#subtitle)
 
-# Level 11 svg header ![Level 11 svg header](../_assets/1.svg)
+# Level 11 svg header ![Level 11 svg header](_assets/1.svg)
 
 # Level root svg header ![Level root svg header](_assets/1.svg)
 
@@ -1901,19 +1901,19 @@ Link after include
 
 [Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-# Level 1 svg header ![Level 1 svg header](../_assets/1.svg)
+# Level 1 svg header ![Level 1 svg header](_assets/1.svg)
 
-[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 
-[Level 2 svg header ![Level 2 svg header](../_assets/1.svg)](level2/level2.md)
+[Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-[Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
+[Level 11 svg header ![Level 11 svg header](_assets/1.svg)](includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](_assets/1.svg)](level1/level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 "
 `;
 
@@ -2567,11 +2567,11 @@ exports[`Preprocess > HashIncludes=true,Autotitles=true,Svg=true 12`] = `
 
 [Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](../_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](../_assets/1.svg)](level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
 "
 `;
 
@@ -2674,9 +2674,9 @@ Included item text
 
 Item 1 text
 
-[Images ![svg image 1](../../_assets/1.svg)](../../images.md)
+[Images ![svg image 1](_assets/1.svg)](images.md)
 
-[Autotitles ![](../../_assets/1.svg)](../../autotitle.md)
+[Autotitles ![](_assets/1.svg)](autotitle.md)
 
 # Mermaid usage
 
@@ -2881,10 +2881,10 @@ Special subtitle
 [Subtitle](./1.md#subtitle)
 
 Empty local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Special local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Reference link
 [Mermaid usage][link]
@@ -2902,7 +2902,7 @@ Link another level
 
 Content
 
-#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](#create-attribute-with-template) section
+#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](autotitle.md#create-attribute-with-template) section
 
 Text
 
@@ -2932,7 +2932,7 @@ Link to mermaid diagram from 1 level
 Link after include
 [Subtitle](./1.md#subtitle)
 
-# Level 11 svg header ![Level 11 svg header](../_assets/1.svg)
+# Level 11 svg header ![Level 11 svg header](_assets/1.svg)
 
 # Level root svg header ![Level root svg header](_assets/1.svg)
 
@@ -2942,19 +2942,19 @@ Link after include
 
 [Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-# Level 1 svg header ![Level 1 svg header](../_assets/1.svg)
+# Level 1 svg header ![Level 1 svg header](_assets/1.svg)
 
-[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 
-[Level 2 svg header ![Level 2 svg header](../_assets/1.svg)](level2/level2.md)
+[Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-[Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
+[Level 11 svg header ![Level 11 svg header](_assets/1.svg)](includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](_assets/1.svg)](level1/level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 "
 `;
 
@@ -3381,11 +3381,11 @@ exports[`Preprocess > HashIncludes=true,Autotitles=true,Svg=true 31`] = `
 
 [Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](../_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](../_assets/1.svg)](level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
 "
 `;
 
@@ -3480,9 +3480,9 @@ Included item text
 
 Item 1 text
 
-[Images ![svg image 1](../../_assets/1.svg)](../../images.md)
+[Images ![svg image 1](_assets/1.svg)](images.md)
 
-[Autotitles ![](../../_assets/1.svg)](../../autotitle.md)
+[Autotitles ![](_assets/1.svg)](autotitle.md)
 
 # Mermaid usage
 
@@ -3687,10 +3687,10 @@ Special subtitle
 [Subtitle](./1.md#subtitle)
 
 Empty local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Special local title
-[Header](#header)
+[Header](autotitle.md#header)
 
 Reference link
 [Mermaid usage][link]
@@ -3708,7 +3708,7 @@ Link another level
 
 Content
 
-#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](#create-attribute-with-template) section
+#### Step 1. Follow the steps described in the [Uploading Attributes via Import File](autotitle.md#create-attribute-with-template) section
 
 Text
 
@@ -3738,7 +3738,7 @@ Link to mermaid diagram from 1 level
 Link after include
 [Subtitle](./1.md#subtitle)
 
-# Level 11 svg header ![Level 11 svg header](../_assets/1.svg)
+# Level 11 svg header ![Level 11 svg header](_assets/1.svg)
 
 # Level root svg header ![Level root svg header](_assets/1.svg)
 
@@ -3748,19 +3748,19 @@ Link after include
 
 [Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-# Level 1 svg header ![Level 1 svg header](../_assets/1.svg)
+# Level 1 svg header ![Level 1 svg header](_assets/1.svg)
 
-[Level root svg header ![Level root svg header](../_assets/1.svg)](../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 
-[Level 2 svg header ![Level 2 svg header](../_assets/1.svg)](level2/level2.md)
+[Level 2 svg header ![Level 2 svg header](_assets/1.svg)](level1/level2/level2.md)
 
-[Level 11 svg header ![Level 11 svg header](../_assets/1.svg)](../includes/level11.md)
+[Level 11 svg header ![Level 11 svg header](_assets/1.svg)](includes/level11.md)
 
-# Level 2 svg header ![Level 2 svg header](../../_assets/1.svg)
+# Level 2 svg header ![Level 2 svg header](_assets/1.svg)
 
-[Level 1 svg header ![Level 1 svg header](../../_assets/1.svg)](../level1.md)
+[Level 1 svg header ![Level 1 svg header](_assets/1.svg)](level1/level1.md)
 
-[Level root svg header ![Level root svg header](../../_assets/1.svg)](../../level0.md)
+[Level root svg header ![Level root svg header](_assets/1.svg)](level0.md)
 "
 `;
 
