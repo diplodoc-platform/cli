@@ -8,6 +8,7 @@ import {langFromPath} from '~/core/utils';
 import {ExternalSearchProvider} from '../../services/search/external';
 import {getHooks as getSearchHooks} from '../../services/search';
 import {getHooks as getEntryHooks} from '../../services/entry';
+import type {LocalizedText} from '../../services/search/page-meta';
 
 import {normalizeSearch, options} from './config';
 
@@ -33,6 +34,8 @@ type Config = {
     showPageNavigation: boolean;
     endpoint?: string;
     options?: Record<string, string | number | boolean>;
+    title?: LocalizedText;
+    description?: LocalizedText;
 } & {
     [prop: string]: unknown;
 };
