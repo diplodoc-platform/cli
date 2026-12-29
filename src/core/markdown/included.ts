@@ -45,35 +45,39 @@ export function extractIncludedBlocks(
     const files: Record<NormalizedPath, string> = {};
     const errors: string[] = [];
     const lines = content.split('\n');
-    const cleanLines: string[] = [];
-
-    let i = 0;
-    while (i < lines.length) {
-        const match = INCLUDE_REGEXP.exec(lines[i]);
-        if (match) {
-            const key = match[1];
-            const openLine = i + 1;
-            const blockLines: string[] = [];
-            i++;
-            while (i < lines.length && !INCLUDE_END_REGEXP.exec(lines[i])) {
-                blockLines.push(lines[i]);
-                i++;
-            }
-
-            if (i >= lines.length) {
-                errors.push(
-                    `${parentPath}: line ${openLine}: {% included (${key}) %} block is never closed — missing {% endincluded %}`,
-                );
-            }
-            i++;
-
-            const resolvedPath = resolveColonChainKey(key, parentPath);
-            files[resolvedPath] = blockLines.join('\n');
-        } else {
-            cleanLines.push(lines[i]);
-            i++;
+    const page = stripIncludedBlocks(lines, (key, start, end) => {
+        if (end === lines.length) {
+            errors.push(
+                `${parentPath}: line ${start + 1}: {% included (${key}) %} block is never closed — missing {% endincluded %}`,
+            );
         }
+
+        files[resolveColonChainKey(key, parentPath)] = lines.slice(start + 1, end).join('\n');
+    });
+
+    return {content: page, files, errors};
+}
+
+/** Visits embedded sources by their marker lines. An unclosed block ends at lines.length. */
+export function stripIncludedBlocks(
+    lines: string[],
+    onBlock: (key: string, start: number, end: number) => void,
+): string {
+    const cleanLines: string[] = [];
+    for (let line = 0; line < lines.length; line++) {
+        const match = INCLUDE_REGEXP.exec(lines[line]);
+        if (!match) {
+            cleanLines.push(lines[line]);
+            continue;
+        }
+
+        const start = line;
+        line++;
+        while (line < lines.length && !INCLUDE_END_REGEXP.test(lines[line])) {
+            line++;
+        }
+        onBlock(match[1], start, line);
     }
 
-    return {content: cleanLines.join('\n'), files, errors};
+    return cleanLines.join('\n');
 }

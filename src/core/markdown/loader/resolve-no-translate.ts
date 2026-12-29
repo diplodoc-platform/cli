@@ -3,7 +3,7 @@ import type {LoaderContext} from '../loader';
 
 import yfmTable from '@diplodoc/transform/plugins/table';
 
-import {MarkdownItConstructor} from '../parser';
+import {MarkdownItConstructor, observeInlineBackticks} from '../parser';
 
 type Range = {start: number; end: number; block?: boolean};
 
@@ -26,31 +26,17 @@ function inlineCodeTokens(tokens: Token[]): Token[] {
 }
 
 function createInlineCapture(md: InstanceType<typeof MarkdownItConstructor>) {
-    const rules: unknown = Reflect.get(md.inline.ruler, '__rules__');
-    const nativeBackticks = Array.isArray(rules)
-        ? rules.find((rule: {name?: string}) => rule.name === 'backticks')?.fn
-        : undefined;
-
     let inlineSource = '';
     let inlineRanges: Range[] = [];
     let inlineUnmapped = false;
 
-    if (typeof nativeBackticks === 'function') {
-        md.inline.ruler.at('backticks', (state, silent) => {
-            const start = state.pos;
-            const matched: boolean = nativeBackticks(state, silent);
-
-            if (matched && !silent) {
-                if (state.src === inlineSource) inlineRanges.push({start, end: state.pos});
-                else inlineUnmapped = true;
-            }
-
-            return matched;
-        });
-    }
+    const observing = observeInlineBackticks(md, (state, start, end) => {
+        if (state.src === inlineSource) inlineRanges.push({start, end});
+        else inlineUnmapped = true;
+    });
 
     return (source: string): Range[] | undefined => {
-        if (typeof nativeBackticks !== 'function') return undefined;
+        if (!observing) return undefined;
 
         inlineSource = source;
         inlineRanges = [];
