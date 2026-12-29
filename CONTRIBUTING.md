@@ -34,6 +34,16 @@ It is enough to provide us such notification once.
 
 Pull requests into `master` or `main`, including release-please pull requests,
 also run the public Diplodoc browser testpack against the pull request head.
+The PR check is `Public browser testpack / Run E2E Tests`.
+Published stable GitHub releases and manual stable runs repeat the check on
+the event commit before npm publication. Only the publish job can request
+an OIDC token. Drafts, GitHub prereleases and deprecation skip browser tests.
+
+Dispatch a prerelease from an unprotected branch. It uses the same browser
+gate. Simple branch names keep their npm tag. For names such as `fix/search`,
+`latest` or `v2`, the tag is `branch-` followed by the first 16 hex digits of
+the branch name's SHA-256. The version is `0.0.0-rc-<tag>-<run_id>`.
+
 To reproduce a run, download `e2e-source` and use the metapackage and candidate
 commits in `e2e-source.json`. The `test-results` artifact contains the HTML report,
 JSON results, and available traces.
